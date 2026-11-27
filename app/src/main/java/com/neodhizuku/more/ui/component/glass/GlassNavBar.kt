@@ -25,12 +25,6 @@ import com.neodhizuku.more.ui.component.floating.FloatingBottomBarItem
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 
-/**
- * GlassNavBar
- * (tabs: List<NavDestination>, selectedIndex: () -> Int, onNavigate: (String) -> Unit, selectedPosition: () -> Float = { selectedIndex().toFloat() }, onSettleTab: ((Int) -> Unit)? = null, backgroundTranslucency: Float = 1f, backdrop: Backdrop? = null, modifier: Modifier = Modifier)
- * 作用：底部悬浮选择栏。渲染、拖动状态机与 Q 弹反馈全部由 floating 包里的实现承担， 这里只负责三件事：把页签数据换成图标与文字、把选中态接进来、 按系统导航栏形态动态避让底部按键区。 参数保持与主容器调用点一致，不改动 SettingsPage。
- * 备注：Compose 组件
- */
 @Suppress("UNUSED_PARAMETER")
 @Composable
 fun GlassNavBar(

@@ -7,6 +7,7 @@ import com.neodhizuku.hook.config.ConfigClient;
 import com.neodhizuku.hook.config.HookConfig;
 import com.neodhizuku.hook.hook.api.AndroidM;
 import com.neodhizuku.hook.runtime.Handshake;
+import com.neodhizuku.hook.system.SystemHook;
 
 import de.robv.android.xposed.IXposedHookLoadPackage;
 import de.robv.android.xposed.XC_MethodHook;
@@ -21,12 +22,17 @@ public class HookInit implements IXposedHookLoadPackage {
 
     @Override
     public void handleLoadPackage(final XC_LoadPackage.LoadPackageParam lpparam) {
-        if (lpparam == null || !lpparam.isFirstApplication || lpparam.classLoader == null) return;
+        if (lpparam == null || lpparam.classLoader == null) return;
         final String pkg = lpparam.packageName;
+        // 系统框架是独立通道：不依赖 isFirstApplication，也不走 attach 链。
+        if ("android".equals(pkg)) {
+            try { SystemHook.install(lpparam.classLoader); }
+            catch (Throwable t) { HookLog.e("system framework hook", t); }
+            return;
+        }
+        if (!lpparam.isFirstApplication) return;
         // 排除自身与真 DO，防递归 / 防把管理器自己也代理掉
-        // 排除系统框架：即使用户在 LSPosed 里误勾 android，也不进 system_server。
-        if (pkg == null || pkg.equals("android")
-                || pkg.equals("com.android.systemui")
+        if (pkg == null || pkg.equals("com.android.systemui")
                 || pkg.equals("com.neodhizuku.more")
                 || pkg.equals("com.neodhizuku.hook")) return;
         try {

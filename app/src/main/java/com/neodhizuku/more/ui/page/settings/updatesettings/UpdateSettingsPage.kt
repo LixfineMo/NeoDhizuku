@@ -46,12 +46,6 @@ import com.neodhizuku.more.ui.theme.exclude
 
 import org.koin.androidx.compose.koinViewModel
 
-/**
- * UpdateSettingsPage
- * (windowInsets: WindowInsets, navController: NavController, contentPadding: PaddingValues = PaddingValues(0.dp), viewModel: UpdateSettingsViewModel = koinViewModel())
- * 作用：执行 UpdateSettingsPage
- * 备注：Compose 组件；使用了实验性 API
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdateSettingsPage(
@@ -127,7 +121,7 @@ fun UpdateSettingsPage(
                         )
                         SwitchEntry(
                             title = stringResource(R.string.update_settings_insecure),
-                            desc = stringResource(R.string.update_settings_insecure_desc),
+                            desc = "",
                             checked = state.allowInsecure,
                             onCheckedChange = { viewModel.setAllowInsecure(it) }
                         )
@@ -158,11 +152,6 @@ fun UpdateSettingsPage(
                                     Text(stringResource(R.string.update_settings_custom_url_hint))
                                 }
                             )
-                            Text(
-                                stringResource(R.string.update_settings_custom_url_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
                         }
                     }
                 }
@@ -187,12 +176,6 @@ fun UpdateSettingsPage(
     }
 }
 
-/**
- * sourceLabel
- * (source: UpdateSource)
- * 作用：执行 sourceLabel
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun sourceLabel(source: UpdateSource): String = stringResource(
     when (source) {
@@ -202,12 +185,6 @@ private fun sourceLabel(source: UpdateSource): String = stringResource(
     }
 )
 
-/**
- * SourceDialog
- * (current: UpdateSource, onPick: (UpdateSource) -> Unit, onDismiss: () -> Unit)
- * 作用：执行 SourceDialog
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun SourceDialog(
     current: UpdateSource,
@@ -280,12 +257,6 @@ private fun SourceDialog(
     )
 }
 
-/**
- * EntryRow
- * (title: String, desc: String, onClick: (() -> Unit)? = null)
- * 作用：执行 EntryRow
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun EntryRow(
     title: String,
@@ -312,12 +283,6 @@ private fun EntryRow(
     }
 }
 
-/**
- * SwitchEntry
- * (title: String, desc: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit)
- * 作用：执行 SwitchEntry
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun SwitchEntry(
     title: String,

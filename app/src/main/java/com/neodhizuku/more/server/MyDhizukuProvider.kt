@@ -16,12 +16,6 @@ import org.koin.core.component.inject
 
 class MyDhizukuProvider : DhizukuProvider(), KoinComponent {
 
-    /**
-     * onCreateService
-     * (client: IDhizukuClient)
-     * 作用：客户端通过 ContentProvider.call() 拿 IDhizuku 时的入口。 这里是"识别不到服务"链路的第一站，打点便于区分： 客户端根本没来（Provider 没被调用） vs 来了但后面某一步失败。
-     * 备注：重写父类 / 接口方法
-     */
     override fun onCreateService(client: IDhizukuClient): DhizukuService {
         val state = DhizukuState.state
         val stopped = runCatching { settingsRepo.isServiceStoppedByUser }.getOrDefault(false)
@@ -52,7 +46,7 @@ class MyDhizukuProvider : DhizukuProvider(), KoinComponent {
      * 因此只覆写这一个就够覆盖全部系统版本。
      */
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
-        // 登记客户端 API 版本：新版 Dhizuku-API 会在 init() 的 extras 里带上版本号，
+        // 客户端 API 在 init() 的 extras 里带上版本号，
         // 原版不会带，读不到即按 Legacy 处理（ClientApiVersion.LEGACY）。
         // 身份一律用 Binder.getCallingUid() 判定，不取信 extras 里任何自报字段；
         // 这里读到的只是"对方用什么版本的 API 编译"，用于界面标注与后续功能协商。

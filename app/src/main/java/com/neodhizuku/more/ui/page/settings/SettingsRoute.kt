@@ -6,6 +6,10 @@ sealed class SettingsRoute(val route: String) {
 
     data object Home : SettingsRoute("home")
     data object AppManagement : SettingsRoute("app_management")
+    /** 应用详细配置：uid 用于查授权记录，pkg 用于查接口配置与模板 */
+    data object AppDetail : SettingsRoute("app_detail/{uid}/{pkg}") {
+        fun route(uid: Int, pkg: String) = "app_detail/$uid/$pkg"
+    }
     data object Blocklist : SettingsRoute("blocklist")
     data object CallLog : SettingsRoute("call_log")
     data object Settings : SettingsRoute("settings")
@@ -13,11 +17,17 @@ sealed class SettingsRoute(val route: String) {
     data object Whitelist : SettingsRoute("whitelist")
     /** 单项接口配置：逐个接口决定每个应用能用到哪一步 */
     data object ApiPolicy : SettingsRoute("api_policy")
+    /** 全局 APP 配置模板：共享服务页进入 */
+    data object AppConfigTemplate : SettingsRoute("app_config_template")
     /** DAX 化 Xposed 模块：作用域与行为配置 */
     data object HookConfig : SettingsRoute("hook_config")
+    /** 系统框架接管后的应用管理 */
+    data object SystemAppManagement : SettingsRoute("system_app_management")
     data object Experimental : SettingsRoute("experimental")
     data object Delegation : SettingsRoute("delegation")
     data object Theme : SettingsRoute("theme")
+    /** 首页卡片编排：显示、顺序与大小 */
+    data object LayoutModify : SettingsRoute("layout_modify")
     data object About : SettingsRoute("about")
     /** 设备身份：动态包名的移除 / 转移 */
     data object OwnerIdentity : SettingsRoute("owner_identity")
@@ -29,12 +39,6 @@ sealed class SettingsRoute(val route: String) {
     data object DebugServiceFiles : SettingsRoute("debug_service_files")
     /** [key] 是私有文件相对路径的 URL-safe Base64，不含斜杠 */
     data object DebugServiceFileEdit : SettingsRoute("debug_service_file/{key}") {
-        /**
-         * route
-         * (key: String)
-         * 作用：执行 route
-         * 备注：—
-         */
         fun route(key: String) = "debug_service_file/$key"
     }
     data object QuickActivate : SettingsRoute("quick_activate")
@@ -44,12 +48,6 @@ sealed class SettingsRoute(val route: String) {
             Shizuku;
         }
 
-        /**
-         * route
-         * (mode: Mode)
-         * 作用：执行 route
-         * 备注：—
-         */
         fun route(mode: Mode) = "activate/${mode.name}"
     }
 }

@@ -86,7 +86,7 @@ private enum class LogTab { Audit, Runtime }
  * 两个 Tab：调用记录（第三方应用调用过哪些能力）、运行日志（服务端自身日志）。
  * 分组层级：
  * - 调用记录：按自然日 → **按应用**。一个应用一张卡，点开看该应用当天的全部调用
- * - 运行日志：按自然日 → **按秒**。同一秒的日志并成一张卡，避免刷屏
+  * - 运行日志：按自然日 → **按秒**。同一秒的日志并成一张卡
  * 最新的日期在最上面；长按卡片可复制该卡片的全部文本。
  * 未激活时也能查看运行日志。
  */
@@ -226,12 +226,6 @@ private class SubGroup<T>(val key: Long, val items: List<T>)
 
 private class DayGroup<T>(val day: Long, val subGroups: List<SubGroup<T>>)
 
-/**
- * groupByDayThenBy
- * (entries: List<T>, timeOf: (T) -> Long, subKey: (T) -> Long)
- * 作用：执行 groupByDayThenBy
- * 备注：仅内部使用
- */
 private fun <T> groupByDayThenBy(
     entries: List<T>,
     timeOf: (T) -> Long,
@@ -250,24 +244,12 @@ private fun <T> groupByDayThenBy(
     }
 }
 
-/**
- * appLabel
- * (context: Context, packageName: String)
- * 作用：取应用名，取不到就退回包名
- * 备注：仅内部使用
- */
 private fun appLabel(context: Context, packageName: String): String = runCatching {
     val pm = context.packageManager
     val info = pm.getApplicationInfo(packageName, 0)
     pm.getApplicationLabel(info).toString()
 }.getOrNull() ?: packageName
 
-/**
- * copyText
- * (context: Context, text: String)
- * 作用：长按复制。用系统 ClipboardManager，不依赖 Compose 剪贴板 API
- * 备注：仅内部使用
- */
 private fun copyText(context: Context, text: String) {
     runCatching {
         val manager =
@@ -303,12 +285,6 @@ private fun ZipOutputStream.writeTextEntry(name: String, content: String) {
  * 包内固定两个文件：call_log.txt（调用记录）、runtime_log.txt（运行日志）。
  * 直接复用页面复制用的文本格式，导出的内容与长按复制一致。
  */
-/**
- * buildLogZip
- * (context: Context, audit: List<AuditEntity>, runtime: List<RuntimeLogEntity>)
- * 作用：构建 LogZip
- * 备注：仅内部使用
- */
 private fun buildLogZip(
     context: Context,
     audit: List<AuditEntity>,
@@ -329,12 +305,6 @@ private fun buildLogZip(
     FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
 }.getOrNull()
 
-/**
- * shareLogZip
- * (context: Context, uri: Uri)
- * 作用：执行 shareLogZip
- * 备注：仅内部使用
- */
 private fun shareLogZip(context: Context, uri: Uri) {
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "application/zip"
@@ -354,19 +324,13 @@ private fun shareLogZip(context: Context, uri: Uri) {
 /* ------------------------------ 调用记录 ------------------------------ */
 
 /**
- * 折叠后的一条调用记录。客户端一秒内连发同一个接口（例如遍历委派范围时
- * 连续多次 getDelegatePackages）会落多条完全一样的记录，逐条铺开看起来
- * 像「一次请求被识别成好几个」。这里按秒 + 应用 + 动作 + 详情合并并显示次数。
- * 导出仍用原始全量列表，不丢任何一条。
+ * AuditItem
+ * (entity, count)
+ * 按秒 + 应用 + 动作 + 详情合并后的调用记录
+ * 导出使用原始全量列表
  */
 private data class AuditItem(val entity: AuditEntity, val count: Int)
 
-/**
- * foldAudit
- * (entries: List<AuditEntity>)
- * 作用：执行 foldAudit
- * 备注：仅内部使用
- */
 private fun foldAudit(entries: List<AuditEntity>): List<AuditItem> {
     val order = ArrayList<AuditItem>()
     val index = HashMap<String, Int>()
@@ -384,12 +348,6 @@ private fun foldAudit(entries: List<AuditEntity>): List<AuditItem> {
     return order
 }
 
-/**
- * auditLine
- * (entity: AuditEntity)
- * 作用：一条调用记录转成纯文本（含时间、包名、动作、详情、日志片段）
- * 备注：仅内部使用
- */
 private fun auditLine(entity: AuditEntity): String = buildString {
     append(formatClock(entity.timestamp)).append("  ").append(entity.packageName)
     append("\n  ").append(AuditLogStore.describe(entity.api))
@@ -401,21 +359,9 @@ private fun auditLine(entity: AuditEntity): String = buildString {
     }
 }
 
-/**
- * auditText
- * (list: List<AuditEntity>)
- * 作用：执行 auditText
- * 备注：仅内部使用
- */
 private fun auditText(list: List<AuditEntity>): String =
     list.joinToString("\n") { auditLine(it) }
 
-/**
- * AuditList
- * (entries: List<AuditEntity>, contentPadding: PaddingValues = PaddingValues(0.dp))
- * 作用：执行 AuditList
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun AuditList(
     entries: List<AuditEntity>,
@@ -482,12 +428,6 @@ private fun AuditList(
     }
 }
 
-/**
- * AuditRow
- * (entity: AuditEntity, count: Int = 1)
- * 作用：执行 AuditRow
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun AuditRow(entity: AuditEntity, count: Int = 1) {
     var showLog by remember { mutableStateOf(false) }
@@ -540,30 +480,12 @@ private fun AuditRow(entity: AuditEntity, count: Int = 1) {
 
 /* ------------------------------ 运行日志 ------------------------------ */
 
-/** 运行日志按秒归组：同一秒内的日志并成一张卡，避免逐行刷屏 */
-/**
- * secondStart
- * (timestamp: Long)
- * 作用：执行 secondStart
- * 备注：仅内部使用
- */
+/** 运行日志按秒归组：同一秒内的日志并成一张卡 */
 private fun secondStart(timestamp: Long): Long = timestamp / 1000L * 1000L
 
-/**
- * runtimeLine
- * (entity: RuntimeLogEntity)
- * 作用：执行 runtimeLine
- * 备注：仅内部使用
- */
 private fun runtimeLine(entity: RuntimeLogEntity): String =
     "${formatClockMs(entity.timestamp)} ${entity.level}/${entity.sub} ${entity.message}"
 
-/**
- * runtimeText
- * (list: List<RuntimeLogEntity>)
- * 作用：执行 runtimeText
- * 备注：仅内部使用
- */
 private fun runtimeText(list: List<RuntimeLogEntity>): String =
     list.joinToString("\n") { runtimeLine(it) }
 
@@ -578,12 +500,6 @@ private data class RuntimeLineItem(
     val count: Int
 )
 
-/**
- * dedupe
- * (list: List<RuntimeLogEntity>)
- * 作用：按「级别 + 分类 + 内容」折叠重复项。 保留首次出现那条的时间戳，重复次数累加到 [RuntimeLineItem.count]。
- * 备注：仅内部使用
- */
 private fun dedupe(list: List<RuntimeLogEntity>): List<RuntimeLineItem> {
     val order = ArrayList<RuntimeLineItem>()
     val index = HashMap<String, Int>()
@@ -600,12 +516,6 @@ private fun dedupe(list: List<RuntimeLogEntity>): List<RuntimeLineItem> {
     return order
 }
 
-/**
- * RuntimeList
- * (entries: List<RuntimeLogEntity>, contentPadding: PaddingValues = PaddingValues(0.dp))
- * 作用：执行 RuntimeList
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun RuntimeList(
     entries: List<RuntimeLogEntity>,
@@ -658,12 +568,6 @@ private fun RuntimeList(
     }
 }
 
-/**
- * RuntimeRow
- * (entity: RuntimeLogEntity, count: Int = 1)
- * 作用：执行 RuntimeRow
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun RuntimeRow(entity: RuntimeLogEntity, count: Int = 1) {
     val color = when (entity.level) {
@@ -713,12 +617,6 @@ private fun RuntimeRow(entity: RuntimeLogEntity, count: Int = 1) {
  * 点击切换展开；长按把 `copyText` 整段复制到剪贴板。
  * 用系统 ClipboardManager 而非 Compose 剪贴板，避免版本差异。
  */
-/**
- * ExpandableCard
- * (modifier: Modifier = Modifier, defaultExpanded: Boolean = false, copyText: String, header: @Composable (expanded: Boolean) -> Unit, content: @Composable () -> Unit)
- * 作用：执行 ExpandableCard
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun ExpandableCard(
     modifier: Modifier = Modifier,
@@ -749,12 +647,6 @@ private fun ExpandableCard(
     }
 }
 
-/**
- * DayCard
- * (label: String, count: Int, defaultExpanded: Boolean, copyText: String, content: @Composable () -> Unit)
- * 作用：日期分组卡
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun DayCard(
     label: String,
@@ -796,12 +688,6 @@ private fun DayCard(
     )
 }
 
-/**
- * AppCard
- * (title: String, subtitle: String, count: Int, latest: String, copyText: String, content: @Composable () -> Unit)
- * 作用：调用记录的「单个应用」卡
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun AppCard(
     title: String,
@@ -863,12 +749,6 @@ private fun AppCard(
     )
 }
 
-/**
- * SecondCard
- * (label: String, count: Int, copyText: String, content: @Composable () -> Unit)
- * 作用：运行日志的「某一秒」卡
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun SecondCard(
     label: String,
@@ -912,12 +792,6 @@ private fun SecondCard(
     )
 }
 
-/**
- * EmptyHint
- * (text: String)
- * 作用：执行 EmptyHint
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun EmptyHint(text: String) {
     Box(modifier = Modifier.fillMaxSize()) {

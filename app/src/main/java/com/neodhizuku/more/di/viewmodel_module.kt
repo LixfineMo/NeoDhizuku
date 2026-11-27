@@ -2,8 +2,10 @@ package com.neodhizuku.more.di
 
 import com.neodhizuku.more.ui.page.settings.about.AboutViewModel
 import com.neodhizuku.more.ui.page.settings.apipolicy.ApiPolicyViewModel
+import com.neodhizuku.more.ui.page.settings.apptemplate.TemplateManageViewModel
 import com.neodhizuku.more.ui.page.settings.activate.ActivateViewModel
 import com.neodhizuku.more.ui.page.settings.app_management.AppManagementViewModel
+import com.neodhizuku.more.ui.page.settings.app_management.AppDetailViewModel
 import com.neodhizuku.more.ui.page.settings.blocklist.BlocklistViewModel
 import com.neodhizuku.more.ui.page.settings.calllog.CallLogViewModel
 import com.neodhizuku.more.ui.page.settings.debug.DebugViewModel
@@ -14,6 +16,7 @@ import com.neodhizuku.more.ui.page.settings.debug.ServiceFileEditViewModel
 import com.neodhizuku.more.ui.page.settings.delegation.DelegationViewModel
 import com.neodhizuku.more.ui.page.settings.experimental.ExperimentalViewModel
 import com.neodhizuku.more.ui.page.settings.security.SecurityViewModel
+import com.neodhizuku.more.ui.page.settings.system_management.SystemAppManagementViewModel
 import com.neodhizuku.more.ui.page.settings.settings.SettingsViewModel
 import com.neodhizuku.more.ui.page.settings.updatesettings.UpdateSettingsViewModel
 import com.neodhizuku.more.ui.page.settings.whitelist.WhitelistViewModel
@@ -24,6 +27,9 @@ import org.koin.dsl.module
 val viewModelModule = module {
     viewModel {
         AppManagementViewModel()
+    }
+    viewModel {
+        AppDetailViewModel()
     }
     viewModel {
         ActivateViewModel()
@@ -44,6 +50,9 @@ val viewModelModule = module {
         ExperimentalViewModel()
     }
     viewModel {
+        SystemAppManagementViewModel()
+    }
+    viewModel {
         DelegationViewModel()
     }
     viewModel {
@@ -52,21 +61,18 @@ val viewModelModule = module {
     viewModel {
         DebugViewModel()
     }
-    // 白名单管理页。漏注册会让页面一进入就抛
-    // NoDefinitionFoundException 并崩掉整个 Composition。
     viewModel {
         WhitelistViewModel()
     }
     viewModel {
         UpdateSettingsViewModel()
     }
-    // 单项接口配置页。漏注册会让页面一进入就抛
-    // NoDefinitionFoundException 并崩掉整个 Composition。
     viewModel {
         ApiPolicyViewModel()
     }
-    // 调试分区的四个二级页面统一用 koinViewModel()，必须逐个注册，
-    // 否则一进入就抛 NoDefinitionFoundException。
+    viewModel {
+        TemplateManageViewModel()
+    }
     viewModel {
         RuntimeParamViewModel()
     }

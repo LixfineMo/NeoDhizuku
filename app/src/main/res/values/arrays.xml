@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- LSPosed 推荐作用域：系统框架走独立通道，其余应用由使用者自行勾选。 -->
+    <string-array name="xposedscope">
+        <item>android</item>
+    </string-array>
+</resources>

@@ -7,7 +7,7 @@ import com.neodhizuku.more.R
 
 /**
  * 把激活过程中的异常映射成"中文原因 + 处理建议"。
- * 直接显示 `exception.toString()` 的话，用户看到的是
+  * 直接显示 `exception.toString()` 时呈现的是
  * `java.lang.SecurityException: ...` 之类的英文堆栈首行，既不知道原因也不知道该怎么办。
  */
 enum class ActivationError(
@@ -23,12 +23,6 @@ enum class ActivationError(
     UNKNOWN(R.string.activate_err_unknown, R.string.activate_err_unknown_advice);
 
     companion object {
-        /**
-         * from
-         * (throwable: Throwable?)
-         * 作用：执行 from
-         * 备注：—
-         */
         fun from(throwable: Throwable?): ActivationError {
             if (throwable == null) return UNKNOWN
             val message = (throwable.message ?: "") + "\n" + throwable::class.java.name
@@ -49,12 +43,6 @@ enum class ActivationError(
             }
         }
 
-        /**
-         * diagnostic
-         * (context: Context, throwable: Throwable?)
-         * 作用：供用户复制的技术诊断信息（保留原始异常，便于提 issue）
-         * 备注：—
-         */
         fun diagnostic(context: Context, throwable: Throwable?): String = buildString {
             append("Dhizuku activation failure\n")
             append("device: ").append(Build.MANUFACTURER).append(' ')

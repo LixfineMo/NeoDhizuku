@@ -134,7 +134,6 @@
     <!-- NeoDhizuku: UI-09 主题页 -->
     <string name="theme_title">毛色</string>
     <string name="settings_appearance_section">毛色打扮</string>
-    <string name="settings_theme_desc">深色模式、动态取色喵</string>
     <string name="theme_mode_section">夜行毛色</string>
     <string name="theme_color_section">配色</string>
     <string name="theme_mode_system">跟随猫窝系统喵</string>
@@ -185,8 +184,8 @@
     <string name="call_log_long_press_hint">长按卡片可复制全部内容喵～</string>
     <string name="alert_permission_request_title">有应用请求 NeoDhizuku 授权</string>
     <string name="alert_permission_request_text">「%1$s」请求使用 NeoDhizuku。点击处理此请求喵。</string>
-    <string name="quick_activate_title">免删账号临时激活</string>
-    <string name="quick_activate_entry_title">使用免删模式临时激活</string>
+    <string name="quick_activate_title">免删账号激活喵</string>
+    <string name="quick_activate_entry_title">使用免删模式激活喵</string>
     <string name="quick_activate_entry_dsp">无需删除账号，直接激活猫窝主人。需要 Android 13 及以上与 Shizuku喵。</string>
 
     <string name="quick_activate_warning_title">操作前必读</string>
@@ -213,7 +212,6 @@
     <string name="quick_activate_result_fail">操作未完成喵～</string>
     <string name="quick_activate_success">已激活猫窝主人喵～</string>
     <string name="security_title">共享服务</string>
-    <string name="settings_security_desc">API 猫猫服务开关、白名单、关闭猫猫服务后的处理方式、猫窝主人转移喵</string>
     <string name="security_deny_section">拒绝选项</string>
     <string name="security_deny_mode_title">关闭服务后的处理方式</string>
     <string name="security_deny_mode_desc">决定第三方罐罐来调用时，猫猫服务如何回应喵。</string>
@@ -264,15 +262,13 @@
     <!-- 设置 → 软件 -->
     <string name="settings_software_section">软件</string>
     <string name="settings_language">喵语</string>
-    <string name="settings_language_desc">选择界面语言喵</string>
     <string name="settings_language_system">跟随猫窝系统喵</string>
     <string name="settings_language_partial">部分喵</string>
-    <string name="settings_about_desc">喵龄、猫爬架信息与反馈入口</string>
+    <string name="settings_about_desc">本喵的信息</string>
 
 
     <!-- 能力等级 -->
     <string name="capability_device_owner">猫窝主人</string>
-    <string name="capability_device_owner_temp">%1$s（临时）喵</string>
     <string name="capability_device_admin">看窝的喵</string>
     <string name="home_status_inactive">还在睡喵</string>
 
@@ -321,11 +317,10 @@
     <!-- 设置 → 灰度功能 → 实验性功能 -->
     <string name="settings_gray_section">灰度功能</string>
     <string name="experimental_title">实验性功能</string>
-    <string name="settings_experimental_desc">未经验证的修复与高风险行为喵</string>
     <string name="experimental_note_title">尚未验证</string>
-    <string name="experimental_note_dsp">这些选项默认关闭。开启后对应功能走修复后的实现，关闭则保持原有行为。仅在能承担风险时启用喵。</string>
-    <string name="experimental_quick_activate_fix">免删账号激活缺陷修复喵～</string>
-    <string name="experimental_quick_activate_fix_desc">为该流程补上缺失的前置校验、运行期签名匹配与状态恢复喵～</string>
+    <string name="experimental_note_dsp">这些选项默认关闭，开启后对应功能走实验版实现喵，关闭则保持原有行为</string>
+    <string name="experimental_quick_activate_fix">分离Shizuku激活与免删激活逻辑喵～</string>
+    <string name="experimental_quick_activate_fix_desc">开启后 Shizuku 激活不再改动 user_setup_complete，免删账号恢复为独立流程并显示独立入口喵～</string>
     <string name="experimental_delegation_cleanup">小鱼干许可委派残留清理喵</string>
     <string name="experimental_delegation_cleanup_desc">取消授权时，一并还原对方已经造成的隐藏、挂起与小鱼干许可锁定状态喵</string>
     <string name="experimental_verbose_log">完整运行猫爪日志喵</string>
@@ -419,7 +414,6 @@
 <string name="whitelist_manage_section">白名单</string>
 <string name="whitelist_manage_title">白名单</string>
 <string name="whitelist_manage_entry_desc">选择允许使用本猫猫服务的罐罐喵</string>
-<string name="whitelist_manage_desc">勾选罐罐即可加入白名单。名单存放在本罐罐私有目录，开启白名单模式后生效喵。</string>
 <string name="whitelist_section_whitelisted">白名单应用</string>
 <string name="whitelist_section_others">其他应用</string>
 <string name="whitelist_empty_whitelisted">还没有罐罐加入白名单喵</string>
@@ -430,19 +424,16 @@
 
     <!-- 更新设置 -->
     <string name="update_settings_title">换罐罐偏好</string>
-    <string name="update_settings_entry_dsp">更新来源与链接选项喵</string>
     <string name="update_settings_source">更新拉取来源喵</string>
     <string name="update_settings_source_official">官方（不安全）喵</string>
     <string name="update_settings_source_official_desc">自建猫猫服务器，走明文 HTTP喵</string>
     <string name="update_settings_source_github">GitHub</string>
-    <string name="update_settings_source_github_desc">仓库内的 Raw 小鱼干文件喵</string>
+    <string name="update_settings_source_github_desc">通过 GitHub Releases API 拿到最新小鱼干喵</string>
     <string name="update_settings_source_custom">自定义喵</string>
     <string name="update_settings_source_custom_desc">使用下方填写的地址喵</string>
     <string name="update_settings_insecure">允许不安全的链接喵</string>
-    <string name="update_settings_insecure_desc">放行明文 HTTP 地址；关闭时只认 HTTPS喵</string>
     <string name="update_settings_custom_url">清单地址喵</string>
     <string name="update_settings_custom_url_hint">https://example.com/update.json</string>
-    <string name="update_settings_custom_url_desc">仅在来源为自定义时生效喵</string>
     <string name="update_settings_official_base">官方猫猫服务器喵</string>
 
     <!-- 调试页 -->
@@ -467,6 +458,7 @@
     <string name="perm_info_signature">签名喵</string>
     <string name="about_feedback_title">反馈意见</string>
     <string name="about_feedback_desc">把遇到的问题或建议直接发到猫猫服务器，每天两条喵～</string>
+    <string name="about_feedback_issues_desc">前往 GitHub Issues 提交问题或建议喵～</string>
     <string name="feedback_dialog_title">提交反馈</string>
     <string name="feedback_field_title">标题</string>
     <string name="feedback_field_content">反馈内容喵～</string>
@@ -477,7 +469,6 @@
     <string name="feedback_failed">发送扑空了，请稍后再试喵～</string>
     <string name="feedback_empty">请先填写反馈内容喵～</string>
     <string name="about_credits_title">引用项目</string>
-    <string name="about_credits_entry_desc">点击查看全部引用项目与鸣谢喵</string>
     <string name="about_credits_dialog_title">挨个蹭蹭</string>
     <string name="about_credit_dhizuku">原版项目，本项目基于它二次开发喵</string>
     <string name="about_credit_dhizuku_api">猫窝主人小鱼干许可共享的猫洞接口喵</string>
@@ -691,9 +682,8 @@
     <!-- 调试分区 / debug sections -->
     <string name="debug_menu_notice">调试工具会立刻作用于运行中的猫猫进程，误改可能导致激活或授权异常喵。</string>
     <string name="debug_menu_update_config">更新配置喵</string>
-    <string name="debug_menu_update_config_desc">官方与自定义清单地址、超时、不安全链接、最新构建喵</string>
     <string name="debug_menu_runtime_params">实时参数修改喵</string>
-    <string name="debug_menu_runtime_params_desc">修改运行中全部可写变量，不做危险项屏蔽喵</string>
+    <string name="debug_menu_runtime_params_desc">修改运行中全部可写变量喵</string>
     <string name="debug_menu_runtime_info">详细运行信息喵</string>
     <string name="debug_menu_runtime_info_desc">token、猫洞接口状态、身份、内存、猫猫进程与配置快照喵</string>
     <string name="debug_menu_service_files">猫猫服务配置修改喵</string>
@@ -718,7 +708,7 @@
     <string name="debug_service_files_empty">没有找到小鱼干文件喵。</string>
     <string name="debug_service_file_save">确认修改喵</string>
     <string name="update_settings_startup_check">启动时检查更新喵</string>
-    <string name="update_settings_startup_check_desc">每次打开罐罐时向官网查询一次，仅有新喵龄时才显示提示卡片。</string>
+    <string name="update_settings_startup_check_desc">每次打开罐罐时按所选小鱼干来源查询一次，仅有新喵龄时才显示提示卡片喵～</string>
 
     <!-- DAX / Xposed module integration -->
     <string name="xposed_module_description">NeoDhizuku 挂件：让被勾选的罐罐经由 NeoDhizuku 使用猫窝主人猫洞接口。请勿勾选猫窝系统框架作用域喵。</string>
@@ -759,12 +749,11 @@
 
     <!-- Round 30: tablet rail, hook scope, confirm dialogs -->
     <string name="hook_config_scope_title">作用范围</string>
-    <string name="hook_config_scope_follow_desc">框架说了算喵，这里不用选罐罐</string>
     <string name="hook_config_framework">当前框架：%1$s</string>
     <string name="hook_config_framework_none">还没闻到 LSPosed / LSPatch 喵</string>
     <string name="hook_config_hooked">已接管 %1$d 个罐罐 / %2$d 个进程喵</string>
     <string name="hook_config_restart_title">改完要重开目标应用</string>
-    <string name="hook_config_restart_desc">在框架里改完勾选后，把罐罐彻底关掉再打开喵，下面的开关改完立刻生效不用重开</string>
+    <string name="hook_config_restart_desc">在框架里改完勾选后，把罐罐彻底关掉再打开喵</string>
     <string name="hook_config_restart_notice">刚打开挂件喵，请重新打开已经在跑的罐罐！</string>
     <string name="hook_config_restart_dismiss">知道啦</string>
     <string name="about_admin_residue_confirm_title">清除残留身份？</string>
@@ -799,7 +788,7 @@
     <string name="owner_transfer_confirm1_continue">继续喵～</string>
     <string name="owner_identity_confirm_again_title">再次确认</string>
     <string name="activate_transfer_confirm_title">确认通过 Dhizuku 转移设备所有者？</string>
-    <string name="activate_transfer_confirm_text">这会通过 Dhizuku 把猫窝主人交给 NeoDhizuku，过程不可逆喵～</string>
+    <string name="activate_transfer_confirm_text">这会通过 Dhizuku 把猫窝主人交给下面列出的罐罐，过程不可逆喵～</string>
     <string name="activate_transfer_confirm_again_title">再次确认</string>
     <string name="activate_transfer_confirm_again_text">确认后马上执行喵～当前主人状态不对就会扑空喵呜～</string>
     <string name="theme_card_blur">卡片模糊喵</string>
@@ -842,4 +831,63 @@
     <string name="debug_file_copy">复制内容喵</string>
     <string name="debug_file_format">格式化 JSON 喵</string>
     <string name="debug_file_readonly_notice">这个小鱼干只读，存不了喵</string>
+    <string name="system_manage_title">系统接管喵</string>
+    <string name="system_manage_query">所有者判定喵</string>
+    <string name="system_manage_exec">执行器喵</string>
+    <string name="system_manage_revoke">撤销喵</string>
+    <string name="system_manage_clear">清空喵</string>
+    <string name="system_owner_once">仅本次喵</string>
+    <string name="system_owner_operation">仅该操作喵</string>
+    <string name="system_owner_permanent">永久喵</string>
+    <string name="system_manage_batch_revoke">撤销选中喵</string>
+    <string name="system_manage_spoof_only">仅伪造判定喵</string>
+    <string name="system_manage_export">导出喵</string>
+    <string name="system_manage_import">导入喵</string>
+    <string name="system_manage_import_ok">已导入喵</string>
+    <string name="system_manage_import_failed">导入失败喵</string>
+    <string name="system_manage_events">事件喵</string>
+    <string name="system_manage_no_events">暂无事件喵</string>
+    <string name="system_manage_clear_confirm">清空全部授权？喵</string>
+    <string name="system_manage_clear_confirm_ok">清空喵</string>
+    <string name="system_manage_cancel">取消喵</string>
+    <string name="app_detail_title">应用配置喵</string>
+    <string name="app_detail_allow_desc">允许这个罐罐调用 NeoDhizuku 接口喵</string>
+    <string name="app_detail_full_access">完全体授权喵</string>
+    <string name="app_detail_full_access_desc">授予这个罐罐和设备所有者完全一样的权限喵（受到服务配置限制）</string>
+    <string name="app_detail_mode_section">配置来源喵</string>
+    <string name="app_detail_mode_independent">独立单项接口配置喵</string>
+    <string name="app_detail_mode_global">跟随全局喵</string>
+    <string name="app_detail_mode_template">APP 配置模板喵</string>
+    <string name="app_detail_template_current">当前模板喵</string>
+    <string name="app_detail_templates_section">APP 配置模板喵</string>
+    <string name="app_detail_template_add">新建模板喵</string>
+    <string name="app_detail_template_name">模板名字喵</string>
+    <string name="app_detail_template_add_ok">保存喵</string>
+    <string name="app_detail_template_delete">删掉喵</string>
+    <string name="app_detail_template_builtin">内置喵</string>
+    <string name="app_detail_independent_section">独立单项接口配置喵</string>
+    <string name="api_policy_global_title">全局单项系统接口配置喵</string>
+    <string name="api_policy_global_entry_desc">所有罐罐的默认接口规则喵</string>
+    <string name="template_full">完全体权限喵</string>
+    <string name="template_normal">正常权限喵</string>
+    <string name="template_basic">基本权限喵</string>
+    <string name="template_none">无权限喵</string>
+    <string name="quick_activate_oem_risk">提醒喵：多任务界面将会暂时无法使用喵。有人报告称在 ColorOS / AOSP 上复现大面积系统功能异常喵，重置值无效、重启无效，需要清除数据重新过一遍 OOBE 喵。</string>
+    <string name="layout_modify_title">布局修改喵</string>
+    <string name="layout_modify_reset">恢复默认喵</string>
+    <string name="layout_modify_reset_confirm">恢复默认的卡片顺序、显示状态与大小喵？</string>
+    <string name="layout_modify_size_small">小喵</string>
+    <string name="layout_modify_size_standard">标准喵</string>
+    <string name="layout_modify_size_large">大喵</string>
+    <string name="layout_modify_show">显示喵</string>
+    <string name="layout_modify_hide">隐藏喵</string>
+    <string name="layout_modify_hidden">已隐藏喵</string>
+    <string name="layout_modify_move_up">上移喵</string>
+    <string name="layout_modify_move_down">下移喵</string>
+    <string name="layout_modify_restore_all">显示全部喵</string>
+    <string name="layout_card_update">更新提示喵</string>
+    <string name="layout_card_state">状态卡喵</string>
+    <string name="layout_card_badges">状态徽标喵</string>
+    <string name="app_config_template_title">APP 配置模板喵</string>
+    <string name="app_config_template_entry_desc">新建与管理自定义模板喵，应用详情页内可选小鱼干喵</string>
 </resources>

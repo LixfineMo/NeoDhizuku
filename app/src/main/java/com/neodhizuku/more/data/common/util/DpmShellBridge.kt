@@ -20,7 +20,7 @@ import rikka.shizuku.ShizukuBinderWrapper
 /**
  * 以 Shizuku（shell / root）身份调用 DevicePolicyManager 的隐藏接口。
  *
- * 复用更新版 Dhizuku 的 `activateAsDeviceOwnerByShizuku` 通道：把
+  * 复用上游 Dhizuku 的 `activateAsDeviceOwnerByShizuku` 通道：把
  * `DevicePolicyManager.mService` 临时替换为经 `ShizukuBinderWrapper` 包装的
  * `IDevicePolicyManager`，使 `forceUpdateUserSetupComplete` / `setActiveAdmin` /
  * `setDeviceOwner` 全部以 shell uid 发往 system_server，而不是应用自身 uid。
@@ -28,7 +28,7 @@ import rikka.shizuku.ShizukuBinderWrapper
  * 这是「免删账号」在部分 ROM 上能否成功的关键：DPMS 对 app uid 发起的隐藏接口
  * 调用会做额外的身份与权限校验（MANAGE_DEVICE_ADMINS / Role 等在部分厂商实现上
  * 并不随 `cmd role` 落到应用进程），shell uid 则不受这层限制。
- * 同时它不再依赖 `DEVICE_POLICY_MANAGEMENT` Role，绕开了
+  * 该通道不依赖 `DEVICE_POLICY_MANAGEMENT` Role，避开了
  * `cmd role set-bypassing-role-qualification` 在部分 ROM 上不可用或静默失败的问题。
  */
 object DpmShellBridge {
@@ -38,12 +38,6 @@ object DpmShellBridge {
 
     private const val SETTING_USER_SETUP_COMPLETE = "user_setup_complete"
 
-    /**
-     * withShellDpm
-     * (context: Context, action: (DevicePolicyManager) -> Unit)
-     * 作用：把 DPM.mService 临时换成经 ShizukuBinderWrapper 包装的 IDevicePolicyManager 并执行 action，结束后无条件恢复原对象。
-     * 备注：仅内部使用；action 抛异常时也会在 finally 中恢复
-     */
     @SuppressLint("PrivateApi")
     fun withShellDpm(context: Context, action: (DevicePolicyManager) -> Unit) {
         val manager =
@@ -65,22 +59,10 @@ object DpmShellBridge {
         }
     }
 
-    /**
-     * waitAccountCache
-     * ()
-     * 作用：等待账户缓存刷新，与更新版 Dhizuku 的 1.5 秒等待一致。
-     * 备注：挂起函数；DPMS 判定「设备是否已有账户」读的是缓存
-     */
     suspend fun waitAccountCache() {
         delay(1500L)
     }
 
-    /**
-     * readUserSetupComplete
-     * (userId: Int)
-     * 作用：经 Shizuku 读取指定用户的 user_setup_complete，读不到返回 null。
-     * 备注：挂起函数；只读，不写
-     */
     suspend fun readUserSetupComplete(userId: Int): String? {
         val out = ShizukuShell.exec(
             "settings --user $userId get secure $SETTING_USER_SETUP_COMPLETE 2>/dev/null"
@@ -92,12 +74,6 @@ object DpmShellBridge {
         return value
     }
 
-    /**
-     * bypassUserSetupComplete
-     * (userId: Int)
-     * 作用：仅当指定用户的 user_setup_complete 为 1 时置 0，并刷新 DPM 内存态；返回是否真的改过。
-     * 备注：挂起函数；返回 false 表示原本不是 1，调用方不应恢复，避免把既有状态写坏
-     */
     suspend fun bypassUserSetupComplete(userId: Int, context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
         if (readUserSetupComplete(userId) != "1") return false
@@ -111,12 +87,6 @@ object DpmShellBridge {
         return true
     }
 
-    /**
-     * restoreUserSetupComplete
-     * (userId: Int, context: Context)
-     * 作用：把 user_setup_complete 写回 1 并刷新 DPM 内存态。
-     * 备注：挂起函数；与 bypassUserSetupComplete 配对，只在确实改过时调用
-     */
     suspend fun restoreUserSetupComplete(userId: Int, context: Context) {
         ShizukuShell.exec(
             "settings --user $userId put secure $SETTING_USER_SETUP_COMPLETE 1"
@@ -124,12 +94,6 @@ object DpmShellBridge {
         refreshUserSetupComplete(context, userId)
     }
 
-    /**
-     * refreshUserSetupComplete
-     * (context: Context, userId: Int)
-     * 作用：经 shell 身份调用 forceUpdateUserSetupComplete，把 Settings 的真实值搬进 DPMS 内存态。
-     * 备注：挂起函数；int 签名不可用时回退无参签名，失败只记日志不阻断
-     */
     private suspend fun refreshUserSetupComplete(context: Context, userId: Int) {
         val result = runCatching {
             withShellDpm(context) { dpm -> dpm.forceUpdateUserSetupComplete(userId) }
@@ -140,12 +104,6 @@ object DpmShellBridge {
         }
     }
 
-    /**
-     * applyDeviceOwner
-     * (context: Context, who: ComponentName, userId: Int)
-     * 作用：经 shell 身份刷新向导闸、注册设备管理员并设置设备所有者，返回是否生效。
-     * 备注：仅内部使用；结果以公开 API isDeviceOwnerApp 复查为准
-     */
     fun applyDeviceOwner(context: Context, who: ComponentName, userId: Int): Result {
         val log = mutableListOf<String>()
         val call = runCatching {
@@ -172,12 +130,6 @@ object DpmShellBridge {
         return Result(owner, log.joinToString("\n"))
     }
 
-    /**
-     * applyProfileOwner
-     * (context: Context, who: ComponentName, userId: Int)
-     * 作用：经 shell 身份注册设备管理员并设置资料所有者。
-     * 备注：仅内部使用；供资料所有者路径复用同一通道
-     */
     fun applyProfileOwner(context: Context, who: ComponentName, userId: Int): Result {
         val log = mutableListOf<String>()
         val call = runCatching {
@@ -194,12 +146,6 @@ object DpmShellBridge {
         return Result(call.isSuccess, log.joinToString("\n"))
     }
 
-    /**
-     * DevicePolicyManager.forceUpdateUserSetupComplete
-     * (userId: Int)
-     * 作用：反射调用隐藏方法；优先 int 签名，失败回退无参签名。
-     * 备注：仅内部使用；与更新版 Dhizuku 的双签名兜底一致
-     */
     @SuppressLint("PrivateApi")
     private fun DevicePolicyManager.forceUpdateUserSetupComplete(userId: Int) {
         val clazz = this::class.java
@@ -213,12 +159,6 @@ object DpmShellBridge {
         }
     }
 
-    /**
-     * DevicePolicyManager.setActiveAdmin
-     * (policyReceiver: ComponentName, refreshing: Boolean, userHandle: Int)
-     * 作用：反射调用带 userId 的隐藏签名。
-     * 备注：仅内部使用
-     */
     @SuppressLint("PrivateApi")
     private fun DevicePolicyManager.setActiveAdmin(
         policyReceiver: ComponentName,
@@ -234,12 +174,6 @@ object DpmShellBridge {
         .also { it.isAccessible = true }
         .invoke(this, policyReceiver, refreshing, userHandle)
 
-    /**
-     * DevicePolicyManager.setDeviceOwner
-     * (who: ComponentName, ownerName: String?, userId: Int)
-     * 作用：按系统版本选择隐藏签名调用，返回系统是否接受。
-     * 备注：仅内部使用；Android 14 起为两参，Android 7 起为三参
-     */
     @SuppressLint("PrivateApi")
     private fun DevicePolicyManager.setDeviceOwner(
         who: ComponentName,
@@ -263,12 +197,6 @@ object DpmShellBridge {
         }
     }
 
-    /**
-     * DevicePolicyManager.setProfileOwner
-     * (who: ComponentName, ownerName: String?, userId: Int)
-     * 作用：按系统版本选择隐藏签名调用，返回系统是否接受。
-     * 备注：仅内部使用
-     */
     @SuppressLint("PrivateApi")
     private fun DevicePolicyManager.setProfileOwner(
         who: ComponentName,
@@ -289,12 +217,6 @@ object DpmShellBridge {
         }
     }
 
-    /**
-     * rootCause
-     * (t: Throwable?)
-     * 作用：解开 InvocationTargetException，取出真正的原因与 message。
-     * 备注：仅内部使用
-     */
     private fun rootCause(t: Throwable?): String {
         var cur = t ?: return "(null)"
         var depth = 0

@@ -53,23 +53,11 @@ object PrivateFileStore : KoinComponent {
     )
     private const val MAX_EDIT_BYTES = 512 * 1024L
 
-    /**
-     * encode
-     * (relative: String)
-     * 作用：执行 encode
-     * 备注：仅内部使用
-     */
     private fun encode(relative: String): String = Base64.encodeToString(
         relative.toByteArray(Charsets.UTF_8),
         Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING
     )
 
-    /**
-     * decode
-     * (key: String)
-     * 作用：执行 decode
-     * 备注：仅内部使用
-     */
     private fun decode(key: String): String = runCatching {
         String(
             Base64.decode(key, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING),
@@ -77,12 +65,6 @@ object PrivateFileStore : KoinComponent {
         )
     }.getOrDefault("")
 
-    /**
-     * roots
-     * (context: Context)
-     * 作用：所有要扫描的目录，前缀同时也是路由里相对路径的第一段。
-     * 备注：仅内部使用
-     */
     private fun roots(context: Context): List<Pair<String, File>> {
         val ce = context.applicationContext
         val out = mutableListOf<Pair<String, File>>()
@@ -100,12 +82,6 @@ object PrivateFileStore : KoinComponent {
         return out
     }
 
-    /**
-     * resolve
-     * (context: Context, key: String)
-     * 作用：解析
-     * 备注：仅内部使用
-     */
     private fun resolve(context: Context, key: String): File? {
         val relative = decode(key)
         if (relative.isBlank() || relative.contains("..")) return null
@@ -116,12 +92,6 @@ object PrivateFileStore : KoinComponent {
         return file.takeIf { it.isFile && it.absolutePath.startsWith(root.absolutePath) }
     }
 
-    /**
-     * list
-     * (context: Context)
-     * 作用：执行 list
-     * 备注：—
-     */
     fun list(context: Context): List<PrivateFile> {
         val out = mutableListOf<PrivateFile>()
         for ((prefix, root) in roots(context)) {
@@ -156,33 +126,15 @@ object PrivateFileStore : KoinComponent {
         return out.sortedWith(compareBy({ !it.editable }, { it.relative }))
     }
 
-    /**
-     * find
-     * (context: Context, key: String)
-     * 作用：查找
-     * 备注：—
-     */
     fun find(context: Context, key: String): PrivateFile? =
         list(context).firstOrNull { it.key == key }
 
-    /**
-     * read
-     * (context: Context, key: String)
-     * 作用：读取
-     * 备注：—
-     */
     fun read(context: Context, key: String): String {
         val file = resolve(context, key) ?: return ""
         return runCatching { file.readText(Charsets.UTF_8) }
             .getOrDefault("")
     }
 
-    /**
-     * write
-     * (context: Context, key: String, content: String)
-     * 作用：原子写入，并在改到内存镜像对应的文件时立即重载，让修改当场生效。
-     * 备注：—
-     */
     fun write(context: Context, key: String, content: String): Boolean {
         val file = resolve(context, key) ?: return false
         val relative = decode(key)
@@ -216,22 +168,10 @@ class ServiceConfigViewModel : ViewModel() {
     var query by mutableStateOf("")
         private set
 
-    /**
-     * updateQuery
-     * (value: String)
-     * 作用：更新 Query
-     * 备注：—
-     */
     fun updateQuery(value: String) {
         query = value
     }
 
-    /**
-     * refresh
-     * (context: Context)
-     * 作用：刷新
-     * 备注：—
-     */
     fun refresh(context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
             val result = runCatching { PrivateFileStore.list(context.applicationContext) }
@@ -250,12 +190,6 @@ class ServiceFileEditViewModel : ViewModel() {
     var message by mutableStateOf("")
         private set
 
-    /**
-     * load
-     * (context: Context, key: String)
-     * 作用：加载
-     * 备注：—
-     */
     fun load(context: Context, key: String) {
         viewModelScope.launch(Dispatchers.IO) {
             val app = context.applicationContext
@@ -269,22 +203,10 @@ class ServiceFileEditViewModel : ViewModel() {
         }
     }
 
-    /**
-     * edit
-     * (value: String)
-     * 作用：执行 edit
-     * 备注：—
-     */
     fun edit(value: String) {
         content = value
     }
 
-    /**
-     * format
-     * ()
-     * 作用：只对 JSON 文件做缩进，XML / 文本保持原样。
-     * 备注：—
-     */
     fun format() {
         val text = content
         val formatted = runCatching {
@@ -302,12 +224,6 @@ class ServiceFileEditViewModel : ViewModel() {
         }
     }
 
-    /**
-     * save
-     * (context: Context, key: String)
-     * 作用：保存
-     * 备注：—
-     */
     fun save(context: Context, key: String) {
         viewModelScope.launch(Dispatchers.IO) {
             val app = context.applicationContext

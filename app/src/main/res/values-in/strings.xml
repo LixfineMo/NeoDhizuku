@@ -128,7 +128,6 @@
     <!-- NeoDhizuku: UI-09 主题页 -->
     <string name="theme_title">Tema</string>
     <string name="settings_appearance_section">Tampilan</string>
-    <string name="settings_theme_desc">Mode gelap, warna dinamis</string>
     <string name="theme_mode_section">Mode gelap</string>
     <string name="theme_color_section">Warna</string>
     <string name="theme_mode_system">Ikuti sistem</string>
@@ -176,8 +175,6 @@
     <string name="call_log_long_press_hint">Tekan lama kartu untuk menyalin semua konten</string>
     <string name="alert_permission_request_title">Ada aplikasi yang meminta otorisasi NeoDhizuku</string>
     <string name="alert_permission_request_text">&quot;%1$s&quot; meminta akses ke NeoDhizuku. Ketuk untuk menangani (gunakan ini jika dialog tidak muncul sendiri).</string>
-    <string name="quick_activate_title">Aktivasi sementara tanpa menghapus akun</string>
-    <string name="quick_activate_entry_title">Aktifkan sementara tanpa menghapus akun</string>
     <string name="quick_activate_entry_dsp">Aktifkan sebagai pemilik perangkat tanpa menghapus akun. Memerlukan Android 13 atau lebih baru dan Shizuku.</string>
 
     <string name="quick_activate_warning_title">Baca sebelum melanjutkan</string>
@@ -204,7 +201,6 @@
     <string name="quick_activate_result_fail">Belum selesai</string>
     <string name="quick_activate_success">Pemilik perangkat diaktifkan</string>
     <string name="security_title">Layanan</string>
-    <string name="settings_security_desc">Sakelar layanan API, daftar putih, perilaku setelah layanan ditutup, transfer pemilik perangkat</string>
     <string name="security_deny_section">Opsi penolakan</string>
     <string name="security_deny_mode_title">Perilaku setelah layanan ditutup</string>
     <string name="security_deny_mode_desc">Menentukan bagaimana layanan merespons saat aplikasi pihak ketiga memanggil.</string>
@@ -291,7 +287,6 @@
     <string name="api_policy_title">Izin API sistem</string>
     <string name="capability_device_admin">Admin perangkat</string>
     <string name="capability_device_owner">Pemilik perangkat</string>
-    <string name="capability_device_owner_temp">%1$s (sementara)</string>
     <string name="delegation_clear">Bersihkan</string>
     <string name="delegation_clear_all">Bersihkan semua delegasi</string>
     <string name="delegation_cleared">Delegasi dibersihkan</string>
@@ -335,10 +330,8 @@
     <string name="experimental_enable_warning">Fitur ini bisa tidak aman atau memunculkan bug, dan bisa berakibat serius. Pastikan dulu sebelum mengaktifkannya!</string>
     <string name="experimental_glass_nav_bar">Pemilih bawah kaca cair lengkap</string>
     <string name="experimental_glass_nav_bar_desc">Mengganti bar bawah dengan pemilih kaca bergerak teredam. Kacanya digambar, bukan diambil dari latar, jadi konten di baliknya tidak benar-benar diburamkan</string>
-    <string name="experimental_note_dsp">Semua opsi mati secara bawaan. Menyalakan satu akan memakai implementasi yang sudah diperbaiki; mematikannya mempertahankan perilaku asli. Pakai hanya jika Anda siap menanggung risikonya.</string>
+    <string name="experimental_note_dsp">These options are off by default. Turning one on uses the experimental implementation; leaving it off keeps the original behavior</string>
     <string name="experimental_note_title">Belum terverifikasi</string>
-    <string name="experimental_quick_activate_fix">Perbaiki aktivasi tanpa hapus akun</string>
-    <string name="experimental_quick_activate_fix_desc">Menambahkan pra-pemeriksaan, pencocokan tanda tangan saat jalan dan pemulihan status yang hilang di alur itu</string>
     <string name="experimental_title">Fitur eksperimental</string>
     <string name="experimental_verbose_log">Log runtime lengkap</string>
     <string name="experimental_verbose_log_desc">Saat mati, log runtime hanya menyimpan panggilan izin, perubahan izin dan aktivasi. Nyalakan untuk merekam semua kategori</string>
@@ -355,11 +348,9 @@
     <string name="security_insufficient_mode">Mode admin</string>
     <string name="security_insufficient_note">Berlaku hanya bila identitas saat ini tidak bisa menjalankan aksi yang diminta (misalnya meminta operasi khusus pemilik padahal hanya admin perangkat). Percobaannya selalu dicatat, apa pun balasan yang dipilih.</string>
     <string name="security_insufficient_section">Saat kemampuan tidak cukup</string>
-    <string name="settings_about_desc">Versi, perangkat dan tautan umpan balik</string>
-    <string name="settings_experimental_desc">Perbaikan belum terverifikasi dan perilaku berisiko tinggi</string>
+    <string name="settings_about_desc">Informasi aplikasi</string>
     <string name="settings_gray_section">Fitur gray</string>
     <string name="settings_language">Bahasa</string>
-    <string name="settings_language_desc">Pilih bahasa antarmuka</string>
     <string name="settings_language_partial">sebagian</string>
     <string name="settings_language_system">Ikuti sistem</string>
     <string name="settings_software_section">Perangkat lunak</string>
@@ -412,7 +403,6 @@
     <string name="whitelist_manage_section">Daftar putih</string>
     <string name="whitelist_manage_title">Daftar putih</string>
     <string name="whitelist_manage_entry_desc">Pilih aplikasi mana yang boleh memakai layanan</string>
-    <string name="whitelist_manage_desc">Centang aplikasi untuk masuk daftar putih. Daftar disimpan di penyimpanan pribadi aplikasi ini dan berlaku saat mode daftar putih menyala.</string>
     <string name="whitelist_section_whitelisted">Aplikasi di daftar putih</string>
     <string name="whitelist_section_others">Aplikasi lain</string>
     <string name="whitelist_empty_whitelisted">Belum ada aplikasi di daftar putih</string>
@@ -421,19 +411,15 @@
     <string name="experimental_strict_whitelist">Pakai pemeriksaan daftar putih lebih ketat</string>
     <string name="experimental_strict_whitelist_desc">Saat mati, hanya nama paket yang dibandingkan. Saat menyala, tanda tangan yang direkam saat ditambahkan juga ikut dibandingkan, jadi aplikasi kemas ulang dengan nama paket sama tidak lagi cocok.</string>
     <string name="update_settings_title">Pengaturan pembaruan</string>
-    <string name="update_settings_entry_dsp">Sumber pembaruan dan opsi tautan</string>
     <string name="update_settings_source">Sumber pembaruan</string>
     <string name="update_settings_source_official">Resmi (tidak aman)</string>
     <string name="update_settings_source_official_desc">Server sendiri lewat HTTP biasa</string>
     <string name="update_settings_source_github">GitHub</string>
-    <string name="update_settings_source_github_desc">Berkas raw di repositori</string>
     <string name="update_settings_source_custom">Sendiri</string>
     <string name="update_settings_source_custom_desc">Memakai alamat yang Anda isi di bawah</string>
     <string name="update_settings_insecure">Izinkan tautan tidak aman</string>
-    <string name="update_settings_insecure_desc">Bolehkan alamat HTTP biasa. Saat mati, wajib HTTPS</string>
     <string name="update_settings_custom_url">Alamat manifes</string>
     <string name="update_settings_custom_url_hint">https://example.com/update.json</string>
-    <string name="update_settings_custom_url_desc">Dipakai hanya saat sumbernya Sendiri</string>
     <string name="update_settings_official_base">Server resmi</string>
     <string name="debug_title">Debug</string>
     <string name="debug_official_base">Alamat server resmi</string>
@@ -465,7 +451,6 @@
     <string name="feedback_failed">Gagal mengirim, coba lagi nanti</string>
     <string name="feedback_empty">Tulis dulu isinya</string>
     <string name="about_credits_title">Proyek yang dipakai</string>
-    <string name="about_credits_entry_desc">Ketuk untuk melihat semua proyek dan ucapan terima kasih</string>
     <string name="about_credits_dialog_title">Ucapan terima kasih</string>
     <string name="about_credit_dhizuku">Proyek asli yang menjadi dasar aplikasi ini</string>
     <string name="about_credit_dhizuku_api">API untuk berbagi izin DeviceOwner</string>
@@ -665,9 +650,8 @@
     <!-- 调试分区 / debug sections -->
     <string name="debug_menu_notice">Debug tools act on the running process immediately. Misuse may break activation or authorization.</string>
     <string name="debug_menu_update_config">Update config</string>
-    <string name="debug_menu_update_config_desc">Official / custom manifest URLs, timeout, insecure links, latest build</string>
     <string name="debug_menu_runtime_params">Runtime parameters</string>
-    <string name="debug_menu_runtime_params_desc">Edit every writable variable in memory. No safety filter.</string>
+    <string name="debug_menu_runtime_params_desc">Edit every writable variable at runtime</string>
     <string name="debug_menu_runtime_info">Runtime info</string>
     <string name="debug_menu_runtime_info_desc">Tokens, interface states, identity, memory, process and config snapshots</string>
     <string name="debug_menu_service_files">Service config files</string>
@@ -692,7 +676,6 @@
     <string name="debug_service_files_empty">No files found.</string>
     <string name="debug_service_file_save">Save</string>
     <string name="update_settings_startup_check">Check for updates on startup</string>
-    <string name="update_settings_startup_check_desc">Query the official server once each time the app opens. Only shows a card when a newer version exists.</string>
 
     <!-- DAX / Xposed module integration -->
     <string name="xposed_module_description">NeoDhizuku module: lets selected apps use DeviceOwner APIs through NeoDhizuku. Do not enable the System Framework scope.</string>
@@ -733,12 +716,11 @@
 
     <!-- Round 30: tablet rail, hook scope, confirm dialogs -->
     <string name="hook_config_scope_title">Scope</string>
-    <string name="hook_config_scope_follow_desc">Decided by the framework. Nothing to select here.</string>
     <string name="hook_config_framework">Framework: %1$s</string>
     <string name="hook_config_framework_none">No LSPosed / LSPatch detected</string>
     <string name="hook_config_hooked">Taking over %1$d apps / %2$d processes</string>
     <string name="hook_config_restart_title">Reopen target apps after changes</string>
-    <string name="hook_config_restart_desc">After changing the selected apps in LSPosed / LSPatch, fully close and reopen those apps. The switches below apply immediately.</string>
+    <string name="hook_config_restart_desc">After changing the selected apps in the framework, fully close and reopen them</string>
     <string name="hook_config_restart_notice">The module was just enabled. Reopen any target apps that are already running.</string>
     <string name="hook_config_restart_dismiss">Got it</string>
     <string name="about_admin_residue_confirm_title">Clear device identity?</string>
@@ -773,7 +755,7 @@
     <string name="owner_transfer_confirm1_continue">Continue</string>
     <string name="owner_identity_confirm_again_title">Confirm again</string>
     <string name="activate_transfer_confirm_title">Confirm owner transfer?</string>
-    <string name="activate_transfer_confirm_text">This transfers the device owner to NeoDhizuku through Dhizuku. This action is irreversible.</string>
+    <string name="activate_transfer_confirm_text">This transfers the device owner to the app shown below through Dhizuku. This action is irreversible.</string>
     <string name="activate_transfer_confirm_again_title">Confirm again</string>
     <string name="activate_transfer_confirm_again_text">The transfer will run immediately. If the current owner is not active, activation will fail.</string>
     <string name="theme_card_blur">Card blur</string>
@@ -811,4 +793,45 @@
     <string name="debug_file_copy">Copy content</string>
     <string name="debug_file_format">Format JSON</string>
     <string name="debug_file_readonly_notice">This file is read-only and cannot be saved</string>
+    <string name="system_manage_title">System takeover</string>
+    <string name="system_manage_query">Owner query</string>
+    <string name="system_manage_exec">Executor</string>
+    <string name="system_manage_revoke">Revoke</string>
+    <string name="system_manage_clear">Clear</string>
+    <string name="system_owner_once">Only this time</string>
+    <string name="system_owner_operation">Only this operation</string>
+    <string name="system_owner_permanent">Always</string>
+    <string name="system_manage_batch_revoke">Revoke selected</string>
+    <string name="system_manage_spoof_only">Query only</string>
+    <string name="system_manage_export">Export</string>
+    <string name="system_manage_import">Import</string>
+    <string name="system_manage_import_ok">Imported</string>
+    <string name="system_manage_import_failed">Import failed</string>
+    <string name="system_manage_events">Events</string>
+    <string name="system_manage_no_events">No events</string>
+    <string name="system_manage_clear_confirm">Clear all grants?</string>
+    <string name="system_manage_clear_confirm_ok">Clear</string>
+    <string name="system_manage_cancel">Cancel</string>
+    <string name="app_detail_title">App configuration</string>
+    <string name="app_detail_allow_desc">Allow this app to call NeoDhizuku APIs</string>
+    <string name="app_detail_full_access">Full access</string>
+    <string name="app_detail_full_access_desc">Grant this app the same permissions as the device owner (subject to service settings)</string>
+    <string name="app_detail_mode_section">Configuration source</string>
+    <string name="app_detail_mode_independent">Per-app API rules</string>
+    <string name="app_detail_mode_global">Follow global</string>
+    <string name="app_detail_mode_template">App config template</string>
+    <string name="app_detail_template_current">Current template</string>
+    <string name="app_detail_templates_section">App config templates</string>
+    <string name="app_detail_template_add">New template</string>
+    <string name="app_detail_template_name">Template name</string>
+    <string name="app_detail_template_add_ok">Save</string>
+    <string name="app_detail_template_delete">Delete</string>
+    <string name="app_detail_template_builtin">Built-in</string>
+    <string name="app_detail_independent_section">Per-app API rules</string>
+    <string name="api_policy_global_title">Global system API permissions</string>
+    <string name="api_policy_global_entry_desc">Aturan API bawaan untuk semua aplikasi</string>
+    <string name="template_full">Full permissions</string>
+    <string name="template_normal">Normal permissions</string>
+    <string name="template_basic">Basic permissions</string>
+    <string name="template_none">No permissions</string>
 </resources>

@@ -96,12 +96,6 @@ class DampedDragAnimation(
         }
     }
 
-    /**
-     * press
-     * ()
-     * 作用：执行 press
-     * 备注：—
-     */
     fun press() {
         releaseJob?.cancel()
         pressJob?.cancel()
@@ -113,12 +107,6 @@ class DampedDragAnimation(
         }
     }
 
-    /**
-     * release
-     * ()
-     * 作用：释放
-     * 备注：—
-     */
     fun release() {
         releaseJob?.cancel()
         releaseJob = animationScope.launch {
@@ -135,12 +123,6 @@ class DampedDragAnimation(
         }
     }
 
-    /**
-     * updateValue
-     * (value: Float)
-     * 作用：更新 Value
-     * 备注：—
-     */
     fun updateValue(value: Float) {
         val targetValue = value.coerceIn(valueRange)
         animationScope.launch(start = CoroutineStart.UNDISPATCHED) {
@@ -148,12 +130,6 @@ class DampedDragAnimation(
         }
     }
 
-    /**
-     * animateToValue
-     * (value: Float)
-     * 作用：执行 animateToValue
-     * 备注：—
-     */
     fun animateToValue(value: Float) {
         animationScope.launch {
             mutatorMutex.mutate {
@@ -168,12 +144,6 @@ class DampedDragAnimation(
         }
     }
 
-    /**
-     * updateVelocity
-     * ()
-     * 作用：更新 Velocity
-     * 备注：仅内部使用
-     */
     private fun updateVelocity() {
         velocityTracker.addPosition(
             startMark.elapsedNow().inWholeMilliseconds,

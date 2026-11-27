@@ -10,6 +10,7 @@ import com.neodhizuku.more.data.common.util.StartupUpdateChecker
 import com.neodhizuku.more.data.settings.repo.SettingsRepo
 import com.neodhizuku.more.server.DhizukuState
 import com.neodhizuku.more.server.ManagerIntegrity
+import com.neodhizuku.more.system.SystemBridge
 
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
@@ -21,12 +22,6 @@ import org.koin.dsl.module
 import rikka.sui.Sui
 
 class App : Application(), KoinComponent {
-    /**
-     * onCreate
-     * ()
-     * 作用：处理 Create 回调
-     * 备注：重写父类 / 接口方法
-     */
     override fun onCreate() {
         super.onCreate()
         startKoin {
@@ -42,8 +37,18 @@ class App : Application(), KoinComponent {
         NeoLog.bindVerboseLog()
         NeoLog.dumpSwitches()
         NeoLog.startFlushLoop()
-        // 免删模式标记先落内存，首页身份标签才能立刻显示"设备所有者（临时）"
+        // 免删模式标记先落内存，供内部状态判断使用
         com.neodhizuku.more.data.common.util.DpDirectActivation.refreshTemporary(this)
+        // 上游 Dhizuku 的启动自愈：遗留的向导状态在后台线程写回，Shizuku 未就绪时静默跳过。
+        Thread {
+            runCatching {
+                kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+                    com.neodhizuku.more.data.common.util.DpDirectActivation
+                        .restoreStuckUserSetupComplete(this@App)
+                }
+            }
+        }.apply { isDaemon = true }.start()
+        SystemBridge.init(this)
         DhizukuState.sync(this)
         if (BuildConfig.TEST_ONLY) {
             NeoLog.i(NeoLog.BOOT) {
@@ -54,10 +59,10 @@ class App : Application(), KoinComponent {
             "能力等级=${DhizukuState.state.level} " +
                 "isOwner=${DhizukuState.state.isOwner} " +
                 "isActive=${DhizukuState.state.isActive} " +
-                "临时所有者=${com.neodhizuku.more.data.common.util.DpDirectActivation.isTemporaryCached()}"
+                "免删标记=${com.neodhizuku.more.data.common.util.DpDirectActivation.isTemporaryCached()}"
         }
         Sui.init(packageName)
-        // 每次打开都从官网查一次有没有新版本；只提示不打扰，失败也不影响使用。
+        // 每次启动按所选来源查询一次更新，失败不影响使用。
         // 「启动时检查更新」关掉时整段跳过，且不会占用进程内那一次检查机会。
         runCatching {
             val repo = get<SettingsRepo>()
@@ -74,12 +79,6 @@ class App : Application(), KoinComponent {
         ManagerIntegrity.verifyOnStartup(this)
     }
 
-    /**
-     * exemptHiddenApiIfNeeded
-     * ()
-     * 作用：新的激活路径直接调用 android.app.admin.IDevicePolicyManager（隐藏接口）。 Android 9+ 的非 SDK 接口限制会拦截它，这里沿用项目已引入的 HiddenApiBypass 解除限制。
-     * 备注：仅内部使用
-     */
     private fun exemptHiddenApiIfNeeded() {
         if (!NeoDhizuku.on(NeoDhizuku.FixReflectionDpm)) return
         runCatching {
@@ -120,12 +119,6 @@ class App : Application(), KoinComponent {
         )
     }
 
-    /**
-     * applySwitches
-     * (className: String, values: Map<String, Boolean>)
-     * 作用：应用 Switches
-     * 备注：仅内部使用
-     */
     private fun applySwitches(className: String, values: Map<String, Boolean>) {
         val clazz = runCatching { Class.forName(className) }.getOrNull() ?: return
         values.forEach { (name, value) ->

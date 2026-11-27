@@ -101,7 +101,6 @@
     <string name="settings_manage_calllog_desc">앱이 NeoDhizuku를 통해 수행한 작업을 확인합니다</string>
     <string name="theme_title">테마</string>
     <string name="settings_appearance_section">외관</string>
-    <string name="settings_theme_desc">다크 모드, 동적 색상</string>
     <string name="theme_mode_section">다크 모드</string>
     <string name="theme_color_section">색상</string>
     <string name="theme_mode_system">시스템 따르기</string>
@@ -143,8 +142,6 @@
     <string name="call_log_long_press_hint">카드를 길게 누르면 전체 내용을 복사할 수 있습니다</string>
     <string name="alert_permission_request_title">앱이 NeoDhizuku 권한을 요청했습니다</string>
     <string name="alert_permission_request_text">「%1$s」이 NeoDhizuku 사용을 요청했습니다. 탭하여 처리하세요(대화 상자가 자동으로 뜨지 않을 때의 진입점입니다).</string>
-    <string name="quick_activate_title">계정 삭제 없는 임시 활성화</string>
-    <string name="quick_activate_entry_title">계정 삭제 없는 모드로 임시 활성화</string>
     <string name="quick_activate_entry_dsp">계정을 삭제하지 않고 기기 소유자를 활성화합니다. Android 13 이상과 Shizuku가 필요합니다.</string>
     <string name="quick_activate_warning_title">작업 전 필독</string>
     <string name="quick_activate_warning_dsp">활성화 과정에서 user_setup_complete가 일시적으로 0으로 설정됩니다. 이때 3버튼 내비게이션의「홈 / 최근 항목」키가 잠시 작동하지 않습니다(뒤로 키는 사용 가능, 전체 화면 제스처는 영향 없음). 과정이 끝나면 자동 복구되지만, 중간에 실패하면 반드시 3단계 수동 복구를 실행하세요.</string>
@@ -165,7 +162,6 @@
     <string name="quick_activate_result_fail">작업이 완료되지 않았습니다</string>
     <string name="quick_activate_success">기기 소유자를 활성화했습니다</string>
     <string name="security_title">서비스</string>
-    <string name="settings_security_desc">API 서비스 전환, 화이트리스트, 서비스 종료 후 동작, 디바이스 오너 이전</string>
     <string name="security_deny_section">거부 옵션</string>
     <string name="security_deny_mode_title">서비스 중지 시 처리</string>
     <string name="security_deny_mode_desc">서드파티 앱이 호출할 때 서비스가 어떻게 응답할지 결정합니다.</string>
@@ -210,12 +206,10 @@
     <string name="about_qq_group">QQ</string>
     <string name="settings_software_section">소프트웨어</string>
     <string name="settings_language">언어</string>
-    <string name="settings_language_desc">표시 언어를 선택하세요</string>
     <string name="settings_language_system">시스템 설정에 따름</string>
     <string name="settings_language_partial">부분</string>
-    <string name="settings_about_desc">버전, 기기 및 피드백 링크</string>
+    <string name="settings_about_desc">앱 정보</string>
     <string name="capability_device_owner">기기 소유자</string>
-    <string name="capability_device_owner_temp">%1$s (임시)</string>
     <string name="capability_device_admin">기기 관리자</string>
     <string name="home_status_inactive">활성화되지 않음</string>
     <string name="security_insufficient_section">권한이 부족한 경우</string>
@@ -251,11 +245,8 @@
     <string name="activate_device_admin_explanation">기기 관리자를 부여하면 이 앱이 제한된 기기 정책 기능을 공유할 수 있습니다.</string>
     <string name="settings_gray_section">그레이 기능</string>
     <string name="experimental_title">실험적 기능</string>
-    <string name="settings_experimental_desc">검증되지 않은 수정 및 위험한 동작</string>
     <string name="experimental_note_title">아직 검증되지 않음</string>
-    <string name="experimental_note_dsp">이 옵션들은 기본적으로 꺼져 있습니다. 켜면 해당 코드 경로가 수정된 구현으로 바뀌고, 끄면 기존 동작이 유지됩니다. 위험을 감수할 수 있는 경우에만 사용하세요.</string>
-    <string name="experimental_quick_activate_fix">계정 삭제 없는 활성화 흐름 수정</string>
-    <string name="experimental_quick_activate_fix_desc">이 흐름에 누락된 사전 검사, 런타임 시그니처 대응, 상태 복구를 추가합니다</string>
+    <string name="experimental_note_dsp">These options are off by default. Turning one on uses the experimental implementation; leaving it off keeps the original behavior</string>
     <string name="experimental_delegation_cleanup">권한 위임 잔여 정리</string>
     <string name="experimental_delegation_cleanup_desc">앱 권한을 취소할 때 해당 앱이 이미 적용한 숨김, 정지, 권한 잠금 상태도 함께 되돌립니다</string>
     <string name="experimental_verbose_log">전체 실행 로그</string>
@@ -374,7 +365,6 @@
     <string name="whitelist_manage_section">허용 목록</string>
     <string name="whitelist_manage_title">허용 목록</string>
     <string name="whitelist_manage_entry_desc">서비스를 사용할 수 있는 앱을 고릅니다</string>
-    <string name="whitelist_manage_desc">앱에 체크하면 허용 목록에 추가됩니다. 목록은 이 앱의 전용 저장소에 저장되며, 허용 목록 모드를 켰을 때 적용됩니다.</string>
     <string name="whitelist_section_whitelisted">허용 목록의 앱</string>
     <string name="whitelist_section_others">그 밖의 앱</string>
     <string name="whitelist_empty_whitelisted">아직 허용 목록에 앱이 없습니다</string>
@@ -383,19 +373,15 @@
     <string name="experimental_strict_whitelist">허용 목록 검사를 엄격하게</string>
     <string name="experimental_strict_whitelist_desc">끄면 패키지 이름만 비교합니다. 켜면 추가할 때 기록한 서명까지 함께 비교하므로, 같은 패키지 이름으로 다시 서명된 앱은 더 이상 일치하지 않습니다.</string>
     <string name="update_settings_title">업데이트 설정</string>
-    <string name="update_settings_entry_dsp">업데이트 출처와 링크 옵션</string>
     <string name="update_settings_source">업데이트를 가져올 곳</string>
     <string name="update_settings_source_official">공식(안전하지 않음)</string>
     <string name="update_settings_source_official_desc">암호화 없는 HTTP로 연결하는 자체 서버</string>
     <string name="update_settings_source_github">GitHub</string>
-    <string name="update_settings_source_github_desc">저장소의 Raw 파일</string>
     <string name="update_settings_source_custom">직접 지정</string>
     <string name="update_settings_source_custom_desc">아래에 적은 주소를 사용합니다</string>
     <string name="update_settings_insecure">안전하지 않은 링크 허용</string>
-    <string name="update_settings_insecure_desc">암호화 없는 HTTP 주소를 허용합니다. 끄면 HTTPS만 허용합니다</string>
     <string name="update_settings_custom_url">매니페스트 주소</string>
     <string name="update_settings_custom_url_hint">https://example.com/update.json</string>
-    <string name="update_settings_custom_url_desc">출처가 직접 지정일 때만 사용됩니다</string>
     <string name="update_settings_official_base">공식 서버</string>
     <string name="debug_title">디버그</string>
     <string name="debug_official_base">공식 서버 주소</string>
@@ -427,7 +413,6 @@
     <string name="feedback_failed">보내지 못했습니다. 나중에 다시 시도해 주세요</string>
     <string name="feedback_empty">먼저 내용을 적어 주세요</string>
     <string name="about_credits_title">참고한 프로젝트</string>
-    <string name="about_credits_entry_desc">탭하여 모든 프로젝트와 감사의 말을 확인하세요</string>
     <string name="about_credits_dialog_title">감사의 말</string>
     <string name="about_credit_dhizuku">이 앱이 기반으로 삼은 원본 프로젝트</string>
     <string name="about_credit_dhizuku_api">기기 소유자 권한을 공유하는 API</string>
@@ -620,9 +605,8 @@
     <!-- 调试分区 / debug sections -->
     <string name="debug_menu_notice">Debug tools act on the running process immediately. Misuse may break activation or authorization.</string>
     <string name="debug_menu_update_config">Update config</string>
-    <string name="debug_menu_update_config_desc">Official / custom manifest URLs, timeout, insecure links, latest build</string>
     <string name="debug_menu_runtime_params">Runtime parameters</string>
-    <string name="debug_menu_runtime_params_desc">Edit every writable variable in memory. No safety filter.</string>
+    <string name="debug_menu_runtime_params_desc">실행 중인 모든 쓰기 가능 변수 편집</string>
     <string name="debug_menu_runtime_info">Runtime info</string>
     <string name="debug_menu_runtime_info_desc">Tokens, interface states, identity, memory, process and config snapshots</string>
     <string name="debug_menu_service_files">Service config files</string>
@@ -647,7 +631,6 @@
     <string name="debug_service_files_empty">No files found.</string>
     <string name="debug_service_file_save">Save</string>
     <string name="update_settings_startup_check">Check for updates on startup</string>
-    <string name="update_settings_startup_check_desc">Query the official server once each time the app opens. Only shows a card when a newer version exists.</string>
 
     <!-- DAX / Xposed module integration -->
     <string name="xposed_module_description">NeoDhizuku module: lets selected apps use DeviceOwner APIs through NeoDhizuku. Do not enable the System Framework scope.</string>
@@ -688,12 +671,11 @@
 
     <!-- Round 30: tablet rail, hook scope, confirm dialogs -->
     <string name="hook_config_scope_title">Scope</string>
-    <string name="hook_config_scope_follow_desc">Decided by the framework. Nothing to select here.</string>
     <string name="hook_config_framework">Framework: %1$s</string>
     <string name="hook_config_framework_none">No LSPosed / LSPatch detected</string>
     <string name="hook_config_hooked">Taking over %1$d apps / %2$d processes</string>
     <string name="hook_config_restart_title">Reopen target apps after changes</string>
-    <string name="hook_config_restart_desc">After changing the selected apps in LSPosed / LSPatch, fully close and reopen those apps. The switches below apply immediately.</string>
+    <string name="hook_config_restart_desc">프레임워크에서 선택을 바꾼 뒤 대상 앱을 완전히 종료하고 다시 여세요</string>
     <string name="hook_config_restart_notice">The module was just enabled. Reopen any target apps that are already running.</string>
     <string name="hook_config_restart_dismiss">Got it</string>
     <string name="about_admin_residue_confirm_title">Clear device identity?</string>
@@ -728,7 +710,7 @@
     <string name="owner_transfer_confirm1_continue">Continue</string>
     <string name="owner_identity_confirm_again_title">Confirm again</string>
     <string name="activate_transfer_confirm_title">Confirm owner transfer?</string>
-    <string name="activate_transfer_confirm_text">This transfers the device owner to NeoDhizuku through Dhizuku. This action is irreversible.</string>
+    <string name="activate_transfer_confirm_text">This transfers the device owner to the app shown below through Dhizuku. This action is irreversible.</string>
     <string name="activate_transfer_confirm_again_title">Confirm again</string>
     <string name="activate_transfer_confirm_again_text">The transfer will run immediately. If the current owner is not active, activation will fail.</string>
     <string name="theme_card_blur">Card blur</string>
@@ -766,4 +748,45 @@
     <string name="debug_file_copy">Copy content</string>
     <string name="debug_file_format">Format JSON</string>
     <string name="debug_file_readonly_notice">This file is read-only and cannot be saved</string>
+    <string name="system_manage_title">System takeover</string>
+    <string name="system_manage_query">Owner query</string>
+    <string name="system_manage_exec">Executor</string>
+    <string name="system_manage_revoke">Revoke</string>
+    <string name="system_manage_clear">Clear</string>
+    <string name="system_owner_once">Only this time</string>
+    <string name="system_owner_operation">Only this operation</string>
+    <string name="system_owner_permanent">Always</string>
+    <string name="system_manage_batch_revoke">Revoke selected</string>
+    <string name="system_manage_spoof_only">Query only</string>
+    <string name="system_manage_export">Export</string>
+    <string name="system_manage_import">Import</string>
+    <string name="system_manage_import_ok">Imported</string>
+    <string name="system_manage_import_failed">Import failed</string>
+    <string name="system_manage_events">Events</string>
+    <string name="system_manage_no_events">No events</string>
+    <string name="system_manage_clear_confirm">Clear all grants?</string>
+    <string name="system_manage_clear_confirm_ok">Clear</string>
+    <string name="system_manage_cancel">Cancel</string>
+    <string name="app_detail_title">App configuration</string>
+    <string name="app_detail_allow_desc">Allow this app to call NeoDhizuku APIs</string>
+    <string name="app_detail_full_access">Full access</string>
+    <string name="app_detail_full_access_desc">기기 소유자와 동일한 권한을 이 앱에 부여 (서비스 설정에 따름)</string>
+    <string name="app_detail_mode_section">Configuration source</string>
+    <string name="app_detail_mode_independent">Per-app API rules</string>
+    <string name="app_detail_mode_global">Follow global</string>
+    <string name="app_detail_mode_template">App config template</string>
+    <string name="app_detail_template_current">Current template</string>
+    <string name="app_detail_templates_section">App config templates</string>
+    <string name="app_detail_template_add">New template</string>
+    <string name="app_detail_template_name">Template name</string>
+    <string name="app_detail_template_add_ok">Save</string>
+    <string name="app_detail_template_delete">Delete</string>
+    <string name="app_detail_template_builtin">Built-in</string>
+    <string name="app_detail_independent_section">Per-app API rules</string>
+    <string name="api_policy_global_title">Global system API permissions</string>
+    <string name="api_policy_global_entry_desc">모든 앱의 기본 API 규칙</string>
+    <string name="template_full">Full permissions</string>
+    <string name="template_normal">Normal permissions</string>
+    <string name="template_basic">Basic permissions</string>
+    <string name="template_none">No permissions</string>
 </resources>

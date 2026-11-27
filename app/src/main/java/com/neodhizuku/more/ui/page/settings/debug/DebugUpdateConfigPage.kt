@@ -37,12 +37,6 @@ import com.neodhizuku.more.ui.theme.combine
 
 import org.koin.androidx.compose.koinViewModel
 
-/**
- * DebugUpdateConfigPage
- * (windowInsets: WindowInsets, navController: NavController, viewModel: DebugViewModel = koinViewModel())
- * 作用：「更新配置」：来源、官方地址、自定义清单地址、超时、允许不安全链接、 最新 Build 拉取、当前生效配置。地址类内容都能点行复制。
- * 备注：Compose 组件；使用了实验性 API
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DebugUpdateConfigPage(
@@ -96,7 +90,7 @@ fun DebugUpdateConfigPage(
                         }
                         SwitchEntry(
                             title = stringResource(R.string.update_settings_insecure),
-                            desc = stringResource(R.string.update_settings_insecure_desc),
+                            desc = "",
                             checked = viewModel.state.allowInsecure,
                             onCheckedChange = { viewModel.setAllowInsecure(it) }
                         )
@@ -213,12 +207,6 @@ fun DebugUpdateConfigPage(
     }
 }
 
-/**
- * CopyableLine
- * (label: String, value: String)
- * 作用：点行即把值放进剪贴板，长地址不用手动选中。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun CopyableLine(label: String, value: String) {
     val context = LocalContext.current
@@ -228,12 +216,6 @@ private fun CopyableLine(label: String, value: String) {
     }
 }
 
-/**
- * sourceLabel
- * (source: UpdateSource)
- * 作用：执行 sourceLabel
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun sourceLabel(source: UpdateSource): String = stringResource(
     when (source) {
@@ -243,12 +225,6 @@ private fun sourceLabel(source: UpdateSource): String = stringResource(
     }
 )
 
-/**
- * buildResultText
- * (state: BuildState)
- * 作用：构建 ResultText
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun buildResultText(state: BuildState): String = when (state) {
     BuildState.Idle -> stringResource(R.string.debug_build_idle)
@@ -266,12 +242,6 @@ private fun buildResultText(state: BuildState): String = when (state) {
     )
 }
 
-/**
- * Field
- * (label: String, value: String, onValueChange: (String) -> Unit)
- * 作用：执行 Field
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun Field(
     label: String,
@@ -287,12 +257,6 @@ private fun Field(
     )
 }
 
-/**
- * SwitchEntry
- * (title: String, desc: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit)
- * 作用：执行 SwitchEntry
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun SwitchEntry(
     title: String,

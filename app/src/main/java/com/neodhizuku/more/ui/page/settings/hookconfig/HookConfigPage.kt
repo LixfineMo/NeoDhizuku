@@ -44,6 +44,7 @@ import androidx.navigation.NavController
 import com.neodhizuku.more.R
 import com.neodhizuku.more.server.HookConfigStore
 import com.neodhizuku.more.ui.component.NeoCard
+import com.neodhizuku.more.ui.page.settings.SettingsRoute
 import com.neodhizuku.more.ui.theme.exclude
 import kotlinx.coroutines.delay
 
@@ -53,12 +54,8 @@ private val QUERIES_SNIPPET = """<queries>
     <provider android:authorities="com.neodhizuku.more.hook.config" />
 </queries>"""
 
-/**
- * HookConfigPage
- * (windowInsets: WindowInsets, navController: NavController)
- * 作用：模块设置。 作用范围完全由框架决定：LSPosed 里勾选哪些应用、LSPatch 修补哪些应用， 模块就只在这些进程里生效。框架本身就是作用域选择器。 本页只做两件事：显示当前接管状态，以及调整「接管之后做哪些事」。 行为开关走 configVersion 心跳，已运行的应用不需要重启。
- * 备注：Compose 组件；使用了实验性 API
- */
+private val SHOW_SYSTEM_MANAGEMENT = false
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HookConfigPage(windowInsets: WindowInsets, navController: NavController) {
@@ -126,6 +123,25 @@ fun HookConfigPage(windowInsets: WindowInsets, navController: NavController) {
                 )
             }
 
+            if (SHOW_SYSTEM_MANAGEMENT) {
+                item("system_manage_entry") {
+                    NeoCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { navController.navigate(SettingsRoute.SystemAppManagement.route) }
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                stringResource(R.string.system_manage_title),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                        }
+                    }
+                }
+            }
+
             // 作用域：只读，始终跟随框架勾选
             item("scope") {
                 NeoCard(modifier = Modifier.fillMaxWidth()) {
@@ -138,7 +154,7 @@ fun HookConfigPage(windowInsets: WindowInsets, navController: NavController) {
                             style = MaterialTheme.typography.titleMedium
                         )
                         Text(
-                            stringResource(R.string.hook_config_scope_follow_desc),
+                            stringResource(R.string.hook_config_system_scope_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -314,12 +330,6 @@ fun HookConfigPage(windowInsets: WindowInsets, navController: NavController) {
     }
 }
 
-/**
- * FlagRow
- * (labelRes: Int, descRes: Int, checked: Boolean, onChange: (Boolean) -> Unit)
- * 作用：执行 FlagRow
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun FlagRow(labelRes: Int, descRes: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(

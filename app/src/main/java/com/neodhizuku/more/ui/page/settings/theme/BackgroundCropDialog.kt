@@ -7,11 +7,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +36,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -48,12 +52,6 @@ import kotlinx.coroutines.withContext
 private const val CROP_MIN_SCALE = 1f
 private const val CROP_MAX_SCALE = 3f
 
-/**
- * BackgroundCropDialog
- * (initialScale: Float, initialOffsetX: Float, initialOffsetY: Float, onDismiss: () -> Unit)
- * 作用：背景图显示调整：拖动平移、双指或滑杆缩放，预览与实际背景使用同一组参数。 偏移量按预览尺寸归一化保存，换分辨率的设备上不需要重新调整。
- * 备注：Compose 组件
- */
 @Composable
 fun BackgroundCropDialog(
     initialScale: Float,
@@ -74,6 +72,16 @@ fun BackgroundCropDialog(
     }
     var offsetX by remember { mutableFloatStateOf(initialOffsetX.coerceIn(-1f, 1f)) }
     var offsetY by remember { mutableFloatStateOf(initialOffsetY.coerceIn(-1f, 1f)) }
+
+    // 预览必须和真实全屏背景同宽高比：ContentScale.Crop 按容器比例裁图，
+    // 用「对话框剩余空间」的比例会在 scale=1 时就把图裁掉一大块，
+    // 看着像图片不全，保存后的平移/缩放也和实际落地对不上。
+    val configuration = LocalConfiguration.current
+    val screenRatio = remember(configuration) {
+        val w = configuration.screenWidthDp.toFloat()
+        val h = configuration.screenHeightDp.toFloat()
+        if (w > 0f && h > 0f) w / h else 9f / 19.5f
+    }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -97,41 +105,51 @@ fun BackgroundCropDialog(
                     color = Color.White.copy(alpha = 0.7f)
                 )
 
-                Box(
+                // 在可用空间内按屏幕比例 letterbox 出预览框，居中显示整张图。
+                BoxWithConstraints(
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(Color(0xFF1C1E22))
-                        .pointerInput(Unit) {
-                            detectTransformGestures { _, pan, zoom, _ ->
-                                // 首帧尺寸可能为 0，取下限避免除零得到 NaN。
-                                val halfW = (size.width * 0.5f).coerceAtLeast(1f)
-                                val halfH = (size.height * 0.5f).coerceAtLeast(1f)
-                                scale = (scale * zoom)
-                                    .coerceIn(CROP_MIN_SCALE, CROP_MAX_SCALE)
-                                offsetX = (offsetX + pan.x / halfW).coerceIn(-1f, 1f)
-                                offsetY = (offsetY + pan.y / halfH).coerceIn(-1f, 1f)
-                            }
-                        },
+                        .fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
-                    val source = bitmap
-                    if (source != null) {
-                        Image(
-                            bitmap = remember(source) { source.asImageBitmap() },
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .graphicsLayer {
-                                    scaleX = scale
-                                    scaleY = scale
-                                    translationX = offsetX * size.width * 0.5f
-                                    translationY = offsetY * size.height * 0.5f
-                                    clip = true
+                    val previewWidth = minOf(maxWidth, maxHeight * screenRatio)
+                    val previewHeight = previewWidth / screenRatio
+                    Box(
+                        modifier = Modifier
+                            .width(previewWidth)
+                            .height(previewHeight)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(Color(0xFF1C1E22))
+                            .pointerInput(Unit) {
+                                detectTransformGestures { _, pan, zoom, _ ->
+                                    // 首帧尺寸可能为 0，取下限避免除零得到 NaN。
+                                    val halfW = (size.width * 0.5f).coerceAtLeast(1f)
+                                    val halfH = (size.height * 0.5f).coerceAtLeast(1f)
+                                    scale = (scale * zoom)
+                                        .coerceIn(CROP_MIN_SCALE, CROP_MAX_SCALE)
+                                    offsetX = (offsetX + pan.x / halfW).coerceIn(-1f, 1f)
+                                    offsetY = (offsetY + pan.y / halfH).coerceIn(-1f, 1f)
                                 }
-                        )
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        val source = bitmap
+                        if (source != null) {
+                            Image(
+                                bitmap = remember(source) { source.asImageBitmap() },
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .graphicsLayer {
+                                        scaleX = scale
+                                        scaleY = scale
+                                        translationX = offsetX * size.width * 0.5f
+                                        translationY = offsetY * size.height * 0.5f
+                                        clip = true
+                                    }
+                            )
+                        }
                     }
                 }
 

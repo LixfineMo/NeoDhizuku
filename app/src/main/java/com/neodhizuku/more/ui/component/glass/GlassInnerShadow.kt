@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
  * 挖出月牙，再模糊后贴回 —— 那条路径依赖 `GraphicsLayer.record` 与
  * `CompositingStrategy.Offscreen`，一旦离屏层的尺寸或合成策略与预期不符，
  * 结果不是阴影变淡而是**整层被清成透明**，内容一起消失。
- * 采用纯几何绘制：把描边画在**内缩半个描边宽度**的轮廓上，于是描边的外沿
+ * 采用纯几何绘制：把描边画在内缩半个描边宽度的轮廓上，描边的外沿
  * 正好贴住形状边缘，不会溢出到圆角外面。不申请离屏层、不做混合挖洞，
  * 也就没有把内容清掉的可能。视觉上少一点模糊的柔和感，换来的是确定性。
  */
@@ -41,12 +41,6 @@ data class GlassInnerShadow(
     }
 }
 
-/**
- * glassInnerShadow
- * (shape: Shape, shadow: () -> GlassInnerShadow?,)
- * 作用：执行 glassInnerShadow
- * 备注：—
- */
 @Suppress("UNUSED_PARAMETER")
 internal fun Modifier.glassInnerShadow(
     shape: Shape,
@@ -63,7 +57,7 @@ internal fun Modifier.glassInnerShadow(
     val h = size.height
 
     // 阴影厚度取半径的一半，并压在高度的四分之一以内，
-    // 免得在小控件上整块被涂黑。
+    // 避免小控件被整块涂黑。
     val strokeW = (s.radius.toPx() * 0.5f)
         .coerceAtLeast(1f)
         .coerceAtMost((h * 0.25f).coerceAtLeast(1f))

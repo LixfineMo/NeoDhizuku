@@ -34,7 +34,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -65,16 +64,9 @@ import com.neodhizuku.more.R
 import com.neodhizuku.more.data.common.util.UpdateLinks
 import com.neodhizuku.more.ui.page.settings.SettingsRoute
 import com.neodhizuku.more.data.common.util.openUrlInBrowser
-import com.neodhizuku.more.data.common.util.toast
 import com.neodhizuku.more.server.ServiceStatus
 import org.koin.androidx.compose.koinViewModel
 
-/**
- * AboutPage
- * (windowInsets: WindowInsets, navController: NavController)
- * 作用：关于页：顶部动态图标、两张信息卡、底部外链。
- * 备注：Compose 组件；使用了实验性 API
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AboutPage(
@@ -162,11 +154,9 @@ fun AboutPage(
 
 /**
  * 设备身份状态卡：显示系统报告的三项身份，并提供强制清除入口。
- * 存在的理由：把设备所有者转移给别的应用之后，部分机型不会顺带卸掉
- * 本应用的设备管理员身份，于是出现"设置里显示未激活、卸载却报设备管理
- * 器阻止"的错位状态。此时 [DhizukuState.state] 三项往往全为 false，
- * 按状态判断会以为"没有可清理的东西"，因此这张卡无条件显示，
- * 并且清除动作不看状态、直接调清理接口。
+ * 转移设备所有者后，部分机型会残留本应用的设备管理员记录，导致卸载受阻；
+ * 此时 [DhizukuState.state] 三项可能全为 false，因此该卡无条件显示，
+ * 清除动作不依赖状态检测。
  */
 @Composable
 private fun AdminResidueCard(navController: NavController) {
@@ -245,50 +235,13 @@ private fun AdminResidueCard(navController: NavController) {
     }
 }
 
-/**
- * FeedbackCard
- * (viewModel: AboutViewModel = koinViewModel())
- * 作用：底部反馈卡：点开弹窗填表，发到更新配置里那一台服务器。 整张卡片就是一个点击区 —— 一行标题加一行说明已经够长， 再放一个按钮会把它挤成三行。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
-private fun FeedbackCard(viewModel: AboutViewModel = koinViewModel()) {
+private fun FeedbackCard() {
     val context = LocalContext.current
-    var showDialog by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        viewModel.collect()
-    }
-
-    // 提交结束后 toast 一次，成功关窗、失败留着让用户改
-    LaunchedEffect(viewModel.feedbackState) {
-        when (val state = viewModel.feedbackState) {
-            is FeedbackState.Success -> {
-                context.toast(R.string.feedback_success_toast)
-                showDialog = false
-                viewModel.resetFeedback()
-            }
-
-            is FeedbackState.Empty -> {
-                context.toast(R.string.feedback_empty)
-                viewModel.resetFeedback()
-            }
-
-            is FeedbackState.Failed -> {
-                context.toast(
-                    state.message?.takeIf { it.isNotBlank() }
-                        ?: context.getString(R.string.feedback_failed)
-                )
-                viewModel.resetFeedback()
-            }
-
-            else -> Unit
-        }
-    }
 
     NeoCard(
         modifier = Modifier.fillMaxWidth(),
-        onClick = { showDialog = true }
+        onClick = { context.openUrlInBrowser(AboutLinks.ISSUES) }
     ) {
         Row(
             modifier = Modifier
@@ -319,99 +272,15 @@ private fun FeedbackCard(viewModel: AboutViewModel = koinViewModel()) {
                     style = MaterialTheme.typography.bodyLarge
                 )
                 Text(
-                    stringResource(R.string.about_feedback_desc),
+                    stringResource(R.string.about_feedback_issues_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
     }
-
-    if (showDialog) {
-        FeedbackDialog(
-            sending = viewModel.feedbackState is FeedbackState.Sending,
-            onDismiss = { showDialog = false },
-            onSend = { title, content, contact ->
-                viewModel.submitFeedback(title, content, contact)
-            }
-        )
-    }
 }
 
-/**
- * FeedbackDialog
- * (sending: Boolean, onDismiss: () -> Unit, onSend: (String, String, String) -> Unit)
- * 作用：反馈弹窗：标题、内容、联系方式（可选）。
- * 备注：Compose 组件；仅内部使用
- */
-@Composable
-private fun FeedbackDialog(
-    sending: Boolean,
-    onDismiss: () -> Unit,
-    onSend: (String, String, String) -> Unit
-) {
-    var title by remember { mutableStateOf("") }
-    var content by remember { mutableStateOf("") }
-    var contact by remember { mutableStateOf("") }
-
-    AlertDialog(
-        onDismissRequest = { if (!sending) onDismiss() },
-        title = { Text(stringResource(R.string.feedback_dialog_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
-                    value = title,
-                    onValueChange = { title = it },
-                    label = { Text(stringResource(R.string.feedback_field_title)) },
-                    singleLine = true,
-                    enabled = !sending,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = content,
-                    onValueChange = { content = it },
-                    label = { Text(stringResource(R.string.feedback_field_content)) },
-                    minLines = 4,
-                    maxLines = 8,
-                    enabled = !sending,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = contact,
-                    onValueChange = { contact = it },
-                    label = { Text(stringResource(R.string.feedback_field_contact)) },
-                    singleLine = true,
-                    enabled = !sending,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { onSend(title, content, contact) },
-                enabled = !sending
-            ) {
-                Text(
-                    stringResource(
-                        if (sending) R.string.feedback_sending else R.string.feedback_send
-                    )
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !sending) {
-                Text(stringResource(R.string.cancel))
-            }
-        }
-    )
-}
-
-/**
- * UpdateCard
- * (viewModel: AboutViewModel = koinViewModel())
- * 作用：底部更新卡：开关、检查按钮与结果提示。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun UpdateCard(viewModel: AboutViewModel = koinViewModel()) {
     val context = LocalContext.current
@@ -538,12 +407,6 @@ private fun UpdateCard(viewModel: AboutViewModel = koinViewModel()) {
     }
 }
 
-/**
- * UpdateDialog
- * (title: String, version: String, changelog: String, onDismiss: () -> Unit, onDownload: () -> Unit, confirmLabel: String)
- * 作用：执行 UpdateDialog
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun UpdateDialog(
     title: String,
@@ -586,12 +449,6 @@ private fun UpdateDialog(
 }
 
 
-/**
- * VersionCard
- * (modifier: Modifier = Modifier)
- * 作用：左卡：版本相关
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun VersionCard(modifier: Modifier = Modifier) {
     InfoCard(
@@ -635,12 +492,6 @@ private fun VersionCard(modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * DetailCard
- * (modifier: Modifier = Modifier)
- * 作用：右卡：设备与运行状态
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun DetailCard(modifier: Modifier = Modifier) {
     val activation = stringResource(
@@ -681,12 +532,6 @@ private fun DetailCard(modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * InfoCard
- * (modifier: Modifier = Modifier, title: String, content: @Composable () -> Unit)
- * 作用：执行 InfoCard
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun InfoCard(
     modifier: Modifier = Modifier,
@@ -708,12 +553,6 @@ private fun InfoCard(
     }
 }
 
-/**
- * InfoRow
- * (label: String, value: String)
- * 作用：执行 InfoRow
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun InfoRow(label: String, value: String) {
     Column {
@@ -729,12 +568,6 @@ private fun InfoRow(label: String, value: String) {
     }
 }
 
-/**
- * LinkRow
- * ()
- * 作用：底部外链：GitHub、QQ 反馈群与 Telegram 群
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun LinkRow() {
     val context = LocalContext.current
@@ -773,12 +606,6 @@ private fun LinkRow() {
     }
 }
 
-/**
- * LinkButton
- * (painter: androidx.compose.ui.graphics.painter.Painter? = null, letter: String? = null, label: String, tint: Color = MaterialTheme.colorScheme.onSurface, onClick: () -> Unit)
- * 作用：执行 LinkButton
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun LinkButton(
     painter: androidx.compose.ui.graphics.painter.Painter? = null,

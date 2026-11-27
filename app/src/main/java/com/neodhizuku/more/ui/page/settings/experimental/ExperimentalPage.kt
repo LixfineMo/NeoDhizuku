@@ -1,5 +1,6 @@
 package com.neodhizuku.more.ui.page.settings.experimental
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,16 +36,11 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 
 import com.neodhizuku.more.R
+import com.neodhizuku.more.ui.page.settings.SettingsRoute
 import com.neodhizuku.more.ui.theme.exclude
 
 import org.koin.androidx.compose.koinViewModel
 
-/**
- * ExperimentalPage
- * (windowInsets: WindowInsets, navController: NavController, contentPadding: PaddingValues = PaddingValues(0.dp), viewModel: ExperimentalViewModel = koinViewModel())
- * 作用：执行 ExperimentalPage
- * 备注：Compose 组件；使用了实验性 API
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExperimentalPage(
@@ -113,6 +109,26 @@ fun ExperimentalPage(
                                 )
                             }
                         )
+                        if (viewModel.state.quickActivateFix) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        navController.navigate(SettingsRoute.QuickActivate.route)
+                                    }
+                                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.quick_activate_entry_title),
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                Text(
+                                    text = stringResource(R.string.quick_activate_entry_dsp),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),
                             color = MaterialTheme.colorScheme.outlineVariant
@@ -162,12 +178,6 @@ fun ExperimentalPage(
     }
 }
 
-/**
- * featureTitle
- * (feature: ExperimentalFeature)
- * 作用：执行 featureTitle
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun featureTitle(feature: ExperimentalFeature): String = stringResource(
     when (feature) {
@@ -178,12 +188,6 @@ private fun featureTitle(feature: ExperimentalFeature): String = stringResource(
     }
 )
 
-/**
- * NoteCard
- * ()
- * 作用：顶部说明：这些功能默认关闭，且未经充分验证。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun NoteCard() {
     NeoCard {
@@ -213,12 +217,6 @@ private fun NoteCard() {
     }
 }
 
-/**
- * SwitchEntry
- * (title: String, desc: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit)
- * 作用：一个带说明文字的开关行
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun SwitchEntry(
     title: String,
@@ -245,12 +243,6 @@ private fun SwitchEntry(
     }
 }
 
-/**
- * EnableWarningDialog
- * (featureTitle: String, onConfirm: () -> Unit, onDismiss: () -> Unit)
- * 作用：开启前的确认弹窗。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun EnableWarningDialog(
     featureTitle: String,

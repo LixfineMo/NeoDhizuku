@@ -57,12 +57,6 @@ import com.neodhizuku.more.ui.theme.exclude
 
 import org.koin.androidx.compose.koinViewModel
 
-/**
- * DelegationPage
- * (windowInsets: WindowInsets, navController: NavController, contentPadding: PaddingValues = PaddingValues(0.dp), viewModel: DelegationViewModel = koinViewModel())
- * 作用：执行 DelegationPage
- * 备注：Compose 组件；使用了实验性 API
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DelegationPage(
@@ -200,12 +194,6 @@ fun DelegationPage(
     }
 }
 
-/**
- * SectionTitle
- * (text: String)
- * 作用：执行 SectionTitle
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun SectionTitle(text: String) {
     Text(
@@ -215,12 +203,6 @@ private fun SectionTitle(text: String) {
     )
 }
 
-/**
- * SearchField
- * (value: String, onValueChange: (String) -> Unit)
- * 作用：关键字过滤：应用名或包名匹配即可。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun SearchField(
     value: String,
@@ -250,12 +232,6 @@ private fun SearchField(
     )
 }
 
-/**
- * DelegationRow
- * (entry: DelegationEntry, onClick: () -> Unit)
- * 作用：执行 DelegationRow
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun DelegationRow(
     entry: DelegationEntry,
@@ -297,12 +273,6 @@ private fun DelegationRow(
     }
 }
 
-/**
- * scopeLabel
- * (context: Context, scope: String)
- * 作用：作用域 id 到界面文案。取资源走 Context，便于在非组合上下文（如 joinToString）里使用。
- * 备注：仅内部使用
- */
 private fun scopeLabel(context: Context, scope: String): String = context.getString(
     when (scope) {
         android.app.admin.DevicePolicyManager.DELEGATION_APP_RESTRICTIONS ->
@@ -339,12 +309,6 @@ private fun scopeLabel(context: Context, scope: String): String = context.getStr
     }
 )
 
-/**
- * scopeDesc
- * (scope: String)
- * 作用：执行 scopeDesc
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun scopeDesc(scope: String): String = stringResource(
     when (scope) {
@@ -367,12 +331,6 @@ private fun scopeDesc(scope: String): String = stringResource(
     }
 )
 
-/**
- * NoteCard
- * ()
- * 作用：执行 NoteCard
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun NoteCard() {
     NeoCard {
@@ -402,12 +360,6 @@ private fun NoteCard() {
     }
 }
 
-/**
- * OwnerRequiredCard
- * ()
- * 作用：执行 OwnerRequiredCard
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun OwnerRequiredCard() {
     NeoCard {
@@ -419,12 +371,6 @@ private fun OwnerRequiredCard() {
     }
 }
 
-/**
- * EmptyCard
- * (text: String)
- * 作用：执行 EmptyCard
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun EmptyCard(text: String) {
     NeoCard {
@@ -437,12 +383,6 @@ private fun EmptyCard(text: String) {
     }
 }
 
-/**
- * ClearAllRow
- * (onClick: () -> Unit)
- * 作用：执行 ClearAllRow
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun ClearAllRow(onClick: () -> Unit) {
     NeoCard {
@@ -463,12 +403,6 @@ private fun ClearAllRow(onClick: () -> Unit) {
     }
 }
 
-/**
- * ScopeDialog
- * (entry: DelegationEntry, onDismiss: () -> Unit, onSave: (Set<String>) -> Unit, onClear: () -> Unit)
- * 作用：编辑某个应用被委派的范围；尚未持有委派时用于主动派发。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun ScopeDialog(
     entry: DelegationEntry,

@@ -85,8 +85,7 @@ private const val PILL_VELOCITY_GAIN = 2.2f
 
 /**
  * 药丸与 Pager 位置相差多少页以内，才允许切到「逐帧跟随」。
- * 取得小是为了避免跳变：刚拖完底栏时药丸在弹簧收敛中，与 Pager 差着好几页，
- * 此时直接跟随会让药丸瞬间跳到 Pager 的位置。
+ * 刚拖完底栏时药丸仍在弹簧收敛，差值过大时直接跟随会产生跳变。
  */
 private const val FOLLOW_ENTER_TOLERANCE = 0.06f
 
@@ -142,8 +141,7 @@ fun FloatingNavBar(
     onNavigate: (String) -> Unit,
     /**
      * 连续页码（含小数），通常是 Pager 的 `currentPage + currentPageOffsetFraction`。
-     * 药丸逐帧跟随这个值，而不是对每个整数页重启动画 —— 后者在跨多页翻页时
-     * 会依次经过中间页、每次都打断上一次动画，看起来就是一顿一顿的「卡」。
+     * 药丸逐帧跟随这个值；按整数页重启动画会在跨多页翻页时反复打断动画。
      */
     selectedPosition: () -> Float = { selectedIndex().toFloat() },
     /** 拖动松手后让 Pager 立即对齐到落点，避免药丸与 Pager 位置对不上。 */
@@ -412,7 +410,7 @@ fun FloatingNavBar(
                 // wrapContentWidth(unbounded = true) 是必需的：它把测量约束的
                 // maxWidth 放开，requiredWidth 才能真正撑到整条页签的宽度。
                 // 少了它，Row 会被父级（药丸只有一页宽）钳制，四个页签挤成一页宽，
-                // 于是拖动到后面的页时药丸里就整段平移出可视区、变成空白。
+                // 否则拖动到后面的页时药丸内容会平移出可视区。
                 CompositionLocalProvider(LocalContentColor provides activeContent) {
                     Row(
                         modifier = Modifier
@@ -439,12 +437,6 @@ fun FloatingNavBar(
     }
 }
 
-/**
- * indexAt
- * (x: Float, tabWidthPx: Float, count: Int, isLtr: Boolean, totalWidthPx: Float, insetPx: Float)
- * 作用：按下位置落在第几页。RTL 下横坐标要镜像。
- * 备注：仅内部使用
- */
 private fun indexAt(
     x: Float,
     tabWidthPx: Float,
@@ -458,12 +450,6 @@ private fun indexAt(
     return ((logicalX - insetPx) / tabWidthPx).toInt().coerceIn(0, count - 1)
 }
 
-/**
- * NavTab
- * (destination: NavDestination, current: Boolean = false, activeLook: Boolean = false, scale: () -> Float = { 1f }, alpha: () -> Float = { 1f }, modifier: Modifier = Modifier, onSelect: (() -> Unit)? = null)
- * 作用：单个页签。底栏与药丸里各渲染一份，都用 `weight(1f)` 均分，宽度完全一致。 `onSelect` 为空表示这是药丸内的镜像内容，不参与无障碍语义。 图标只由 [activeLook] 决定：底栏一份恒用描边图标，药丸一份恒用填充图标， 中途半覆盖时不会出现同一项两种描边混在一起。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun NavTab(
     destination: NavDestination,

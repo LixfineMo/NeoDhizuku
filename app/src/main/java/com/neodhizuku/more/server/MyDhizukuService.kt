@@ -91,20 +91,8 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
      */
     // Dhizuku 自身的 AIDL 接口一律放行，不参与单项配置：
     // 能单独配置的是系统接口本身（见 DpmPolicyCatalog / enforceDpmPolicy）。
-    /**
-     * getVersionCode
-     * ()
-     * 作用：读取 VersionCode
-     * 备注：重写父类 / 接口方法
-     */
     override fun getVersionCode(): Int = super.getVersionCode()
 
-    /**
-     * enforceDpmPolicy
-     * (method: String?, uid: Int, pkg: String?, label: String, reply: Parcel?, fullAccess: Boolean)
-     * 作用：单项系统接口策略判定；返回 true 表示继续执行，false 表示本次调用已处理完毕。 只作用于设备策略接口（[DpmPolicyCatalog] 收录的方法）， 未收录的方法一律放行 —— 不以"认不出"为由拦截正常调用。 排除本应用自身、完全体，且首页停服时不介入（交给既有的拒绝模式处理）。
-     * 备注：仅内部使用
-     */
     private fun enforceDpmPolicy(
         method: String?,
         uid: Int,
@@ -148,12 +136,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         }
     }
 
-    /**
-     * getVersionName
-     * ()
-     * 作用：读取 VersionName
-     * 备注：重写父类 / 接口方法
-     */
     override fun getVersionName(): String {
         if (!NeoDhizuku.on(NeoDhizuku.FixVersionName)) return "$versionCode"
         val legacy = runCatching { settingsRepo.isUseLegacyVersion }.getOrDefault(true)
@@ -172,12 +154,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
     // 与「拒绝危险服务并返回成功」的区别是：后者只拦危险操作，只读查询仍返回真实值。
     // 判定口径与 checkCallingPermission 里的拒绝分支保持一致：
     // 用户已停止服务，且调用方不是本应用自身。
-    /**
-     * isSilentSuccessMode
-     * (uid: Int)
-     * 作用：判断 SilentSuccessMode
-     * 备注：仅内部使用
-     */
     private fun isSilentSuccessMode(uid: Int): Boolean {
         if (!runCatching { settingsRepo.isServiceStoppedByUser }.getOrDefault(false)) return false
         if (uid == Process.myUid()) return false
@@ -195,12 +171,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         runCatching { context.checkPermission(permission, pid, uid) }
             .getOrDefault(-1)
 
-    /**
-     * remoteProcess
-     * (cmd: Array<out String>?, env: Array<out String>?, dir: String?)
-     * 作用：执行 remoteProcess
-     * 备注：重写父类 / 接口方法
-     */
     override fun remoteProcess(
         cmd: Array<out String>?,
         env: Array<out String>?,
@@ -223,12 +193,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         return super.remoteProcess(cmd, env, dir)
     }
 
-    /**
-     * bindUserService
-     * (connection: IDhizukuUserServiceConnection?, bundle: Bundle?)
-     * 作用：绑定 UserService
-     * 备注：重写父类 / 接口方法
-     */
     override fun bindUserService(
         connection: IDhizukuUserServiceConnection?,
         bundle: Bundle?
@@ -241,12 +205,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         super.bindUserService(connection, bundle)
     }
 
-    /**
-     * unbindUserService
-     * (bundle: Bundle?)
-     * 作用：解绑 UserService
-     * 备注：重写父类 / 接口方法
-     */
     override fun unbindUserService(bundle: Bundle?) {
         val uid = Binder.getCallingUid()
         if (isSilentSuccessMode(uid)) {
@@ -256,12 +214,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         super.unbindUserService(bundle)
     }
 
-    /**
-     * unbindUserServiceByConnection
-     * (connection: IDhizukuUserServiceConnection?, bundle: Bundle?)
-     * 作用：解绑 UserServiceByConnection
-     * 备注：重写父类 / 接口方法
-     */
     override fun unbindUserServiceByConnection(
         connection: IDhizukuUserServiceConnection?,
         bundle: Bundle?
@@ -274,12 +226,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         super.unbindUserServiceByConnection(connection, bundle)
     }
 
-    /**
-     * getDelegatedScopes
-     * (packageName: String?)
-     * 作用：读取 DelegatedScopes
-     * 备注：重写父类 / 接口方法
-     */
     override fun getDelegatedScopes(packageName: String?): Array<out String>? {
         val uid = Binder.getCallingUid()
         if (isSilentSuccessMode(uid)) {
@@ -291,12 +237,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         return super.getDelegatedScopes(packageName)
     }
 
-    /**
-     * setDelegatedScopes
-     * (packageName: String?, scopes: Array<out String>?)
-     * 作用：设置 DelegatedScopes
-     * 备注：重写父类 / 接口方法
-     */
     override fun setDelegatedScopes(packageName: String?, scopes: Array<out String>?) {
         val uid = Binder.getCallingUid()
         if (isSilentSuccessMode(uid)) {
@@ -308,12 +248,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         super.setDelegatedScopes(packageName, scopes)
     }
 
-    /**
-     * requestPermission
-     * (listener: IDhizukuRequestPermissionListener?)
-     * 作用：未开启「加固授权入口」时，事务码 17 不会被 onTransact 拦截， 而是由 AIDL 直接派发到这里 —— 因此静默判断要在两侧都做一遍。
-     * 备注：重写父类 / 接口方法
-     */
     override fun requestPermission(listener: IDhizukuRequestPermissionListener?) {
         val uid = Binder.getCallingUid()
         val silentResult = silentRequestPermissionResult(uid)
@@ -330,12 +264,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         super.requestPermission(listener)
     }
 
-    /**
-     * silentRequestPermissionResult
-     * (uid: Int)
-     * 作用：两种静默模式下授权请求的直接结果；非静默场景返回 null（照常弹窗）。 注意：静默的含义是**全程无界面**，所以连授权弹窗也不能拉起 —— 否则"静默拒绝"实际上还是会弹一个框，只是点了拒绝。
-     * 备注：仅内部使用
-     */
     private fun silentRequestPermissionResult(uid: Int): Int? {
         if (!runCatching { settingsRepo.isServiceStoppedByUser }.getOrDefault(false)) return null
         if (uid == Process.myUid()) return null
@@ -353,14 +281,8 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
     // Maven 的 IDhizuku 没有该方法，直接 override 会导致编译失败。
     // 事务码 17 在两种模式下都是空闲的（官方接口最高只用到 16），
     // 因此这里拦截既能兼容两种模式，又能在两种模式下都提供"服务端校验身份"的加固。
-    // 但只对本项目的接口布局成立：旧版客户端（原版 API）的 17 号事务未必是
+    // 该事务码对应关系仅适用于本项目的接口布局
     // requestPermission，参数里也未必有 listener，强行解析只会读出垃圾。
-    /**
-     * onTransact
-     * (code: Int, data: Parcel, reply: Parcel?, flags: Int)
-     * 作用：处理 Transact 回调
-     * 备注：重写父类 / 接口方法
-     */
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
         // 完全体状态查询。客户端只能读，不能申请或改写。
         if (code == DhizukuVariables.TRANSACT_QUERY_FULL_ACCESS) {
@@ -402,12 +324,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         return super.onTransact(code, data, reply, flags)
     }
 
-    /**
-     * dispatchOrRecover
-     * (code: Int, data: Parcel, reply: Parcel?, flags: Int)
-     * 作用：把事务交给 AIDL 生成的 Stub 派发，并保证异常不会穿透回客户端。 旧版客户端会把 SecurityException 一路抛到 Application.onCreate， 表现为"应用一打开就崩"，比单纯的"无权限"更难定位，所以这里兜住。
-     * 备注：仅内部使用
-     */
     private fun dispatchOrRecover(
         code: Int,
         data: Parcel,
@@ -421,12 +337,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         true
     }
 
-    /**
-     * handleRequestPermission
-     * (data: Parcel, reply: Parcel?)
-     * 作用：处理 RequestPermission
-     * 备注：仅内部使用
-     */
     private fun handleRequestPermission(data: Parcel, reply: Parcel?): Boolean {
         data.enforceInterface(RequestPermissionToken.IDHIZUKU_DESCRIPTOR)
 
@@ -460,7 +370,7 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         }
 
         // 「不做任何处理」模式：既不拉起授权页，也不回调结果。
-        // 客户端的 listener 永远收不到回调，于是停在等待状态 ——
+        // 客户端的 listener 收不到回调，会一直等待 ——
         // 表现为获取授权时一直转圈。这里刻意**不阻塞**当前线程：
         // 挂起靠"不回调"实现，而不是 sleep，因此不会影响服务处理其他调用。
         if (DenyMode.from(settingsRepo.denyMode) == DenyMode.NO_ACTION) {
@@ -511,12 +421,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         return true
     }
 
-    /**
-     * handleQueryFullAccess
-     * (data: Parcel, reply: Parcel?)
-     * 作用：完全体状态查询：客户端只读，不能申请或改写。
-     * 备注：仅内部使用
-     */
     private fun handleQueryFullAccess(data: Parcel, reply: Parcel?): Boolean {
         val start = data.dataPosition()
         val magic = runCatching {
@@ -535,12 +439,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         return true
     }
 
-    /**
-     * scheduleFallbackNotify
-     * (uid: Int, token: String?)
-     * 作用：兜底通知：startActivity 调用成功不代表弹窗真的出现了（BAL 静默拦截）。 短暂延迟后检查 token 是否仍未被消费；未被消费说明用户根本没看到弹窗， 此时补发通知。
-     * 备注：仅内部使用
-     */
     private fun scheduleFallbackNotify(uid: Int, token: String?) {
         auditScope.launch {
             kotlinx.coroutines.delay(FALLBACK_NOTIFY_DELAY_MILLIS)
@@ -555,12 +453,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         }
     }
 
-    /**
-     * checkCallingPermission
-     * (func: String?, callingUid: Int, callingPid: Int)
-     * 作用：检查 CallingPermission
-     * 备注：重写父类 / 接口方法
-     */
     override fun checkCallingPermission(func: String?, callingUid: Int, callingPid: Int): Boolean {
         val pkg = runCatching { context.packageManager.getNameForUid(callingUid) }.getOrNull()
         return try {
@@ -779,9 +671,7 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         }
         this.signature = signature
 
-        // 授权记录里没采集到签名（早期版本授权、或授权流程未写入）时，
-        // 若一律按"签名不匹配"拒绝，用户会看到「已在服务端授权、客户端仍报无权限」
-        // 且没有任何可自行修复的入口。这里用当前签名补录一次再放行。
+        // 授权记录未采集到签名时，用当前签名补录一次再放行。
         if (entity.signature.isBlank()) {
             val recorded = signature
             auditScope.launch {
@@ -821,7 +711,7 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
      * 因此不会出现在 `getPackagesHoldingPermissions` 的候选集里；
      * 它又从未弹过授权窗（查询 `isPermissionGranted()` 被拒就走了），
      * 数据库里也就没有记录。结果是软件管理页完全没有它的卡片，
-     * 用户想授权都找不到入口。
+     * 否则客户端无法发起授权请求。
      * 这里在首次被拒时补一条 `allowApi=false` 的记录，
      * 页面上就会显示一张开关为关的「未授权」卡片。
      */
@@ -852,12 +742,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         }
     }
 
-    /**
-     * auditRemoteTransact
-     * (uid: Int, label: String, descriptor: String?, code: Int, extraDetail: String? = null, human: String? = null, excerpt: String? = null)
-     * 作用：remote_transact 的审计。 基类只给 remote_process 回调 onAudit，remote_transact 没有。 这条路径能操作 DevicePolicyManager，是最需要留痕的，因此单独记一份。
-     * 备注：仅内部使用
-     */
     private fun auditRemoteTransact(
         uid: Int,
         label: String,
@@ -895,12 +779,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         }
     }
 
-    /**
-     * onAudit
-     * (callingUid: Int, api: String, detail: String)
-     * 作用：审计回调。 DhizukuService 中已存在该方法，必须加 override （否则 Kotlin 报 VIRTUAL_MEMBER_HIDDEN）。
-     * 备注：重写父类 / 接口方法
-     */
     override fun onAudit(callingUid: Int, api: String, detail: String) {
         if (!NeoDhizuku.on(NeoDhizuku.HardenRemoteProcessAudit)) return
         Log.i("Dhizuku", "audit uid=$callingUid api=$api detail=$detail")
@@ -932,12 +810,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         }
     }
 
-    /**
-     * onRemoteTransact
-     * (binder: IBinder?, code: Int, data: Parcel?, reply: Parcel?, flags: Int)
-     * 作用：拦截设备所有者转移。 第三方拿到授权后可以用 binderWrapper 包装 DevicePolicyManager， 以本应用的设备所有者身份调用其任意方法。这里只拦"改变归属"的几类， 查询类操作照常放行。
-     * 备注：重写父类 / 接口方法
-     */
     override fun onRemoteTransact(
         binder: IBinder?,
         code: Int,
@@ -989,17 +861,8 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         val method = DpmApiCatalog.methodName(code)
         val human = DpmApiCatalog.describe(descriptor, code, data, context)
 
-        // 本请求专属的日志片段。旧版写两行 SERVER 日志（I + D「识别」），
-        // 且审计落库时取全局最近 20 行缓冲：连续调用时，一条记录会把前几次
-        // 请求的「识别」行一起带进来，看起来像「一个请求被识别成 5 个」。
-        // 现在只写一行，并同步收集本次请求自己的行，落库时不再回看全局缓冲。
+        // 本次请求的日志片段，随审计一并落库
         val requestLog = ArrayList<String>(8)
-        /**
-         * note
-         * (level: String, sub: String, text: String)
-         * 作用：执行 note
-         * 备注：—
-         */
         fun note(level: String, sub: String, text: String) {
             requestLog.add("${formatTime(System.currentTimeMillis())} $level/$sub $text")
             when (level) {
@@ -1058,7 +921,7 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
                 "wipe guard: uid=$callerUid ($callerLabel) granted=$granted")
             if (!granted) {
                 WipeGuard.noteRejected(callerUid, callerLabel)
-                // 意图必须留痕：这正是"想测试又不给权限"的用户最关心的信息
+                // 拦截意图写入审计
                 auditRemoteTransact(
                     callerUid, callerLabel, descriptor, code,
                     extraDetail = "【已拦截】$human",
@@ -1171,12 +1034,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         return super.onRemoteTransact(binder, code, data, reply, flags)
     }
 
-    /**
-     * formatTime
-     * (timestamp: Long)
-     * 作用：格式化 Time
-     * 备注：仅内部使用
-     */
     private fun formatTime(timestamp: Long): String =
         java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault())
             .format(java.util.Date(timestamp))
@@ -1233,69 +1090,15 @@ private class NoOpRemoteProcess : IDhizukuRemoteProcess.Stub() {
         }
     }
 
-    /**
-     * getOutputStream
-     * ()
-     * 作用：读取 OutputStream
-     * 备注：重写父类 / 接口方法
-     */
     override fun getOutputStream(): ParcelFileDescriptor? = outPipe?.get(1)
-    /**
-     * getInputStream
-     * ()
-     * 作用：读取 InputStream
-     * 备注：重写父类 / 接口方法
-     */
     override fun getInputStream(): ParcelFileDescriptor? = inPipe?.get(0)
-    /**
-     * getErrorStream
-     * ()
-     * 作用：读取 ErrorStream
-     * 备注：重写父类 / 接口方法
-     */
     override fun getErrorStream(): ParcelFileDescriptor? = errPipe?.get(0)
-    /**
-     * exitValue
-     * ()
-     * 作用：执行 exitValue
-     * 备注：重写父类 / 接口方法
-     */
     override fun exitValue(): Int = 0
-    /**
-     * destroy
-     * ()
-     * 作用：执行 destroy
-     * 备注：重写父类 / 接口方法
-     */
     override fun destroy() = closeAll()
-    /**
-     * alive
-     * ()
-     * 作用：执行 alive
-     * 备注：重写父类 / 接口方法
-     */
     override fun alive(): Boolean = false
-    /**
-     * waitFor
-     * ()
-     * 作用：等待 For
-     * 备注：重写父类 / 接口方法
-     */
     override fun waitFor(): Int = 0
-    /**
-     * waitForTimeout
-     * (timeout: Long, unit: String?)
-     * 作用：等待 ForTimeout
-     * 备注：重写父类 / 接口方法
-     */
     override fun waitForTimeout(timeout: Long, unit: String?): Boolean = true
 
-    /**
-     * closeAll
-     * ()
-     * 作用：关闭 All
-     * 备注：仅内部使用
-     */
     private fun closeAll() {
         listOf(outPipe, inPipe, errPipe).forEach { pipe ->
             runCatching { pipe?.get(0)?.close() }
@@ -1318,12 +1121,6 @@ private class NoOpRemoteProcess : IDhizukuRemoteProcess.Stub() {
 
         private val activeCount = java.util.concurrent.atomic.AtomicInteger(0)
 
-        /**
-         * available
-         * ()
-         * 作用：判断
-         * 备注：—
-         */
         fun available(): Boolean = activeCount.get() < MAX_ACTIVE
     }
 }

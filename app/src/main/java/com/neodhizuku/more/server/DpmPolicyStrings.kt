@@ -8,19 +8,13 @@ import com.neodhizuku.more.R
  * 原先 [DpmPolicyCatalog] 用 `resources.getIdentifier("dpm_$id", ...)`
  * 动态查名，而 release 构建开启了 `isShrinkResources = true`：
  * 这 179 个字符串没有任何静态引用，会被资源压缩器当成"未使用"全部删掉，
- * 界面于是回退显示 `lockNow` / `dpm_group_lock` 这类原始键。
+ * 界面回退显示 `lockNow` / `dpm_group_lock` 这类原始键。
  * R.string 直引保证编译期可达，压缩器会保留，
  * 并配合 `res/raw/keep.xml` 双保险。分组 key 本身就是 `dpm_group_*`，
  * 绝不能再拼一次 `dpm_` 前缀。
  */
 object DpmPolicyStrings {
 
-    /**
-     * nameRes
-     * (id: String)
-     * 作用：接口名资源；未收录返回 null
-     * 备注：—
-     */
     fun nameRes(id: String): Int? = when (id) {
         "lockNow" -> R.string.dpm_lockNow
         "lockNowWithOptions" -> R.string.dpm_lockNowWithOptions
@@ -111,12 +105,6 @@ object DpmPolicyStrings {
         else -> null
     }
 
-    /**
-     * descRes
-     * (id: String)
-     * 作用：接口说明资源；未收录返回 null
-     * 备注：—
-     */
     fun descRes(id: String): Int? = when (id) {
         "lockNow" -> R.string.dpm_lockNow_d
         "lockNowWithOptions" -> R.string.dpm_lockNowWithOptions_d
@@ -207,12 +195,6 @@ object DpmPolicyStrings {
         else -> null
     }
 
-    /**
-     * groupRes
-     * (key: String)
-     * 作用：分组名资源；key 已带 dpm_group_ 前缀
-     * 备注：—
-     */
     fun groupRes(key: String): Int? = when (key) {
         "dpm_group_lock" -> R.string.dpm_group_lock
         "dpm_group_app" -> R.string.dpm_group_app
@@ -224,48 +206,18 @@ object DpmPolicyStrings {
         else -> null
     }
 
-    /**
-     * text
-     * (context: Context, resId: Int?)
-     * 作用：执行 text
-     * 备注：仅内部使用
-     */
     private fun text(context: Context, resId: Int?): String? =
         resId?.let { runCatching { context.getString(it) }.getOrNull() }
 
-    /**
-     * name
-     * (context: Context, id: String)
-     * 作用：人话名称；取不到时回退方法名，绝不会显示资源键
-     * 备注：—
-     */
     fun name(context: Context, id: String): String =
         text(context, nameRes(id)) ?: id
 
-    /**
-     * desc
-     * (context: Context, id: String)
-     * 作用：一句话功能说明；取不到时返回空串
-     * 备注：—
-     */
     fun desc(context: Context, id: String): String =
         text(context, descRes(id)) ?: ""
 
-    /**
-     * group
-     * (context: Context, key: String)
-     * 作用：分组标题
-     * 备注：—
-     */
     fun group(context: Context, key: String): String =
         text(context, groupRes(key)) ?: key
 
-    /**
-     * readable
-     * (context: Context, id: String?)
-     * 作用：日志用：人话在前、方法名括注在后，便于和 AIDL 对照
-     * 备注：—
-     */
     fun readable(context: Context, id: String?): String {
         if (id.isNullOrBlank()) return "未知接口"
         val n = text(context, nameRes(id)) ?: return id

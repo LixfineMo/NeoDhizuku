@@ -55,12 +55,6 @@ import com.neodhizuku.more.ui.theme.combine
 
 import org.koin.androidx.compose.koinViewModel
 
-/**
- * SettingsPage
- * (windowInsets: WindowInsets, navController: NavController, contentPadding: PaddingValues = PaddingValues(0.dp), onSelectTab: (String) -> Unit = { route -> runCatching { navController.navigate(route) } }, viewModel: SettingsViewModel = koinViewModel())
- * 作用：执行 SettingsPage
- * 备注：Compose 组件；使用了实验性 API
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsPage(
@@ -159,24 +153,14 @@ fun SettingsPage(
                     Column(modifier = Modifier.fillMaxWidth()) {
                         ManageEntry(
                             title = stringResource(R.string.security_title),
-                            desc = stringResource(R.string.settings_security_desc),
+                            desc = "",
                             onClick = {
                                 navController.navigate(SettingsRoute.Security.route)
                             }
                         )
-                        HorizontalDividerSafe()
-                        // 单项系统接口：与共享服务同级，直接放在服务板块内
-                        ManageEntry(
-                            title = stringResource(R.string.api_policy_entry_title),
-                            desc = stringResource(R.string.api_policy_entry_desc),
-                            onClick = {
-                                NeoLog.d(NeoLog.NAV) { "settings -> api_policy" }
-                                navController.navigate(SettingsRoute.ApiPolicy.route)
-                            }
-                        )
                         // DAX 化 Xposed 模块：服务板块常驻入口。
                         // 不管模块是否被框架激活，都能先进来配置作用域与行为；
-                        // 未激活时页内仅显示「未检测到框架」，不会误伤普通用户。
+                        // 未激活时页内显示「未检测到框架」。
                         HorizontalDividerSafe()
                         ManageEntry(
                             title = stringResource(R.string.hook_config_entry_title),
@@ -236,10 +220,22 @@ fun SettingsPage(
                     Column(modifier = Modifier.fillMaxWidth()) {
                         ManageEntry(
                             title = stringResource(R.string.theme_title),
-                            desc = stringResource(R.string.settings_theme_desc),
+                            desc = "",
                             onClick = {
                                 NeoLog.d(NeoLog.NAV) { "settings -> theme" }
                                 navController.navigate(SettingsRoute.Theme.route)
+                            }
+                        )
+                        androidx.compose.material3.HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+                        ManageEntry(
+                            title = stringResource(R.string.layout_modify_title),
+                            desc = "",
+                            onClick = {
+                                NeoLog.d(NeoLog.NAV) { "settings -> layout_modify" }
+                                navController.navigate(SettingsRoute.LayoutModify.route)
                             }
                         )
                     }
@@ -260,7 +256,7 @@ fun SettingsPage(
                     Column(modifier = Modifier.fillMaxWidth()) {
                         ManageEntry(
                             title = stringResource(R.string.experimental_title),
-                            desc = stringResource(R.string.settings_experimental_desc),
+                            desc = "",
                             onClick = {
                                 NeoLog.d(NeoLog.NAV) { "settings -> experimental" }
                                 navController.navigate(SettingsRoute.Experimental.route)
@@ -286,7 +282,7 @@ fun SettingsPage(
                         HorizontalDividerSafe()
                         ManageEntry(
                             title = stringResource(R.string.update_settings_title),
-                            desc = stringResource(R.string.update_settings_entry_dsp),
+                            desc = "",
                             onClick = {
                                 NeoLog.d(NeoLog.NAV) { "settings -> update_settings" }
                                 navController.navigate(SettingsRoute.UpdateSettings.route)
@@ -308,12 +304,6 @@ fun SettingsPage(
     }
 }
 
-/**
- * HorizontalDividerSafe
- * ()
- * 作用：执行 HorizontalDividerSafe
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun HorizontalDividerSafe() {
     androidx.compose.material3.HorizontalDivider(
@@ -322,16 +312,10 @@ private fun HorizontalDividerSafe() {
     )
 }
 
-/**
- * ManageEntry
- * (title: String, desc: String, onClick: () -> Unit)
- * 作用：设置页里的「跳转型」条目：标题 + 描述 + 右侧箭头
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun ManageEntry(
     title: String,
-    desc: String,
+    desc: String = "",
     onClick: () -> Unit
 ) {
     // 不用 Modifier.clickable（该符号在部分 Compose foundation 版本下解析不到），
@@ -350,11 +334,13 @@ private fun ManageEntry(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
-                Text(
-                    desc,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (desc.isNotBlank()) {
+                    Text(
+                        desc,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
             Icon(
                 imageVector = Icons.AutoMirrored.TwoTone.ArrowForward,
@@ -365,12 +351,6 @@ private fun ManageEntry(
     }
 }
 
-/**
- * LanguageEntry
- * ()
- * 作用：语言条目：右侧显示当前语言，点击弹出悬浮列表。 选中后写入 SharedPreferences 并重建 Activity —— 语言必须在 attachBaseContext 阶段套上，重建是让它立即生效的唯一方式。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun LanguageEntry() {
     val context = LocalContext.current
@@ -400,11 +380,6 @@ private fun LanguageEntry() {
                 Text(
                     stringResource(R.string.settings_language),
                     style = MaterialTheme.typography.titleMedium
-                )
-                Text(
-                    stringResource(R.string.settings_language_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 

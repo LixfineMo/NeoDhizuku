@@ -3,47 +3,31 @@
 
 # NeoDhizuku
 
-[![下載量](https://img.shields.io/github/downloads/LixfineMo/NeoDhizuku/total?label=下載量)](https://github.com/LixfineMo/NeoDhizuku/releases)
-[![最新版本](https://img.shields.io/github/v/release/LixfineMo/NeoDhizuku?label=最新版本)](https://github.com/LixfineMo/NeoDhizuku/releases/latest)
-[![授權條款](https://img.shields.io/github/license/LixfineMo/NeoDhizuku?label=授權條款)](https://github.com/LixfineMo/NeoDhizuku/blob/main/LICENSE)
+把裝置所有者（DeviceOwner）權限分享給其他應用程式。第三方應用程式透過 Dhizuku-API 取得 binder 後呼叫裝置政策介面，每次呼叫都會經過授權紀錄與介面政策檢查。
 
-<a href="https://play.google.com/store/apps/details?id=com.neodhizuku.more" target="_blank"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="70"></a>
-<a href="https://f-droid.org/packages/com.neodhizuku.more/" target="_blank"><img src="https://f-droid.org/badge/get-it-on.png" height="70"></a>
-<a href="https://apt.izzysoft.de/fdroid/index/apk/com.neodhizuku.more" target="_blank"><img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" height="70"></a>
+## 執行環境
 
-| [**使用條款**（英文）](TERMS.md) | [**隱私權政策**（英文）](PRIVACY.md) |
-|-|-|
+Android 8.0（API 26）以上，需先將本應用程式設為裝置所有者。
 
-## 介紹
+## 使用教學
 
-參考Shizuku的設計理念，分享DeviceOwner（設備所有者）權限給其他應用程式
+### 啟用
 
-## 支援版本
+開啟應用程式，依首頁引導設為裝置所有者。可選裝置管理員、Shizuku / ADB 等方式；裝置已有帳號時傳統方式需先清除帳號，Android 13+ 可免刪帳號啟用。
 
-Android 8.0 ~ 17
+### 共享設定
 
-## 啟用教學
+在「共享服務」設定全域開關與預設的單項系統介面規則。
+在「應用程式管理」點開某個應用程式，可設定是否允許使用、是否封鎖請求，並選擇設定來源：跟隨全域、獨立單項介面設定，或 APP 設定範本。範本內建完全體、正常、基本、無權限四套，也可自行新增。
 
-- [Github Discussions](https://github.com/LixfineMo/NeoDhizuku/discussions)
+### 授權
 
-## 致開發者（接入Dhizuku API）
+第三方應用程式要求授權後，在「應用程式管理」點開該應用程式並允許使用；需要不受單項介面限制時，可在其設定頁授予完全體權限。之後透過 Dhizuku-API 呼叫即可，呼叫紀錄可在應用程式內查看。
 
-- [Dhizuku API](https://github.com/LixfineMo/NeoDhizuku/tree/main/Dhizuku-API)
+相容基於原版 Dhizuku 開發的客戶端。其餘功能請自行在應用程式內摸索。
 
-## 參與翻譯
+## 相關文件
 
-若您想參與Dhizuku的翻譯工作，請前往[Weblate](https://hosted.weblate.org/engage/dhizuku/)
+[使用條款](TERMS.md) · [隱私政策](PRIVACY.md) · [捐贈說明](DONATE_zh_Hant.md)
 
-[![翻譯狀態](https://hosted.weblate.org/widgets/dhizuku/-/multi-auto.svg)](https://hosted.weblate.org/engage/dhizuku/)
-
-## 捐贈
-
-請參閱 [**此處**](DONATE_zh_Hant.md).
-
-## 開源授權
-
-Dhizuku目前基於 [**GNU General Public License v3 (GPL-3)**](http://www.gnu.org/copyleft/gpl.html) 開源，且保證未來將持續遵循此協議開源。
-
----
-
-目前版本為 0.10.6Beta（versionCode 26）。完整功能說明請見[簡體中文](README_zh_rCN.md)與[English](README.md)。
+GPL-3.0，詳見 [LICENSE](../LICENSE)。

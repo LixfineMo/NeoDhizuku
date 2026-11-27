@@ -3,43 +3,30 @@
 
 # NeoDhizuku
 
-[![Downloads](https://img.shields.io/github/downloads/LixfineMo/NeoDhizuku/total?label=Downloads)](https://github.com/LixfineMo/NeoDhizuku/releases)
-[![Lastest](https://img.shields.io/github/v/release/LixfineMo/NeoDhizuku?label=Lastest)](https://github.com/LixfineMo/NeoDhizuku/releases/latest)
-[![License](https://img.shields.io/github/license/LixfineMo/NeoDhizuku?label=License)](https://github.com/LixfineMo/NeoDhizuku/blob/main/LICENSE)
+Предоставляет права DeviceOwner другим приложениям. Стороннее приложение получает binder через Dhizuku-API и вызывает методы DevicePolicyManager; каждый вызов проверяется по записи авторизации и политике API.
 
-<a href="https://play.google.com/store/apps/details?id=com.neodhizuku.more" target="_blank"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="70"></a>
-<a href="https://f-droid.org/packages/com.neodhizuku.more/" target="_blank"><img src="https://f-droid.org/badge/get-it-on.png" height="70"></a>
-<a href="https://apt.izzysoft.de/fdroid/index/apk/com.neodhizuku.more" target="_blank"><img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" height="70"></a>
+## Требования
 
-| [**Условия использования** (на английском)](TERMS.md) | [**Политика конфиденциальности** (на английском)](PRIVACY.md)
-|-|-|
+Android 8.0 (API 26) и выше. Приложение должно быть назначено владельцем устройства.
 
-## Описание
+## Быстрый старт
 
-Инструмент, позволяющий делиться разрешениями владельца устройства (DeviceOwner) с другими приложениями.
+### Активация
 
-## Инструкция по активации
+Откройте приложение и следуйте указаниям на главном экране: администратор устройства, Shizuku / ADB или режим без удаления аккаунтов на Android 13+. Обычные способы требуют устройства без аккаунтов; этот режим — нет.
 
-- [GitHub Дискуссии](https://github.com/LixfineMo/NeoDhizuku/discussions)
+### Настройка общего доступа
 
-## Поддерживаемые версии
+В разделе «Общий сервис» находятся общий переключатель и правила API по умолчанию. В «Управлении приложениями» откройте приложение, чтобы разрешить или заблокировать его и выбрать источник правил: следовать глобальным, собственные правила API или шаблон конфигурации. Встроено четыре шаблона (полный, обычный, базовый, без прав), можно добавлять свои.
 
-Андроид 8.0 ~ 17
+### Авторизация
 
-## Для разработчиков（Использование Dhizuku-API）
+Когда стороннее приложение запросит доступ, откройте его в «Управлении приложениями» и разрешите использовать NeoDhizuku. Если ограничения по API не нужны, выдайте полный доступ на странице его конфигурации. Далее оно вызывает методы через Dhizuku-API; журнал вызовов доступен внутри приложения.
 
-- [Dhizuku API](https://github.com/LixfineMo/NeoDhizuku/tree/main/Dhizuku-API)
+Клиенты, созданные для оригинального Dhizuku, работают без изменений. Остальное можно изучить в самом приложении.
 
-## Участие в переводе
+## Документы
 
-Если вы желаете поучаствовать в переводе Dhizuku, переходите на [Weblate](https://hosted.weblate.org/engage/dhizuku/)
+[Условия использования](TERMS.md) · [Политика конфиденциальности](PRIVACY.md) · [Поддержка](DONATE.md)
 
-[![status](https://hosted.weblate.org/widgets/dhizuku/-/multi-auto.svg)](https://hosted.weblate.org/engage/dhizuku/)
-
-## Лицензия
-
-Dhizuku распространяется под условиями лицензии [**GNU General Public License v3 (GPL-3)**](http://www.gnu.org/copyleft/gpl.html) и обещает поддерживать его исходный код открытым и дальше в будущем.
-
----
-
-Текущая сборка: 0.10.6Beta (versionCode 26). Полный список возможностей см. в [简体中文](README_zh_rCN.md) и [English](README.md).
+GPL-3.0, см. [LICENSE](../LICENSE).

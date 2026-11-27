@@ -30,12 +30,6 @@ import com.neodhizuku.more.ui.theme.combine
 
 import org.koin.androidx.compose.koinViewModel
 
-/**
- * RuntimeInfoPage
- * (windowInsets: WindowInsets, navController: NavController, viewModel: RuntimeInfoViewModel = koinViewModel())
- * 作用：「详细运行信息」：按板块展出内存中的全部状态，点任意一行复制值。 首次进入与每次点刷新都会重新采集，不会缓存旧快照；搜索与折叠只作用于展示。
- * 备注：Compose 组件
- */
 @Composable
 fun RuntimeInfoPage(
     windowInsets: WindowInsets,

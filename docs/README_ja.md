@@ -1,46 +1,33 @@
 [English](README.md) | [简体中文](README_zh_rCN.md) | [繁体中文](README_zh_Hant.md) | 日本語 | [Русский](README_ru.md)
 |-|-|-|-|-|
 
-
 # NeoDhizuku
 
-[![ダウンロード](https://img.shields.io/github/downloads/LixfineMo/NeoDhizuku/total?label=ダウンロード)](https://github.com/LixfineMo/NeoDhizuku/releases)
-[![最新版](https://img.shields.io/github/v/release/LixfineMo/NeoDhizuku?label=最新版)](https://github.com/LixfineMo/NeoDhizuku/releases/latest)
-[![使用許諾](https://img.shields.io/github/license/LixfineMo/NeoDhizuku?label=使用許諾)](https://github.com/LixfineMo/NeoDhizuku/blob/main/LICENSE)
+DeviceOwner 権限を他のアプリに共有します。サードパーティ製アプリは Dhizuku-API 経由で binder を取得し、デバイスポリシー API を呼び出せます。呼び出しは承認記録と API ポリシーで検査されます。
 
-<a href="https://play.google.com/store/apps/details?id=com.neodhizuku.more?hl=ja" target="_blank"><img src="https://play.google.com/intl/ja_jp/badges/static/images/badges/ja_badge_web_generic.png" height="61"></a>
-<a href="https://f-droid.org/packages/com.neodhizuku.more/" target="_blank"><img src="https://f-droid.org/badge/get-it-on-ja.png" height="70"></a>
-<a href="https://apt.izzysoft.de/fdroid/index/apk/com.neodhizuku.more" target="_blank"><img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" height="70"></a>
+## 動作環境
 
-| [**利用規約**（英語）](TERMS.md) | [**個人情報保護方針**（英語）](PRIVACY.md) |
-|-|-|
+Android 8.0（API 26）以降。本アプリをデバイスオーナーに設定する必要があります。
 
-## 概要
+## 使い方
 
-デバイスオーナーの権限を他のアプリと共有できるツール
+### 有効化
 
-## 導入方法
+アプリを開き、ホーム画面の案内に従ってデバイスオーナーに設定します。デバイス管理者・Shizuku / ADB などから選択できます。アカウントが残っている場合、従来の方法では削除が必要です。Android 13 以降ではアカウントを削除しない方法も使えます。
 
-- [GitHub Discussions](https://github.com/LixfineMo/NeoDhizuku/discussions)
+### 共有設定
 
-## 対応バージョン
+「共有サービス」で全体スイッチと既定の API ごとの規則を設定します。
+「アプリ管理」でアプリを開くと、使用の許可・ブロックと、規則の参照先（全体に従う／個別 API 設定／アプリ設定テンプレート）を選べます。テンプレートは完全・標準・基本・なしの四種が組み込み済みで、追加もできます。
 
-Android 8.0 ~ 17
+### 承認
 
-## 開発者向け
+サードパーティ製アプリがアクセスを要求したら、「アプリ管理」でそのアプリを開き使用を許可します。API ごとの制限を受けない必要がある場合は、設定画面で完全アクセス権を与えます。以後は Dhizuku-API 経由で呼び出せます。呼び出し履歴はアプリ内で確認できます。
 
-- [Dhizuku API](https://github.com/LixfineMo/NeoDhizuku/tree/main/Dhizuku-API)
+オリジナルの Dhizuku 向けクライアントもそのまま動作します。その他の機能はアプリ内でご確認ください。
 
-## 翻訳に参加
+## 関連文書
 
-Dhizukuの翻訳に参加したい場合は､ [Weblate](https://hosted.weblate.org/engage/dhizuku/) にアクセスしてください。
+[利用規約](TERMS.md) · [プライバシーポリシー](PRIVACY.md) · [寄付](DONATE.md)
 
-[![翻訳状況](https://hosted.weblate.org/widgets/dhizuku/-/multi-auto.svg)](https://hosted.weblate.org/engage/dhizuku/)
-
-## 使用許諾
-
-Dhizuku は [**GNU General Public License v3 (GPL-3)**](http://www.gnu.org/copyleft/gpl.html) の下に基づいてライセンスされており、今後もオープンソースであり続けることを約束します。
-
----
-
-現在のビルドは 0.10.6Beta（versionCode 26）です。機能一覧は[简体中文](README_zh_rCN.md) / [English](README.md)を参照してください。
+GPL-3.0、詳細は [LICENSE](../LICENSE)。

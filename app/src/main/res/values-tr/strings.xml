@@ -128,7 +128,6 @@
     <!-- NeoDhizuku: UI-09 主题页 -->
     <string name="theme_title">Tema</string>
     <string name="settings_appearance_section">Görünüm</string>
-    <string name="settings_theme_desc">Karanlık mod, dinamik renk</string>
     <string name="theme_mode_section">Karanlık mod</string>
     <string name="theme_color_section">Renkler</string>
     <string name="theme_mode_system">Sistemi izle</string>
@@ -176,8 +175,6 @@
     <string name="call_log_long_press_hint">Tüm içeriği kopyalamak için karta uzun basın</string>
     <string name="alert_permission_request_title">Bir uygulama NeoDhizuku yetkisi istiyor</string>
     <string name="alert_permission_request_text">&quot;%1$s&quot; NeoDhizuku\'yu kullanmak istiyor. İşlemek için dokunun (pencere kendiliğinden görünmediyse buradan girin).</string>
-    <string name="quick_activate_title">Hesapları kaldırmadan geçici etkinleştirme</string>
-    <string name="quick_activate_entry_title">Hesapları kaldırmadan geçici olarak etkinleştir</string>
     <string name="quick_activate_entry_dsp">Hesapları kaldırmadan cihaz sahibi olarak etkinleştirin. Android 13 veya üstü ve Shizuku gerekir.</string>
 
     <string name="quick_activate_warning_title">Devam etmeden önce okuyun</string>
@@ -204,7 +201,6 @@
     <string name="quick_activate_result_fail">Tamamlanmadı</string>
     <string name="quick_activate_success">Cihaz sahibi etkinleştirildi</string>
     <string name="security_title">Hizmet</string>
-    <string name="settings_security_desc">API hizmeti anahtarı, beyaz liste, hizmet kapatıldıktan sonraki davranış, cihaz sahibi devri</string>
     <string name="security_deny_section">Reddetme seçenekleri</string>
     <string name="security_deny_mode_title">Hizmet kapatıldıktan sonraki davranış</string>
     <string name="security_deny_mode_desc">Üçüncü taraf uygulamalar çağırdığında hizmetin nasıl yanıt vereceğini belirler.</string>
@@ -291,7 +287,6 @@
     <string name="api_policy_title">Sistem API izinleri</string>
     <string name="capability_device_admin">Cihaz yöneticisi</string>
     <string name="capability_device_owner">Cihaz sahibi</string>
-    <string name="capability_device_owner_temp">%1$s (geçici)</string>
     <string name="delegation_clear">Temizle</string>
     <string name="delegation_clear_all">Tüm yetki devrini temizle</string>
     <string name="delegation_cleared">Yetki devri temizlendi</string>
@@ -335,10 +330,8 @@
     <string name="experimental_enable_warning">Bu özellikler güvensiz olabilir ya da hatalara yol açabilir ve ciddi sonuçlar doğurabilir. Etkinleştirmek isteyip istemediğinizi doğrulayın!</string>
     <string name="experimental_glass_nav_bar">Tam sıvı cam alt seçici</string>
     <string name="experimental_glass_nav_bar_desc">Alt çubuğu sönümlü hareketli cam bir seçiciyle değiştirir. Cam çizilir, arka plandan örneklenmez, bu yüzden arkasındaki içerik gerçekten bulanıklaşmaz</string>
-    <string name="experimental_note_dsp">Bu seçenekler varsayılan olarak kapalıdır. Birini açmak o kod yolunu düzeltilmiş sürüme geçirir; kapalı bırakmak özgün davranışı korur. Bunları yalnızca riski göze alabiliyorsanız kullanın.</string>
+    <string name="experimental_note_dsp">These options are off by default. Turning one on uses the experimental implementation; leaving it off keeps the original behavior</string>
     <string name="experimental_note_title">Henüz doğrulanmadı</string>
-    <string name="experimental_quick_activate_fix">Hesapları silmeden etkinleştirmeyi düzelt</string>
-    <string name="experimental_quick_activate_fix_desc">O akışa eksik olan ön kontrolleri, çalışma zamanı imza eşleştirmesini ve durum kurtarmayı ekler</string>
     <string name="experimental_title">Deneysel özellikler</string>
     <string name="experimental_verbose_log">Tam çalışma zamanı günlüğü</string>
     <string name="experimental_verbose_log_desc">Kapalıyken çalışma zamanı günlüğü yalnızca izin çağrılarını, izin değişikliklerini ve etkinleştirmeyi tutar. Her kategoriyi kaydetmek için açın</string>
@@ -355,11 +348,9 @@
     <string name="security_insufficient_mode">Yönetici modu</string>
     <string name="security_insufficient_note">Yalnızca geçerli kimlik istenen işlemi yapamadığında uygulanır (örneğin yalnızca cihaz yöneticisiyken yalnızca sahibe özel bir işlem istemek). Seçilen yanıt ne olursa olsun deneme her zaman günlüğe kaydedilir.</string>
     <string name="security_insufficient_section">Yetenek yetersiz olduğunda</string>
-    <string name="settings_about_desc">Sürüm, cihaz ve geri bildirim bağlantıları</string>
-    <string name="settings_experimental_desc">Doğrulanmamış düzeltmeler ve yüksek riskli davranış</string>
+    <string name="settings_about_desc">Uygulama bilgileri</string>
     <string name="settings_gray_section">Gri özellikler</string>
     <string name="settings_language">Dil</string>
-    <string name="settings_language_desc">Arayüz dilini seçin</string>
     <string name="settings_language_partial">kısmen</string>
     <string name="settings_language_system">Sistemi izle</string>
     <string name="settings_software_section">Yazılım</string>
@@ -412,7 +403,6 @@
     <string name="whitelist_manage_section">Beyaz liste</string>
     <string name="whitelist_manage_title">Beyaz liste</string>
     <string name="whitelist_manage_entry_desc">Servisi hangi uygulamaların kullanabileceğini seçin</string>
-    <string name="whitelist_manage_desc">Beyaz listeye eklemek için bir uygulamayı işaretleyin. Liste bu uygulamanın özel alanında saklanır ve beyaz liste modu açıkken geçerli olur.</string>
     <string name="whitelist_section_whitelisted">Beyaz listedeki uygulamalar</string>
     <string name="whitelist_section_others">Diğer uygulamalar</string>
     <string name="whitelist_empty_whitelisted">Beyaz listede henüz uygulama yok</string>
@@ -421,19 +411,15 @@
     <string name="experimental_strict_whitelist">Daha sıkı beyaz liste kontrolü kullan</string>
     <string name="experimental_strict_whitelist_desc">Kapalıyken yalnızca paket adı karşılaştırılır. Açıkken eklenirken kaydedilen imza da karşılaştırılır, böylece aynı paket adıyla yeniden imzalanmış bir uygulama artık eşleşmez.</string>
     <string name="update_settings_title">Güncelleme ayarları</string>
-    <string name="update_settings_entry_dsp">Güncelleme kaynağı ve bağlantı seçenekleri</string>
     <string name="update_settings_source">Güncelleme kaynağı</string>
     <string name="update_settings_source_official">Resmî (güvensiz)</string>
     <string name="update_settings_source_official_desc">Düz HTTP üzerinden kendi sunucunuz</string>
     <string name="update_settings_source_github">GitHub</string>
-    <string name="update_settings_source_github_desc">Depodaki ham dosya</string>
     <string name="update_settings_source_custom">Özel</string>
     <string name="update_settings_source_custom_desc">Aşağıya yazdığınız adresi kullanır</string>
     <string name="update_settings_insecure">Güvensiz bağlantılara izin ver</string>
-    <string name="update_settings_insecure_desc">Düz HTTP adreslerine izin verir. Kapalıyken HTTPS zorunludur</string>
     <string name="update_settings_custom_url">Bildirim adresi</string>
     <string name="update_settings_custom_url_hint">https://example.com/update.json</string>
-    <string name="update_settings_custom_url_desc">Yalnızca kaynak Özel olduğunda kullanılır</string>
     <string name="update_settings_official_base">Resmî sunucu</string>
     <string name="debug_title">Hata ayıklama</string>
     <string name="debug_official_base">Resmî sunucu adresi</string>
@@ -465,7 +451,6 @@
     <string name="feedback_failed">Gönderilemedi, sonra tekrar deneyin</string>
     <string name="feedback_empty">Önce bir şeyler yazın</string>
     <string name="about_credits_title">Kullanılan projeler</string>
-    <string name="about_credits_entry_desc">Tüm projeleri ve teşekkürleri görmek için dokunun</string>
     <string name="about_credits_dialog_title">Teşekkürler</string>
     <string name="about_credit_dhizuku">Bu projenin üzerine kurulduğu özgün proje</string>
     <string name="about_credit_dhizuku_api">DeviceOwner izinlerini paylaşmak için API</string>
@@ -665,9 +650,8 @@
     <!-- 调试分区 / debug sections -->
     <string name="debug_menu_notice">Debug tools act on the running process immediately. Misuse may break activation or authorization.</string>
     <string name="debug_menu_update_config">Update config</string>
-    <string name="debug_menu_update_config_desc">Official / custom manifest URLs, timeout, insecure links, latest build</string>
     <string name="debug_menu_runtime_params">Runtime parameters</string>
-    <string name="debug_menu_runtime_params_desc">Edit every writable variable in memory. No safety filter.</string>
+    <string name="debug_menu_runtime_params_desc">Edit every writable variable at runtime</string>
     <string name="debug_menu_runtime_info">Runtime info</string>
     <string name="debug_menu_runtime_info_desc">Tokens, interface states, identity, memory, process and config snapshots</string>
     <string name="debug_menu_service_files">Service config files</string>
@@ -692,7 +676,6 @@
     <string name="debug_service_files_empty">No files found.</string>
     <string name="debug_service_file_save">Save</string>
     <string name="update_settings_startup_check">Check for updates on startup</string>
-    <string name="update_settings_startup_check_desc">Query the official server once each time the app opens. Only shows a card when a newer version exists.</string>
 
     <!-- DAX / Xposed module integration -->
     <string name="xposed_module_description">NeoDhizuku module: lets selected apps use DeviceOwner APIs through NeoDhizuku. Do not enable the System Framework scope.</string>
@@ -733,12 +716,11 @@
 
     <!-- Round 30: tablet rail, hook scope, confirm dialogs -->
     <string name="hook_config_scope_title">Scope</string>
-    <string name="hook_config_scope_follow_desc">Decided by the framework. Nothing to select here.</string>
     <string name="hook_config_framework">Framework: %1$s</string>
     <string name="hook_config_framework_none">No LSPosed / LSPatch detected</string>
     <string name="hook_config_hooked">Taking over %1$d apps / %2$d processes</string>
     <string name="hook_config_restart_title">Reopen target apps after changes</string>
-    <string name="hook_config_restart_desc">After changing the selected apps in LSPosed / LSPatch, fully close and reopen those apps. The switches below apply immediately.</string>
+    <string name="hook_config_restart_desc">After changing the selected apps in the framework, fully close and reopen them</string>
     <string name="hook_config_restart_notice">The module was just enabled. Reopen any target apps that are already running.</string>
     <string name="hook_config_restart_dismiss">Got it</string>
     <string name="about_admin_residue_confirm_title">Clear device identity?</string>
@@ -773,7 +755,7 @@
     <string name="owner_transfer_confirm1_continue">Continue</string>
     <string name="owner_identity_confirm_again_title">Confirm again</string>
     <string name="activate_transfer_confirm_title">Confirm owner transfer?</string>
-    <string name="activate_transfer_confirm_text">This transfers the device owner to NeoDhizuku through Dhizuku. This action is irreversible.</string>
+    <string name="activate_transfer_confirm_text">This transfers the device owner to the app shown below through Dhizuku. This action is irreversible.</string>
     <string name="activate_transfer_confirm_again_title">Confirm again</string>
     <string name="activate_transfer_confirm_again_text">The transfer will run immediately. If the current owner is not active, activation will fail.</string>
     <string name="theme_card_blur">Card blur</string>
@@ -811,4 +793,45 @@
     <string name="debug_file_copy">Copy content</string>
     <string name="debug_file_format">Format JSON</string>
     <string name="debug_file_readonly_notice">This file is read-only and cannot be saved</string>
+    <string name="system_manage_title">System takeover</string>
+    <string name="system_manage_query">Owner query</string>
+    <string name="system_manage_exec">Executor</string>
+    <string name="system_manage_revoke">Revoke</string>
+    <string name="system_manage_clear">Clear</string>
+    <string name="system_owner_once">Only this time</string>
+    <string name="system_owner_operation">Only this operation</string>
+    <string name="system_owner_permanent">Always</string>
+    <string name="system_manage_batch_revoke">Revoke selected</string>
+    <string name="system_manage_spoof_only">Query only</string>
+    <string name="system_manage_export">Export</string>
+    <string name="system_manage_import">Import</string>
+    <string name="system_manage_import_ok">Imported</string>
+    <string name="system_manage_import_failed">Import failed</string>
+    <string name="system_manage_events">Events</string>
+    <string name="system_manage_no_events">No events</string>
+    <string name="system_manage_clear_confirm">Clear all grants?</string>
+    <string name="system_manage_clear_confirm_ok">Clear</string>
+    <string name="system_manage_cancel">Cancel</string>
+    <string name="app_detail_title">App configuration</string>
+    <string name="app_detail_allow_desc">Allow this app to call NeoDhizuku APIs</string>
+    <string name="app_detail_full_access">Full access</string>
+    <string name="app_detail_full_access_desc">Grant this app the same permissions as the device owner (subject to service settings)</string>
+    <string name="app_detail_mode_section">Configuration source</string>
+    <string name="app_detail_mode_independent">Per-app API rules</string>
+    <string name="app_detail_mode_global">Follow global</string>
+    <string name="app_detail_mode_template">App config template</string>
+    <string name="app_detail_template_current">Current template</string>
+    <string name="app_detail_templates_section">App config templates</string>
+    <string name="app_detail_template_add">New template</string>
+    <string name="app_detail_template_name">Template name</string>
+    <string name="app_detail_template_add_ok">Save</string>
+    <string name="app_detail_template_delete">Delete</string>
+    <string name="app_detail_template_builtin">Built-in</string>
+    <string name="app_detail_independent_section">Per-app API rules</string>
+    <string name="api_policy_global_title">Global system API permissions</string>
+    <string name="api_policy_global_entry_desc">Tüm uygulamalar için varsayılan API kuralları</string>
+    <string name="template_full">Full permissions</string>
+    <string name="template_normal">Normal permissions</string>
+    <string name="template_basic">Basic permissions</string>
+    <string name="template_none">No permissions</string>
 </resources>

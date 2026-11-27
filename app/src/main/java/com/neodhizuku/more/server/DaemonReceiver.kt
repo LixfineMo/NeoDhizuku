@@ -6,12 +6,6 @@ import android.content.Intent
 import com.neodhizuku.more.NeoLog
 
 class DaemonReceiver : BroadcastReceiver() {
-    /**
-     * onReceive
-     * (context: Context?, intent: Intent?)
-     * 作用：处理 Receive 回调
-     * 备注：重写父类 / 接口方法
-     */
     override fun onReceive(context: Context?, intent: Intent?) {
         val ctx = context ?: return
         val action = intent?.action
@@ -20,7 +14,7 @@ class DaemonReceiver : BroadcastReceiver() {
         // onReceive 返回后 BroadcastReceiver 的生命周期即结束。
         // 冷启动时进程是专门为这条广播拉起的，一旦返回就可能被立刻回收，
         // 因此尽量用 goAsync() 把生命周期延长到服务启动请求发出之后。
-        // 注意：goAsync() 并不保证返回非空——当本次派发没有 PendingResult 时
+        // goAsync() 不保证返回非空：本次派发没有 PendingResult 时
         // （例如被 DeviceAdminReceiver 之类父类转发的场景）会返回 null。
         // 拿不到就按普通同步广播处理，
         // 下面的启动动作本就在 onReceive 内同步完成，不依赖它。

@@ -11,30 +11,18 @@ import java.security.MessageDigest
  * Dhizuku 以 DeviceOwner / ProfileOwner 身份运行，被二次打包重签名后同样能拿到设备所有者权限。
  * 这里在启动时比对自身签名 SHA-256 是否落在构建期注入的白名单内，
  * 不在白名单时通过 [IntegrityListener] 通知宿主（用于提示用户或记录日志），
- * 默认不阻断启动，避免误伤自行编译的 debug 版本。
+ * 默认不阻断启动，避免影响自行编译的 debug 版本。
  */
 object ManagerIntegrity {
 
     private const val DEFAULT_ALLOWLIST = BuildConfig.SIGNATURE_SHA256_ALLOWLIST
 
-    /**
-     * allowlist
-     * ()
-     * 作用：构建期通过 SIGNATURE_SHA256_ALLOWLIST 注入，多个指纹用 ',' 分隔
-     * 备注：仅内部使用
-     */
     private fun allowlist(): List<String> =
         DEFAULT_ALLOWLIST.split(',', ';', ' ', '\n', '\r', '\t')
             .map { it.trim().uppercase() }
             .filter { it.isNotEmpty() }
 
     fun interface IntegrityListener {
-        /**
-         * onUntrusted
-         * (reason: String)
-         * 作用：处理 Untrusted 回调
-         * 备注：—
-         */
         fun onUntrusted(reason: String)
     }
 
@@ -45,12 +33,6 @@ object ManagerIntegrity {
     var lastResult: Boolean = true
         private set
 
-    /**
-     * verifyOnStartup
-     * (context: Context)
-     * 作用：校验 OnStartup
-     * 备注：—
-     */
     fun verifyOnStartup(context: Context) {
         if (!NeoDhizuku.on(NeoDhizuku.HardenIntegrityCheck)) {
             lastResult = true
@@ -74,12 +56,6 @@ object ManagerIntegrity {
         }
     }
 
-    /**
-     * selfSignatureSha256
-     * (context: Context)
-     * 作用：执行 selfSignatureSha256
-     * 备注：仅内部使用
-     */
     private fun selfSignatureSha256(context: Context): String? {
         val info = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
             context.packageManager.getPackageInfo(

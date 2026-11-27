@@ -20,11 +20,8 @@ import androidx.compose.ui.unit.dp
  * 而不是 androidx.compose.ui.graphics 下的同名类：Compose 侧的 RenderEffect
  * 只是包装类型，其 companion 没有 createRuntimeShaderEffect，需要先在平台侧
  * 构造好再用 asComposeRenderEffect() 转成 Compose 可赋给 graphicsLayer 的类型。
- * 折射强度在圆角附近最大、往中心衰减到 0，这是玻璃与塑料的分界：
- * 整块均匀偏移看着像贴纸，只有边缘弯曲才有厚度感。
- * [chromaticAberration] 大于 0 时开启色散，沿对角线把 RGB 拆成七次采样，
- * 边缘出现彩虹边。这是 iOS 液态玻璃最标志性的一层，也是唯一能让人一眼
- * 认出「这是玻璃而不是半透明矩形」的细节。
+ * 折射强度在圆角附近最大、往中心衰减到 0，仅边缘弯曲产生厚度感。
+ * [chromaticAberration] 大于 0 时沿对角线把 RGB 拆成七次采样，形成色散。
  * 需要 API 33（AGSL / RuntimeShader）。低版本直接返回原 [Modifier]，
  * 由 [com.neodhizuku.more.ui.component.glass.glassPanel] 里的几何折射兜底。
  */
@@ -37,12 +34,6 @@ import androidx.compose.ui.unit.dp
  */
 internal const val GLASS_REFRACTION_SHADER_ENABLED: Boolean = false
 
-/**
- * glassLens
- * (refractionHeight: Dp = 24.dp, refractionAmount: Dp = 24.dp, depthEffect: Boolean = false, chromaticAberration: () -> Float = { 0f }, progress: () -> Float = { 1f },)
- * 作用：执行 glassLens
- * 备注：Compose 组件
- */
 @Composable
 internal fun Modifier.glassLens(
     refractionHeight: Dp = 24.dp,

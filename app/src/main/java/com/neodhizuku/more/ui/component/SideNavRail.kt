@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.neodhizuku.more.NeoLog
-import com.neodhizuku.more.ui.component.liquid.vibrancy
 import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
 import kotlinx.coroutines.flow.collectLatest
@@ -267,7 +266,6 @@ fun SideNavRail(
                     backdrop = railBackdrop,
                     shape = { CircleShape },
                     effects = {
-                        vibrancy(1.15f)
                         blur(railRadiusPx, railRadiusPx)
                     },
                     onDrawSurface = {
@@ -348,12 +346,6 @@ fun SideNavRail(
     }
 }
 
-/**
- * RailItem
- * (destination: NavDestination, current: Boolean, scale: () -> Float, pillMode: Boolean, onSelect: () -> Unit)
- * 作用：执行 RailItem
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun RailItem(
     destination: NavDestination,
@@ -408,12 +400,6 @@ private fun RailItem(
     }
 }
 
-/**
- * PlainSideNavRail
- * (tabs: List<NavDestination>, selectedIndex: () -> Int, onNavigate: (String) -> Unit, onSettleTab: ((Int) -> Unit)?, modifier: Modifier)
- * 作用：贴边导航条：没有悬浮胶囊、没有选中药丸，整条贴屏幕边缘铺满高度。 背景与卡片共用同一份采样源，因此同样是模糊玻璃，只压一层中性黑让它比 卡片略深；没设背景图 / 不支持真模糊时退回半透明纯色。当前页只靠主色区分。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun PlainSideNavRail(
     tabs: List<NavDestination>,
@@ -436,7 +422,6 @@ private fun PlainSideNavRail(
             backdrop = railBackdrop,
             shape = { RectangleShape },
             effects = {
-                vibrancy(1.15f)
                 blur(radiusPx, radiusPx)
             },
             onDrawSurface = {

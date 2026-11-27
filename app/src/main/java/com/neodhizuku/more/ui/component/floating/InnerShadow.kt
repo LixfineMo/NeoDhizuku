@@ -40,12 +40,6 @@ data class InnerShadow(
     }
 }
 
-/**
- * innerShadow
- * (shape: Shape, shadow: () -> InnerShadow?,)
- * 作用：执行 innerShadow
- * 备注：—
- */
 fun Modifier.innerShadow(
     shape: Shape,
     shadow: () -> InnerShadow?,
@@ -56,44 +50,20 @@ private class InnerShadowElement(
     val shadow: () -> InnerShadow?,
 ) : ModifierNodeElement<InnerShadowNode>() {
 
-    /**
-     * create
-     * ()
-     * 作用：创建
-     * 备注：重写父类 / 接口方法
-     */
     override fun create(): InnerShadowNode = InnerShadowNode(shape, shadow)
 
-    /**
-     * update
-     * (node: InnerShadowNode)
-     * 作用：更新
-     * 备注：重写父类 / 接口方法
-     */
     override fun update(node: InnerShadowNode) {
         node.shape = shape
         node.shadow = shadow
         node.invalidateDraw()
     }
 
-    /**
-     * inspectableProperties
-     * ()
-     * 作用：执行 inspectableProperties
-     * 备注：重写父类 / 接口方法
-     */
     override fun InspectorInfo.inspectableProperties() {
         name = "innerShadow"
         properties["shape"] = shape
         properties["shadow"] = shadow
     }
 
-    /**
-     * equals
-     * (other: Any?)
-     * 作用：比较相等性
-     * 备注：重写父类 / 接口方法
-     */
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is InnerShadowElement) return false
@@ -102,12 +72,6 @@ private class InnerShadowElement(
         return true
     }
 
-    /**
-     * hashCode
-     * ()
-     * 作用：计算哈希值
-     * 备注：重写父类 / 接口方法
-     */
     override fun hashCode(): Int {
         var result = shape.hashCode()
         result = 31 * result + shadow.hashCode()
@@ -128,12 +92,6 @@ private class InnerShadowNode(
     private val clipPath = Path()
     private var prevRadius = Float.NaN
 
-    /**
-     * draw
-     * ()
-     * 作用：执行 draw
-     * 备注：重写父类 / 接口方法
-     */
     override fun ContentDrawScope.draw() {
         drawContent()
 
@@ -180,24 +138,12 @@ private class InnerShadowNode(
         }
     }
 
-    /**
-     * onAttach
-     * ()
-     * 作用：处理 Attach 回调
-     * 备注：重写父类 / 接口方法
-     */
     override fun onAttach() {
         shadowLayer = requireGraphicsContext().createGraphicsLayer().apply {
             compositingStrategy = CompositingStrategy.Offscreen
         }
     }
 
-    /**
-     * onDetach
-     * ()
-     * 作用：处理 Detach 回调
-     * 备注：重写父类 / 接口方法
-     */
     override fun onDetach() {
         shadowLayer?.let { layer ->
             requireGraphicsContext().releaseGraphicsLayer(layer)

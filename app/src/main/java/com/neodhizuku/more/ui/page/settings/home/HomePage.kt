@@ -11,6 +11,9 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -113,6 +116,7 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
@@ -149,12 +153,6 @@ import kotlinx.coroutines.withContext
 
 import org.koin.compose.koinInject
 
-/**
- * HomePage
- * (windowInsets: WindowInsets, navController: NavController, contentPadding: androidx.compose.foundation.layout.PaddingValues = androidx.compose.foundation.layout.PaddingValues(0.dp), onSelectTab: (String) -> Unit = { route -> runCatching { navController.navigate(route) } })
- * 作用：执行 HomePage
- * 备注：Compose 组件；使用了实验性 API
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomePage(
@@ -174,8 +172,17 @@ fun HomePage(
     // CompositionLocal 只能在可组合上下文里读取，再把普通值带进去。
     val uiEngine = LocalUiEngine.current
 
-    // 冷启动时已在 Application 里查过一次官网清单，这里只负责把结果显示出来
+    // 冷启动时已在 Application 里按所选来源查过一次，这里只负责把结果显示出来
     val startupUpdate by StartupUpdateChecker.state.collectAsState()
+
+    // 布局修改页的改动即时反映到首页
+    val layoutEntries by HomeLayoutStore.snapshot().collectAsState()
+
+    // 「分离」开关：默认关闭时首页与上游 Dhizuku 一致，只保留 Shizuku / ADB；
+    // 开启后把独立免删流程的入口放回来。
+    val settingsRepo = koinInject<SettingsRepo>()
+    val separatedShizuku by settingsRepo.flowExperimentalQuickActivateFix()
+        .collectAsState(initial = settingsRepo.isExperimentalQuickActivateFix)
 
     // 向导被置 0 后若还没恢复，即使已激活也要保留免删激活入口，
     // 否则用户找不到「手动恢复」的地方。
@@ -210,55 +217,81 @@ fun HomePage(
                 .padding(it),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            if (startupUpdate is StartupUpdateChecker.State.Available) item("startup_update") {
-                StartupUpdateWidget(startupUpdate as StartupUpdateChecker.State.Available, navController)
-            }
-            item("dhizuku_state") {
-                DhizukuStateWidget(navController)
-            }
-            // 状态卡没显示时（未激活 / 关了状态卡），徽标仍需可见。
-            // miuix 引擎的状态卡自带身份与框架药丸，不单独占一行。
-            val showStatusCard = NeoDhizuku.on(NeoDhizuku.UseHomeStatusCard) && dhizukuState.isActive
-            if (!showStatusCard && uiEngine != UiEngine.MIUIX) item("status_badges") {
-                StatusBadges(includeActivation = false)
-            }
-            if (dhizukuState.isActive) item("settings") {
-                SettingsWidget(navController, onSelectTab)
-            }
-            if (dhizukuState.isActive) item("app_management") {
-                AppManagementWidget(navController, onSelectTab)
-            }
-            // 激活入口按"是否已是所有者"而不是"是否可用"来分流。
-            // 仅设备管理员时 isActive 为 true，但那不是真正的所有者：
-            // 用 isActive 判断会立刻把 Shizuku / 免删 / ADB 三条升级路径藏掉，
-            // 只留下"通过其他实现转移"这一条在设备管理员下根本走不通的入口。
-            // 因此这几项统一改用 isOwner。
-            if (dhizukuState.isOwner) item("dhizuku") {
-                DhizukuWidget(navController)
-            }
-            if (!dhizukuState.isOwner) item("shizuku") {
-                ShizukuWidget(navController)
-            }
-            // 未成为所有者时始终显示；已成为所有者但向导未恢复时也保留
-            if (!dhizukuState.isOwner || setupPendingRestore) item("quick_activate") {
-                QuickActivateWidget(navController)
-            }
-            if (!dhizukuState.isOwner) item("adb") {
-                AdbWidget()
-            }
-            if (dhizukuState.isActive) item("home_deactivate_title") {
-                DeactivateWidget()
+            // 顺序、显隐、大小都由布局修改页的配置决定；激活态等运行期条件
+            // 仍作为每类卡片自身的前提，配置只决定是否出现在候选列表里。
+            // item 用固定字符串 key，配合 animateItem() 让重排带位移动画。
+            for (entry in layoutEntries) {
+                if (!entry.enabled) continue
+                // 只调上下留白，高度交给内容自己撑，文字少不会凭空变大
+                val pad = entry.size.verticalPaddingDp.dp
+                when (entry.id) {
+                    HomeCardId.UPDATE -> {
+                        if (startupUpdate is StartupUpdateChecker.State.Available)
+                            item("startup_update") {
+                                StartupUpdateWidget(
+                                    startupUpdate as StartupUpdateChecker.State.Available,
+                                    navController
+                                )
+                            }
+                    }
+
+                    HomeCardId.STATE -> item("dhizuku_state") {
+                        DhizukuStateWidget(navController)
+                    }
+
+                    HomeCardId.BADGES -> {
+                        // 状态卡没显示时（未激活 / 关了状态卡），徽标仍需可见。
+                        // miuix 引擎的状态卡自带身份与框架药丸，不单独占一行。
+                        val showStatusCard =
+                            NeoDhizuku.on(NeoDhizuku.UseHomeStatusCard) && dhizukuState.isActive
+                        if (!showStatusCard && uiEngine != UiEngine.MIUIX) item("status_badges") {
+                            StatusBadges(includeActivation = false)
+                        }
+                    }
+
+                    // 激活入口按"是否已是所有者"而不是"是否可用"来分流。
+                    // 仅设备管理员时 isActive 为 true，但那不是真正的所有者：
+                    // 用 isActive 判断会立刻把 Shizuku / ADB 两条升级路径藏掉，
+                    // 只留下"通过其他实现转移"这一条在设备管理员下根本走不通的入口。
+                    HomeCardId.SETTINGS -> if (dhizukuState.isActive) item("settings") {
+                        SettingsWidget(navController, onSelectTab, pad)
+                    }
+
+                    HomeCardId.APP_MANAGEMENT ->
+                        if (dhizukuState.isActive) item("app_management") {
+                            AppManagementWidget(navController, onSelectTab, pad)
+                        }
+
+                    HomeCardId.DHIZUKU -> if (dhizukuState.isOwner) item("dhizuku") {
+                        DhizukuWidget(navController, pad)
+                    }
+
+                    HomeCardId.SHIZUKU -> if (!dhizukuState.isOwner) item("shizuku") {
+                        ShizukuWidget(navController, pad)
+                    }
+
+                    // 默认与上游 Dhizuku 一样，首页不放独立免删卡；
+                    // 「分离」开关开启，或向导值待恢复需要手动恢复时才显示。
+                    HomeCardId.QUICK_ACTIVATE ->
+                        if (setupPendingRestore || (separatedShizuku && !dhizukuState.isOwner))
+                            item("quick_activate") {
+                                QuickActivateWidget(navController, pad)
+                            }
+
+                    HomeCardId.ADB -> if (!dhizukuState.isOwner) item("adb") {
+                        AdbWidget(pad)
+                    }
+
+                    HomeCardId.DEACTIVATE ->
+                        if (dhizukuState.isActive) item("home_deactivate_title") {
+                            DeactivateWidget(pad)
+                        }
+                }
             }
         }
     }
 }
 
-/**
- * StartupUpdateWidget
- * (state: StartupUpdateChecker.State.Available, navController: NavController)
- * 作用：启动检查发现新版本时的提示卡。 只提示不打断：点整卡直接下载，点"详情"去关于页看完整更新日志。 下载地址为空（清单里只给了详情链接）时退化成跳关于页。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun LazyItemScope.StartupUpdateWidget(
     state: StartupUpdateChecker.State.Available,
@@ -297,12 +330,6 @@ private fun LazyItemScope.StartupUpdateWidget(
     )
 }
 
-/**
- * TopBarActions
- * (navController: NavController)
- * 作用：执行 TopBarActions
- * 备注：Compose 组件；使用了实验性 API；仅内部使用
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TopBarActions(navController: NavController) {
@@ -318,7 +345,7 @@ private fun TopBarActions(navController: NavController) {
         .collectAsState(initial = settingsRepo.isDonateButtonHidden)
 
     // 左上角入口为「关于」：跳转到关于页。
-    // 长按仍可隐藏 —— 复用原来的开关与确认弹窗，不新增状态。
+    // 长按可隐藏，沿用既有开关与确认弹窗。
     if (!donateButtonHidden) {
         Box {
             TooltipBox(
@@ -475,12 +502,6 @@ private fun TopBarActions(navController: NavController) {
     }
 }
 
-/**
- * DhizukuStateWidget
- * (navController: NavController)
- * 作用：执行 DhizukuStateWidget
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun LazyItemScope.DhizukuStateWidget(navController: NavController) {
     // 用 isActive 而非 isOwner：仅设备管理员也算已激活，
@@ -634,12 +655,6 @@ private fun LazyItemScope.ActivationStatusRow(navController: NavController) {
     }
 }
 
-/**
- * MiuixStatusRow
- * (navController: NavController)
- * 作用：miuix 引擎的首页状态区。未激活时只有顶部提示条。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun LazyItemScope.MiuixStatusRow(navController: NavController) {
     val state = DebugUiOverrides.displayState()
@@ -696,7 +711,9 @@ private fun LazyItemScope.MiuixStatusRow(navController: NavController) {
                     .weight(1f)
                     .height(statCardHeight),
                 label = stringResource(R.string.home_stat_uptime),
-                value = if (uptime < 0) "--:--:--" else ServiceStatus.formatUptime(uptime)
+                value = if (uptime < 0) stringResource(R.string.home_service_stopped)
+                else ServiceStatus.formatUptime(uptime),
+                stopped = uptime < 0
             )
         }
     }
@@ -714,12 +731,6 @@ private fun LazyItemScope.MiuixStatusRow(navController: NavController) {
     }
 }
 
-/**
- * MiuixWarningBanner
- * ()
- * 作用：未激活时的顶部警告横幅。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun MiuixWarningBanner() {
     val dark = isSystemInDarkTheme()
@@ -739,12 +750,6 @@ private fun MiuixWarningBanner() {
     }
 }
 
-/**
- * miuixGlassActive
- * ()
- * 作用：首页 miuix 卡的局部模糊是否生效。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun miuixGlassActive(): Boolean {
     return LocalCardGlassBackdrop.current != null
@@ -752,12 +757,6 @@ private fun miuixGlassActive(): Boolean {
         && !LocalCardSolidFallback.current
 }
 
-/**
- * MiuixCardGlass
- * (tint: Color)
- * 作用：首页 miuix 卡的玻璃层。组件库底色会盖住挂在 Card 外层的 drawBackdrop， 因此画在内容最底层；[tint] 半透明叠在模糊结果上，夜间仍保留激活态的绿色。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun BoxScope.MiuixCardGlass(tint: Color) {
     val backdrop = LocalCardGlassBackdrop.current ?: return
@@ -773,14 +772,41 @@ private fun BoxScope.MiuixCardGlass(tint: Color) {
     )
 }
 
-/**
- * MiuixStatusCard
- * (modifier: Modifier = Modifier, onClick: () -> Unit)
- * 作用：激活卡：带按压下沉反馈的交互卡。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun MiuixStatusCard(modifier: Modifier = Modifier, onClick: () -> Unit) {
+    // 组件库 tap 判定窗口过短，这里放宽到 2 秒：按下到抬起未超时且无明显移动
+    // 即算点击；onClick 留空，只保留 Tilt 反馈，避免重复触发。
+    val longTapModifier = Modifier.pointerInput(onClick) {
+        awaitPointerEventScope {
+            while (true) {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                val start = down.position
+                val began = android.os.SystemClock.uptimeMillis()
+                var moved = false
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Main)
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                    val elapsed = android.os.SystemClock.uptimeMillis() - began
+                    if (!change.pressed) {
+                        if (elapsed <= 2000L && !moved) onClick()
+                        break
+                    }
+                    if (elapsed > 2000L) {
+                        // 超时后仍等这次手势抬起，避免残留事件被当成下一次点击
+                        while (true) {
+                            val e = awaitPointerEvent(PointerEventPass.Main)
+                            val c = e.changes.firstOrNull { it.id == down.id } ?: break
+                            if (!c.pressed) break
+                        }
+                        break
+                    }
+                    if ((change.position - start).getDistance() > viewConfiguration.touchSlop) {
+                        moved = true
+                    }
+                }
+            }
+        }
+    }
     val dark = isSystemInDarkTheme()
     // 夜间用深绿而不是组件库的黑色：保留激活态的绿色识别度。
     val cardColor = if (dark) Color(0xFF1A3825) else Color(0xFFE8F8EC)
@@ -791,8 +817,8 @@ private fun MiuixStatusCard(modifier: Modifier = Modifier, onClick: () -> Unit) 
     val glassActive = miuixGlassActive()
 
     MiuixCard(
-        modifier = modifier,
-        onClick = onClick,
+        modifier = modifier.then(longTapModifier),
+        onClick = { },
         showIndication = true,
         pressFeedbackType = PressFeedbackType.Tilt,
         cornerRadius = 24.dp,
@@ -847,17 +873,51 @@ private fun MiuixStatusCard(modifier: Modifier = Modifier, onClick: () -> Unit) 
 
 /**
  * MiuixStatCard
- * (modifier: Modifier = Modifier, label: String, value: String)
- * 作用：下方数值卡：跟随明暗配色的标签与大号数值，两张等宽并排。
- * 备注：Compose 组件；仅内部使用
+ * (modifier, label, value, stopped)
+ * 渲染 miuix 引擎的运行状态卡片
+ * stopped 时使用普通卡片底色，仅以文字区分状态
  */
 @Composable
-private fun MiuixStatCard(modifier: Modifier = Modifier, label: String, value: String) {
+private fun MiuixStatCard(
+    modifier: Modifier = Modifier,
+    label: String,
+    value: String,
+    stopped: Boolean = false
+) {
     val dark = isSystemInDarkTheme()
     val cardColor = if (dark) Color(0xFF24262B) else Color(0xFFF4F5F7)
     val labelColor = if (dark) Color(0xFF9AA1AB) else Color(0xFF6B7280)
     val valueColor = if (dark) Color(0xFFE9EBEF) else Color(0xFF111318)
     val glassActive = miuixGlassActive()
+    if (stopped) {
+        MiuixCard(
+            modifier = modifier,
+            cornerRadius = 24.dp,
+            insideMargin = PaddingValues(0.dp),
+            colors = MiuixCardDefaults.defaultColors(
+                color = if (glassActive) Color.Transparent else cardColor
+            )
+        ) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                if (glassActive) MiuixCardGlass(cardColor.copy(alpha = 0.30f))
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 20.dp, vertical = 14.dp),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    Text(
+                        text = value,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (dark) Color(0xFFEF9A9A) else Color(0xFFD32F2F),
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+        return
+    }
     MiuixCard(
         modifier = modifier,
         cornerRadius = 24.dp,
@@ -893,12 +953,6 @@ private fun MiuixStatCard(modifier: Modifier = Modifier, label: String, value: S
     }
 }
 
-/**
- * MiuixTag
- * (label: String, color: Color)
- * 作用：身份标签胶囊。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun MiuixTag(label: String, color: Color) {
     Box(
@@ -916,12 +970,6 @@ private fun MiuixTag(label: String, color: Color) {
     }
 }
 
-/**
- * MiuixCheckRing
- * (modifier: Modifier = Modifier, color: Color)
- * 作用：右下角圆环 + 对勾；开口留在右下，由卡片边缘裁切。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun MiuixCheckRing(modifier: Modifier = Modifier, color: Color) {
     Canvas(modifier = modifier) {
@@ -952,12 +1000,6 @@ private fun MiuixCheckRing(modifier: Modifier = Modifier, color: Color) {
     }
 }
 
-/**
- * displayVersionName
- * ()
- * 作用：状态卡上显示的版本名，跟随「使用旧的兼容版本号」开关： 开启时与对外返回的兼容版本保持一致，关闭时显示本应用自身版本。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun displayVersionName(): String {
     val repo = koinInject<SettingsRepo>()
@@ -970,12 +1012,6 @@ private fun displayVersionName(): String {
     }
 }
 
-/**
- * StatusCard
- * (modifier: Modifier = Modifier, onClick: () -> Unit)
- * 作用：左侧状态卡：对勾图标 + 已激活 + 所有者类型 + 版本。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun StatusCard(modifier: Modifier = Modifier, onClick: () -> Unit) {
     val versionName = displayVersionName()
@@ -1025,26 +1061,10 @@ private fun StatusCard(modifier: Modifier = Modifier, onClick: () -> Unit) {
     }
 }
 
-/**
- * activationLabel
- * ()
- * 作用：激活卡片上的身份标签，五种状态选一。 放在这里而不是另起一张卡：平板上首页右侧没有多余空间， 单独加卡会导致平板与手机布局不一致。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun activationLabel(): String {
     // 读取 displayState() 即订阅；调试覆盖打开时按伪装身份显示
     val state = DebugUiOverrides.displayState()
-    val temporary =
-        com.neodhizuku.more.data.common.util.DpDirectActivation.isTemporaryCached()
-
-    // 免删模式取得的所有者加"临时"后缀，能力完全相同，只是区分获取途径
-    if (state.isDeviceOwner && temporary) {
-        return stringResource(
-            R.string.capability_device_owner_temp,
-            stringResource(R.string.capability_device_owner)
-        )
-    }
 
     val res = when (state.level) {
         com.neodhizuku.more.server.CapabilityLevel.DEVICE_OWNER ->
@@ -1059,12 +1079,6 @@ private fun activationLabel(): String {
     return stringResource(res)
 }
 
-/**
- * ServiceStatCard
- * (modifier: Modifier = Modifier, label: String, value: String, stopped: Boolean = false)
- * 作用：右侧小卡：一个标签 + 一个数值
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun ServiceStatCard(
     modifier: Modifier = Modifier,
@@ -1122,12 +1136,6 @@ private fun ServiceStatCard(
     }
 }
 
-/**
- * StatusBadges
- * (includeActivation: Boolean)
- * 作用：状态卡上并排的纯色药丸：身份标签 + 模块框架。 模块框架只在真的有进程报到（或模块被加载过）时出现， 没有 LSPosed / LSPatch 的设备完全看不到它。 TEST ONLY 与设备状态无关，不在此显示。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun StatusBadges(includeActivation: Boolean) {
     val framework = hookFrameworkLabel()
@@ -1143,12 +1151,6 @@ private fun StatusBadges(includeActivation: Boolean) {
     }
 }
 
-/**
- * hookFrameworkLabel
- * ()
- * 作用：每 2 秒读一次报到表；只存内存，重启即清空，与「启动后才生效」一致。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun hookFrameworkLabel(): String? {
     var label by remember { mutableStateOf(HookConfigStore.frameworkLabel()) }
@@ -1161,12 +1163,6 @@ private fun hookFrameworkLabel(): String? {
     return label
 }
 
-/**
- * StatusTag
- * (label: String, color: Color? = null)
- * 作用：执行 StatusTag
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun StatusTag(label: String, color: Color? = null) {
     androidx.compose.foundation.layout.Box(
@@ -1183,18 +1179,15 @@ private fun StatusTag(label: String, color: Color? = null) {
     }
 }
 
-/**
- * SettingsWidget
- * (navController: NavController, onSelectTab: (String) -> Unit)
- * 作用：执行 SettingsWidget
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun LazyItemScope.SettingsWidget(
     navController: NavController,
-    onSelectTab: (String) -> Unit
+    onSelectTab: (String) -> Unit,
+    verticalPadding: Dp
 ) {
-    CardWidget(onClick = {
+    CardWidget(
+        verticalPadding = verticalPadding,
+        onClick = {
         onSelectTab(SettingsRoute.Settings.route)
     }, icon = {
         Icon(imageVector = Icons.TwoTone.Settings, contentDescription = null)
@@ -1205,18 +1198,15 @@ private fun LazyItemScope.SettingsWidget(
     })
 }
 
-/**
- * AppManagementWidget
- * (navController: NavController, onSelectTab: (String) -> Unit)
- * 作用：执行 AppManagementWidget
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun LazyItemScope.AppManagementWidget(
     navController: NavController,
-    onSelectTab: (String) -> Unit
+    onSelectTab: (String) -> Unit,
+    verticalPadding: Dp
 ) {
-    CardWidget(onClick = {
+    CardWidget(
+        verticalPadding = verticalPadding,
+        onClick = {
         onSelectTab(SettingsRoute.AppManagement.route)
     }, icon = {
         Icon(imageVector = Icons.TwoTone.RoomPreferences, contentDescription = null)
@@ -1227,15 +1217,11 @@ private fun LazyItemScope.AppManagementWidget(
     })
 }
 
-/**
- * DhizukuWidget
- * (navController: NavController)
- * 作用：执行 DhizukuWidget
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
-private fun LazyItemScope.DhizukuWidget(navController: NavController) {
-    CardWidget(onClick = {
+private fun LazyItemScope.DhizukuWidget(navController: NavController, verticalPadding: Dp) {
+    CardWidget(
+        verticalPadding = verticalPadding,
+        onClick = {
         navController.navigate(SettingsRoute.Activate.route(SettingsRoute.Activate.Mode.Dhizuku))
     }, icon = {
         Icon(imageVector = Icons.TwoTone.SwapHorizontalCircle, contentDescription = null)
@@ -1246,16 +1232,12 @@ private fun LazyItemScope.DhizukuWidget(navController: NavController) {
     })
 }
 
-/**
- * ShizukuWidget
- * (navController: NavController)
- * 作用：执行 ShizukuWidget
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
-private fun LazyItemScope.ShizukuWidget(navController: NavController) {
+private fun LazyItemScope.ShizukuWidget(navController: NavController, verticalPadding: Dp) {
     val context = LocalContext.current
-    CardWidget(onClick = {
+    CardWidget(
+        verticalPadding = verticalPadding,
+        onClick = {
         // 检测不到 Shizuku 服务时仍进入激活界面：用户可能只是暂时没启动服务，
         // 直接甩到下载页既打断了流程，也无法在服务已装但未运行时给出引导。
         if (!checkShizukuWorked() && NeoDhizuku.on(NeoDhizuku.FixShizukuEntryFeedback)) {
@@ -1271,15 +1253,11 @@ private fun LazyItemScope.ShizukuWidget(navController: NavController) {
     })
 }
 
-/**
- * QuickActivateWidget
- * (navController: NavController)
- * 作用：执行 QuickActivateWidget
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
-private fun LazyItemScope.QuickActivateWidget(navController: NavController) {
-    CardWidget(onClick = {
+private fun LazyItemScope.QuickActivateWidget(navController: NavController, verticalPadding: Dp) {
+    CardWidget(
+        verticalPadding = verticalPadding,
+        onClick = {
         navController.navigate(SettingsRoute.QuickActivate.route)
     }, icon = {
         Icon(imageVector = Icons.TwoTone.Bolt, contentDescription = null)
@@ -1290,15 +1268,9 @@ private fun LazyItemScope.QuickActivateWidget(navController: NavController) {
     })
 }
 
-/**
- * AdbWidget
- * ()
- * 作用：执行 AdbWidget
- * 备注：Compose 组件；使用了实验性 API；仅内部使用
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun LazyItemScope.AdbWidget() {
+private fun LazyItemScope.AdbWidget(verticalPadding: Dp) {
     val deviceOwnerCommand =
         "adb shell dpm set-device-owner ${DhizukuState.admin.flattenToShortString()}"
     val profileOwnerCommand =
@@ -1309,7 +1281,9 @@ private fun LazyItemScope.AdbWidget() {
     var ownerMenuExpanded by remember { mutableStateOf(false) }
     var profileOwnerWarningShow by remember { mutableStateOf(false) }
 
-    CardWidget(icon = {
+    CardWidget(
+        verticalPadding = verticalPadding,
+        icon = {
         Icon(imageVector = Icons.TwoTone.Adb, contentDescription = null)
     }, title = {
         Text(stringResource(R.string.home_adb_title))
@@ -1413,14 +1387,8 @@ private fun LazyItemScope.AdbWidget() {
     })
 }
 
-/**
- * DeactivateWidget
- * ()
- * 作用：执行 DeactivateWidget
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
-private fun LazyItemScope.DeactivateWidget() {
+private fun LazyItemScope.DeactivateWidget(verticalPadding: Dp) {
     val context = LocalContext.current
     val manager = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
     var state by remember {
@@ -1433,7 +1401,9 @@ private fun LazyItemScope.DeactivateWidget() {
     // 下调用必然抛异常，界面上就表现为一直提示"移除所有者失败"。
     val adminOnly = !DhizukuState.state.isOwner && DhizukuState.state.isDeviceAdmin
 
-    CardWidget(onClick = {
+    CardWidget(
+        verticalPadding = verticalPadding,
+        onClick = {
         state = true
     }, icon = {
         Icon(imageVector = Icons.TwoTone.DoNotDisturbOn, contentDescription = null)
@@ -1459,7 +1429,7 @@ private fun LazyItemScope.DeactivateWidget() {
                 // 成败不能只看"有没有抛异常"。
                 // 移除所有者是系统侧的多步操作（清 owner 标记 → 撤销 admin → 通知各用户），
                 // 权限由别的实现（Shizuku / 其他 Dhizuku 实现）写入时尤其常见：
-                // 前几步已经生效、后面某一步回抛异常，于是表现为「提示失败、实际已经成功」。
+                // 前几步已生效、后续步骤抛异常时，会表现为「提示失败、实际已经成功」。
                 // 因此每一步各自吞掉异常，最后重新查询系统，用真实身份是否消失来判定。
                 val thrown = ArrayList<String>()
 
@@ -1548,12 +1518,6 @@ private fun LazyItemScope.DeactivateWidget() {
     })
 }
 
-/**
- * HtmlText
- * (text: String)
- * 作用：执行 HtmlText
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun HtmlText(text: String) {
     Text(
@@ -1570,17 +1534,12 @@ private fun HtmlText(text: String) {
     )
 }
 
-/**
- * CardWidget
- * (modifier: Modifier = Modifier, colors: CardColors = CardDefaults.elevatedCardColors(), onClick: () -> Unit = {}, icon: @Composable () -> Unit, iconColors: IconButtonColors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.primaryContainer), title: @Composable () -> Unit, text: (@Composable () -> Unit)? = null, content: (@Composable () -> Unit)? = null)
- * 作用：执行 CardWidget
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun LazyItemScope.CardWidget(
     modifier: Modifier = Modifier,
     colors: CardColors = CardDefaults.elevatedCardColors(),
     onClick: () -> Unit = {},
+    verticalPadding: Dp = 16.dp,
     icon: @Composable () -> Unit,
     iconColors: IconButtonColors = IconButtonDefaults.iconButtonColors(
         containerColor = MaterialTheme.colorScheme.primaryContainer
@@ -1596,7 +1555,7 @@ private fun LazyItemScope.CardWidget(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(horizontal = 16.dp, vertical = verticalPadding)
                 .animateContentSize(),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {

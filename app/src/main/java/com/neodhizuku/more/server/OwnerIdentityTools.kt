@@ -16,7 +16,7 @@ import com.neodhizuku.more.data.common.util.ShizukuShell
  * 但 receiver 的 android:name 仍是完整类名
  * `com.neodhizuku.more.server.DhizukuDAReceiver`（清单里写的是 `.server.`
  * 缩写，改包名的工具通常只动 manifest 的 package，不动类名）。
- * 于是系统里会同时存在多个 ComponentName，而按 BuildConfig.APPLICATION_ID
+  * 因此系统里会同时存在多个 ComponentName，而按 BuildConfig.APPLICATION_ID
  * 拼出来的那一个既不是设备所有者、也查不到残留记录 —— 表现为
  * `Insufficient capability: DEVICE_ADMIN cannot execute transferOwnership
  * (requires DEVICE_OWNER)` 且两个实例都显示「未激活」。
@@ -43,31 +43,13 @@ object OwnerIdentityTools {
 
     data class ActionResult(val ok: Boolean, val detail: String)
 
-    /**
-     * dpm
-     * (context: Context)
-     * 作用：执行 dpm
-     * 备注：仅内部使用
-     */
     private fun dpm(context: Context): DevicePolicyManager =
         context.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
 
-    /**
-     * isSelfDeviceOwner
-     * (context: Context)
-     * 作用：当前这个实例是否就是设备所有者 —— 转移操作的必要前提。
-     * 备注：—
-     */
     fun isSelfDeviceOwner(context: Context): Boolean = runCatching {
         dpm(context).isDeviceOwnerApp(context.packageName)
     }.getOrDefault(false)
 
-    /**
-     * candidates
-     * (context: Context)
-     * 作用：枚举可作为操作对象的管理员组件。 主来源是 PackageManager 的 receiver 查询：它不要求调用方是 DO， 因此「两个都未激活」时也能列出来。activeAdmins 只用来补充 「已激活」标记，拿不到（无权限）也不影响列表完整性。
-     * 备注：—
-     */
     fun candidates(context: Context): List<Entry> {
         val pm = context.packageManager
         val found = LinkedHashMap<String, ComponentName>()
@@ -122,12 +104,6 @@ object OwnerIdentityTools {
         )
     }
 
-    /**
-     * remove
-     * (context: Context, target: ComponentName)
-     * 作用：移除一个设备管理员组件（含被改过包名的实例）。 优先走 DPM：调用方是 DO、或目标就是自己的 admin 组件时可用。 若目标包名本身仍是 device owner，再试一次 clearDeviceOwnerApp （只有 DO 自己能调，参数不符时系统会抛异常，这里吞掉即可）。
-     * 备注：—
-     */
     @Suppress("DEPRECATION")
     fun remove(context: Context, target: ComponentName): ActionResult {
         val manager = dpm(context)
@@ -156,12 +132,6 @@ object OwnerIdentityTools {
         )
     }
 
-    /**
-     * removeViaShell
-     * (context: Context, target: ComponentName)
-     * 作用：用 shell 身份强清残留。adb shell dpm 允许 remove-active-admin， 这是「系统显示未激活、卸载却报设备管理器」这种错位状态最有效的解法。 组件名先用 unflattenFromString 规范化，避免把用户输入直接拼进命令。
-     * 备注：挂起函数
-     */
     suspend fun removeViaShell(context: Context, target: ComponentName): ActionResult {
         val flat = target.flattenToShortString()
         val result = ShizukuShell.exec("dpm remove-active-admin $flat", 15_000L)
@@ -221,12 +191,6 @@ object OwnerIdentityTools {
         }
     }
 
-    /**
-     * parse
-     * (raw: String)
-     * 作用：解析用户手输的 `pkg/cls`，非法输入返回 null。
-     * 备注：—
-     */
     fun parse(raw: String): ComponentName? = runCatching {
         val text = raw.trim()
         if (text.isEmpty()) return null

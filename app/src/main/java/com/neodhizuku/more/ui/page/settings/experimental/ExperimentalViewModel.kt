@@ -34,12 +34,6 @@ class ExperimentalViewModel : ViewModel(), KoinComponent {
     var pendingEnable by mutableStateOf<ExperimentalFeature?>(null)
         private set
 
-    /**
-     * collect
-     * ()
-     * 作用：收集
-     * 备注：—
-     */
     fun collect() {
         viewModelScope.launch(Dispatchers.IO) {
             settingsRepo.flowExperimentalQuickActivateFix().collect {
@@ -63,12 +57,6 @@ class ExperimentalViewModel : ViewModel(), KoinComponent {
         }
     }
 
-    /**
-     * requestToggle
-     * (feature: ExperimentalFeature, enabled: Boolean)
-     * 作用：请求切换某个开关。 开启会先弹警告（[pendingEnable]），确认后才真正写入。
-     * 备注：—
-     */
     fun requestToggle(feature: ExperimentalFeature, enabled: Boolean) {
         if (enabled) {
             pendingEnable = feature
@@ -77,34 +65,16 @@ class ExperimentalViewModel : ViewModel(), KoinComponent {
         apply(feature, false)
     }
 
-    /**
-     * confirmPending
-     * ()
-     * 作用：警告弹窗点了确认。
-     * 备注：—
-     */
     fun confirmPending() {
         val feature = pendingEnable ?: return
         pendingEnable = null
         apply(feature, true)
     }
 
-    /**
-     * dismissPending
-     * ()
-     * 作用：警告弹窗取消或关闭。
-     * 备注：—
-     */
     fun dismissPending() {
         pendingEnable = null
     }
 
-    /**
-     * apply
-     * (feature: ExperimentalFeature, enabled: Boolean)
-     * 作用：应用
-     * 备注：仅内部使用
-     */
     private fun apply(feature: ExperimentalFeature, enabled: Boolean) {
         NeoLog.i(NeoLog.UI) { "实验性功能 ${feature.name} -> $enabled" }
         viewModelScope.launch(Dispatchers.IO) {
@@ -127,7 +97,7 @@ class ExperimentalViewModel : ViewModel(), KoinComponent {
 
 /** 实验性功能项 */
 enum class ExperimentalFeature {
-    /** 免删账号激活缺陷修复 */
+    /** 分离 Shizuku 激活与免删激活逻辑（开启后走独立免删流程） */
     QuickActivateFix,
 
     /** 权限委派残留清理 */

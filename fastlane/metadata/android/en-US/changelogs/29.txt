@@ -1,0 +1,7 @@
+- 0.11.1 (29).
+- Shizuku activation includes account bypass; Experimental can split it. OEM notice added.
+- APP templates (Full / Normal / Basic / None, custom) in Shared service.
+- App details: uid, templates, per-API rules; global config in Shared service.
+- Layout page: hide, reorder, resize cards; height follows content.
+- GitHub Releases checks follow chosen source; Feedback opens Issues.
+- Fixed: transfer dialog shows target app; "Always show activated" no longer reports a profile owner.

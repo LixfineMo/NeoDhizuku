@@ -1,7 +1,6 @@
 package com.neodhizuku.more.ui.page.settings.security
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,10 +10,8 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
 import androidx.compose.material.icons.automirrored.twotone.ArrowForward
@@ -23,7 +20,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.twotone.CheckCircle
 import com.neodhizuku.more.ui.component.NeoCard
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,7 +36,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -51,17 +46,10 @@ import com.neodhizuku.more.R
 import com.neodhizuku.more.data.settings.repo.DenyMode
 import com.neodhizuku.more.data.settings.repo.InsufficientMode
 import com.neodhizuku.more.ui.page.settings.SettingsRoute
-import com.neodhizuku.more.ui.theme.AppIconCache
 import com.neodhizuku.more.ui.theme.exclude
 
 import org.koin.androidx.compose.koinViewModel
 
-/**
- * SecurityPage
- * (windowInsets: WindowInsets, navController: NavController)
- * 作用：服务策略页：API 总开关、白名单、关闭服务后的处理方式、所有者转移。
- * 备注：Compose 组件；使用了实验性 API
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SecurityPage(
@@ -235,90 +223,33 @@ fun SecurityPage(
                 }
             }
 
-            item("full_access_title") {
-                Text(
-                    stringResource(R.string.full_access_badge),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
+            item("global_api_card") {
+                NeoCard(modifier = Modifier.fillMaxWidth()) {
+                    EntryRow(
+                        title = stringResource(R.string.api_policy_global_title),
+                        desc = stringResource(R.string.api_policy_global_entry_desc),
+                        onClick = { navController.navigate(SettingsRoute.ApiPolicy.route) }
+                    )
+                }
             }
 
-            item("full_access_card") {
+            // 模板是全局配置，放在「全局单项系统接口配置」正下方，
+            // 不再散落在每个应用的详情页里。
+            item("app_template_card") {
                 NeoCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        val apps = viewModel.state.fullAccessApps
-                        apps.forEachIndexed { index, item ->
-                            FullAccessAppRow(
-                                item = item,
-                                onCheckedChange = { enabled ->
-                                    viewModel.setFullAccess(item, enabled)
-                                }
-                            )
-                            if (index != apps.lastIndex) {
-                                androidx.compose.material3.HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp)
-                                )
-                            }
+                    EntryRow(
+                        title = stringResource(R.string.app_config_template_title),
+                        desc = stringResource(R.string.app_config_template_entry_desc),
+                        onClick = {
+                            navController.navigate(SettingsRoute.AppConfigTemplate.route)
                         }
-                    }
+                    )
                 }
             }
         }
     }
 }
 
-/**
- * FullAccessAppRow
- * (item: FullAccessAppItem, onCheckedChange: (Boolean) -> Unit)
- * 作用：执行 FullAccessAppRow
- * 备注：Compose 组件；仅内部使用
- */
-@Composable
-private fun FullAccessAppRow(
-    item: FullAccessAppItem,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Surface(
-        onClick = { onCheckedChange(!item.fullAccess) },
-        color = Color.Transparent,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Image(
-                bitmap = AppIconCache.rememberImageBitmapState(item.applicationInfo).value,
-                contentDescription = null,
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(8.dp))
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(item.label, style = MaterialTheme.typography.titleMedium)
-                Text(
-                    item.packageName,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Checkbox(
-                checked = item.fullAccess,
-                onCheckedChange = onCheckedChange
-            )
-        }
-    }
-}
-
-/**
- * EntryRow
- * (title: String, desc: String, onClick: () -> Unit)
- * 作用：跳转子页面的入口行
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun EntryRow(
     title: String,
@@ -354,12 +285,6 @@ private fun EntryRow(
     }
 }
 
-/**
- * SwitchEntry
- * (title: String, desc: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit)
- * 作用：开关行：标题 + 描述 + 右侧开关
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun SwitchEntry(
     title: String,
@@ -386,12 +311,6 @@ private fun SwitchEntry(
     }
 }
 
-/**
- * DenyModeSelector
- * (current: DenyMode, expanded: Boolean, onToggle: () -> Unit)
- * 作用：折叠选择器头部：常态显示当前项，右侧是展开箭头，点击整行展开/收起。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun DenyModeSelector(
     current: DenyMode,
@@ -436,12 +355,6 @@ private fun DenyModeSelector(
     }
 }
 
-/**
- * DenyModeItem
- * (label: String, desc: String, selected: Boolean, onClick: () -> Unit)
- * 作用：执行 DenyModeItem
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun DenyModeItem(
     label: String,
@@ -484,12 +397,6 @@ private fun DenyModeItem(
     }
 }
 
-/**
- * denyModeLabel
- * (mode: DenyMode)
- * 作用：执行 denyModeLabel
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun denyModeLabel(mode: DenyMode): String = stringResource(
     when (mode) {
@@ -501,12 +408,6 @@ private fun denyModeLabel(mode: DenyMode): String = stringResource(
     }
 )
 
-/**
- * denyModeDesc
- * (mode: DenyMode)
- * 作用：执行 denyModeDesc
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun denyModeDesc(mode: DenyMode): String = stringResource(
     when (mode) {
@@ -518,12 +419,6 @@ private fun denyModeDesc(mode: DenyMode): String = stringResource(
     }
 )
 
-/**
- * InsufficientSelector
- * (current: InsufficientMode, expanded: Boolean, onToggle: () -> Unit)
- * 作用：能力不足处理的选择器头部，样式与 [DenyModeSelector] 一致。暂不在界面展示。
- * 备注：Compose 组件；仅内部使用
- */
 @Suppress("unused")
 @Composable
 private fun InsufficientSelector(
@@ -568,12 +463,6 @@ private fun InsufficientSelector(
     }
 }
 
-/**
- * insufficientLabel
- * (mode: InsufficientMode)
- * 作用：执行 insufficientLabel
- * 备注：Compose 组件；仅内部使用
- */
 @Suppress("unused")
 @Composable
 private fun insufficientLabel(mode: InsufficientMode): String = stringResource(
@@ -584,12 +473,6 @@ private fun insufficientLabel(mode: InsufficientMode): String = stringResource(
     }
 )
 
-/**
- * insufficientDesc
- * (mode: InsufficientMode)
- * 作用：执行 insufficientDesc
- * 备注：Compose 组件；仅内部使用
- */
 @Suppress("unused")
 @Composable
 private fun insufficientDesc(mode: InsufficientMode): String = stringResource(

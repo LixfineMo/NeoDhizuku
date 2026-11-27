@@ -5,6 +5,8 @@ import android.content.ContentValues
 import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
+import com.neodhizuku.more.system.OwnerGrantStore
+import com.neodhizuku.more.system.SystemBridge
 
 /**
  * 模块 -> 主进程的唯一 IPC 入口，authority 固定为
@@ -12,33 +14,30 @@ import android.os.Bundle
  * 只实现 call()，不提供任何 query/insert/openFile —— 报到与配置都走 Bundle，
  * 没有可读的文件或 Cursor，也不对外暴露内部状态。
  * 未放行时 scope 返回 empty=true，模块加载后保持完全 no-op：
- * 没有 LSPosed / LSPatch 的设备上没人调用它，普通用户完全无感。
+ * 未安装框架的设备不会调用该 Provider。
  */
 class HookConfigProvider : ContentProvider() {
 
-    /**
-     * onCreate
-     * ()
-     * 作用：处理 Create 回调
-     * 备注：重写父类 / 接口方法
-     */
     override fun onCreate(): Boolean {
         val ctx = context ?: return false
         HookConfigStore.init(ctx)
         return true
     }
 
-    /**
-     * call
-     * (method: String, arg: String?, extras: Bundle?)
-     * 作用：调用
-     * 备注：重写父类 / 接口方法
-     */
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
         val e = extras ?: Bundle()
         return runCatching {
             when (method) {
-                HookConfigStore.M_SCOPE -> HookConfigStore.buildConfig(e.getString("pkg").orEmpty())
+                HookConfigStore.M_SCOPE -> {
+                    val pkg = e.getString("pkg").orEmpty()
+                    // 系统框架通道优先：已被系统接管的应用不再加载应用层代理，避免双通道重复执行。
+                    val takenOver = SystemBridge.available() &&
+                        OwnerGrantStore.list().any { it.pkg == pkg }
+                    if (takenOver) Bundle().apply {
+                        putBoolean("enabled", false)
+                        putBoolean("empty", true)
+                    } else HookConfigStore.buildConfig(pkg)
+                }
                 HookConfigStore.M_REGISTER -> {
                     val accepted = HookConfigStore.register(
                         pkg = e.getString("pkg").orEmpty(),
@@ -59,48 +58,18 @@ class HookConfigProvider : ContentProvider() {
         }.getOrNull()
     }
 
-    /**
-     * query
-     * (uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?)
-     * 作用：查询
-     * 备注：重写父类 / 接口方法
-     */
     override fun query(
         uri: Uri, projection: Array<out String>?, selection: String?,
         selectionArgs: Array<out String>?, sortOrder: String?
     ): Cursor? = null
 
-    /**
-     * insert
-     * (uri: Uri, values: ContentValues?)
-     * 作用：写入
-     * 备注：重写父类 / 接口方法
-     */
     override fun insert(uri: Uri, values: ContentValues?): Uri? = null
 
-    /**
-     * update
-     * (uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?)
-     * 作用：更新
-     * 备注：重写父类 / 接口方法
-     */
     override fun update(
         uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?
     ): Int = 0
 
-    /**
-     * delete
-     * (uri: Uri, selection: String?, selectionArgs: Array<out String>?)
-     * 作用：删除
-     * 备注：重写父类 / 接口方法
-     */
     override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int = 0
 
-    /**
-     * getType
-     * (uri: Uri)
-     * 作用：读取 Type
-     * 备注：重写父类 / 接口方法
-     */
     override fun getType(uri: Uri): String? = null
 }

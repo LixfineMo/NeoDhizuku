@@ -1,18 +1,10 @@
 package com.neodhizuku.more.data.settings.repo
 
 /**
- * 能力不足时的处理模式。
- * 与 [DenyMode] 的区别：**触发场景互斥**。
- * - [DenyMode] 作用于「服务被用户停止」—— 此时服务已关闭，
- *   第三方拿不到 binder，"完全拒绝"才有意义；
- * - 本模式作用于「服务运行中，但当前身份等级不足以执行该操作」——
- *   第三方正常拿到 binder，只是部分方法调不动，
- *   因此不存在"查不到服务"这回事，只有"这个动作做不了"。
- * 典型场景：仅拥有设备管理员时，第三方请求 `setApplicationHidden`
- * （需要设备所有者）。此时可选返回失败、假装成功、或不回应。
- * 注意：本模式的定位是「给想测试但不愿真给权限的用户」用的，
- * 因此**即使返回失败，操作意图仍会完整记录在调用日志里** ——
- * 用户可以通过日志看到对方到底想做什么。
+ * InsufficientMode
+ * ()
+ * 当前身份等级不足以执行某项操作时的回应方式
+ * 与 [DenyMode] 的触发场景互斥；无论哪种回应，操作意图均记入调用日志
  */
 enum class InsufficientMode {
     /**
@@ -36,12 +28,6 @@ enum class InsufficientMode {
         /** 默认值：返回失败 */
         val DEFAULT = RETURN_FAIL
 
-        /**
-         * from
-         * (value: String?)
-         * 作用：从持久化值还原；无法识别时回退到 [DEFAULT]
-         * 备注：—
-         */
         fun from(value: String?): InsufficientMode =
             entries.firstOrNull { it.name == value } ?: DEFAULT
     }

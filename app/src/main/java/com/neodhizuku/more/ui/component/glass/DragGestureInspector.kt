@@ -12,12 +12,6 @@ import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
 import androidx.compose.ui.util.fastFirstOrNull
 
-/**
- * inspectDragGestures
- * (onDragStart: (down: PointerInputChange) -> Unit = {}, onDragEnd: (change: PointerInputChange) -> Unit = {}, onDragCancel: () -> Unit = {}, onDrag: (change: PointerInputChange, dragAmount: Offset) -> Unit)
- * 作用：执行 inspectDragGestures
- * 备注：挂起函数
- */
 suspend fun PointerInputScope.inspectDragGestures(
     onDragStart: (down: PointerInputChange) -> Unit = {},
     onDragEnd: (change: PointerInputChange) -> Unit = {},
@@ -40,12 +34,6 @@ suspend fun PointerInputScope.inspectDragGestures(
     }
 }
 
-/**
- * drag
- * (pointerId: PointerId, onDrag: (PointerInputChange) -> Unit)
- * 作用：执行 drag
- * 备注：挂起函数；内联函数；仅内部使用
- */
 private suspend inline fun AwaitPointerEventScope.drag(
     pointerId: PointerId,
     onDrag: (PointerInputChange) -> Unit
@@ -65,12 +53,6 @@ private suspend inline fun AwaitPointerEventScope.drag(
     }
 }
 
-/**
- * awaitDragOrUp
- * (pointerId: PointerId)
- * 作用：执行 awaitDragOrUp
- * 备注：挂起函数；内联函数；仅内部使用
- */
 private suspend inline fun AwaitPointerEventScope.awaitDragOrUp(
     pointerId: PointerId
 ): PointerInputChange? {

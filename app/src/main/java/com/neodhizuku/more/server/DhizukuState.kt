@@ -17,6 +17,7 @@ import com.neodhizuku.more.NeoDhizuku
 import com.neodhizuku.more.NeoLog
 import com.neodhizuku.more.data.common.util.has
 import com.neodhizuku.more.data.settings.repo.SettingsRepo
+import com.neodhizuku.more.system.SystemBridge
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -53,12 +54,6 @@ data object DhizukuState : KoinComponent {
     var state by mutableStateOf(State())
         private set
 
-    /**
-     * setDebugState
-     * (deviceOwner: Boolean, profileOwner: Boolean, deviceAdmin: Boolean)
-     * 作用：调试用：直接覆盖内存中的身份状态；下一次 sync 会按系统真实值重算。
-     * 备注：—
-     */
     fun setDebugState(deviceOwner: Boolean, profileOwner: Boolean, deviceAdmin: Boolean) {
         state = State(deviceOwner, profileOwner, deviceAdmin)
     }
@@ -74,12 +69,6 @@ data object DhizukuState : KoinComponent {
 
     private val syncing = AtomicBoolean(false)
 
-    /**
-     * sync
-     * (context: Context)
-     * 作用：同步
-     * 备注：—
-     */
     fun sync(context: Context) {
         val dpm =
             context.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
@@ -97,6 +86,8 @@ data object DhizukuState : KoinComponent {
         )
         val previous = state
         state = next
+        // 系统框架通道只在激活以后接管；未激活或没勾系统框架时系统侧保持 no-op。
+        runCatching { SystemBridge.onOwnerChanged(next.isOwner) }
 
         NeoLog.i(NeoLog.DAEMON) {
             "状态: deviceOwner=$isDeviceOwner profileOwner=$isProfileOwner " +
@@ -133,12 +124,12 @@ data object DhizukuState : KoinComponent {
     /**
      * 无条件尝试清除本应用残留的设备身份，逐项返回成败。
      * 背景：通过 `transferOwnership` 把设备所有者转给别的应用后，部分机型
-     * 不会顺带卸掉本应用的设备管理员身份，于是出现"设置里显示未激活、
+     * 不会同时卸掉本应用的设备管理员身份，导致「设置里显示未激活、卸载却被阻止」。
      * 卸载却报设备管理器阻止"的错位状态（DELETE_FAILED_DEVICE_POLICY_MANAGER）。
      * 这里**不依赖状态检测**：转移之后 [State.isDeviceAdmin] 往往已经回到
      * false（`isAdminActive` 读不到），但系统卸载检查读的是另一份记录，
      * 按状态判断会得出"没有可清理的东西"而什么都不做。因此直接调用三个
-     * 清理接口，让用户在卡死状态下有自救手段。
+     * 清理接口，用于卸载受阻时恢复。
      * 不做自动清理：激活流程是 `setActiveAdmin` 之后才 `setDeviceOwner`，
      * 中间存在"仅管理员、还不是所有者"的窗口，此时自动卸掉管理员会把
      * 正在进行的激活打断。所以只由用户手动触发。
@@ -164,31 +155,13 @@ data object DhizukuState : KoinComponent {
         return out
     }
 
-    /**
-     * snapshot
-     * (context: Context)
-     * 作用：供界面展示的三项原始状态，用于判断身份是否残留
-     * 备注：—
-     */
     fun snapshot(context: Context): State {
         syncQuiet(context)
         return state
     }
 
-    /**
-     * syncQuiet
-     * (context: Context)
-     * 作用：同步 Quiet
-     * 备注：仅内部使用
-     */
     private fun syncQuiet(context: Context) = runCatching { sync(context) }
 
-    /**
-     * onReceive
-     * (context: Context, dpm: DevicePolicyManager, admin: ComponentName, current: State = state)
-     * 作用：处理 Receive 回调
-     * 备注：仅内部使用
-     */
     private fun onReceive(
         context: Context,
         dpm: DevicePolicyManager,
@@ -201,31 +174,13 @@ data object DhizukuState : KoinComponent {
         autoDaemonService(context, current)
     }
 
-    /**
-     * onEnabled
-     * (context: Context, dpm: DevicePolicyManager, admin: ComponentName)
-     * 作用：处理 Enabled 回调
-     * 备注：仅内部使用
-     */
     private fun onEnabled(context: Context, dpm: DevicePolicyManager, admin: ComponentName) {
         grantPermissions(context, dpm, admin)
     }
 
-    /**
-     * onDisabled
-     * (context: Context, dpm: DevicePolicyManager, admin: ComponentName)
-     * 作用：处理 Disabled 回调
-     * 备注：仅内部使用
-     */
     private fun onDisabled(context: Context, dpm: DevicePolicyManager, admin: ComponentName) {
     }
 
-    /**
-     * grantPermissions
-     * (context: Context, dpm: DevicePolicyManager, admin: ComponentName)
-     * 作用：执行 grantPermissions
-     * 备注：仅内部使用
-     */
     private fun grantPermissions(context: Context, dpm: DevicePolicyManager, admin: ComponentName) {
         val permissions = getAllRequestedPermissions(context, admin).filter {
             it ?: return@filter false
@@ -248,12 +203,6 @@ data object DhizukuState : KoinComponent {
         }
     }
 
-    /**
-     * getAllRequestedPermissions
-     * (context: Context, admin: ComponentName)
-     * 作用：读取 AllRequestedPermissions
-     * 备注：仅内部使用
-     */
     private fun getAllRequestedPermissions(context: Context, admin: ComponentName) = try {
         val packageInfo: PackageInfo =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -273,34 +222,16 @@ data object DhizukuState : KoinComponent {
         emptyArray()
     }
 
-    /**
-     * getPermissionInfo
-     * (context: Context, permission: String)
-     * 作用：读取 PermissionInfo
-     * 备注：仅内部使用
-     */
     private fun getPermissionInfo(context: Context, permission: String) = try {
         context.packageManager.getPermissionInfo(permission, 0)
     } catch (e: Exception) {
         null
     }
 
-    /**
-     * startDaemonNow
-     * (context: Context)
-     * 作用：同步拉起守护服务，供 BroadcastReceiver 在 onReceive 内调用。 [sync] 的副作用跑在 IO 协程上，开机这种冷启动场景下协程可能来不及执行， 进程就已经被回收。接收器必须有一个同步入口把服务启动请求发出去。
-     * 备注：—
-     */
     fun startDaemonNow(context: Context) {
         autoDaemonService(context.applicationContext, state)
     }
 
-    /**
-     * autoDaemonService
-     * (context: Context, current: State = state)
-     * 作用：执行 autoDaemonService
-     * 备注：仅内部使用
-     */
     private fun autoDaemonService(context: Context, current: State = state) {
         val intent = Intent(context, DaemonService::class.java)
 

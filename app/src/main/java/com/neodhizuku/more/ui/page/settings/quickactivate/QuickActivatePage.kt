@@ -53,6 +53,7 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 
@@ -67,12 +68,6 @@ import com.neodhizuku.more.ui.theme.exclude
 
 import kotlinx.coroutines.launch
 
-/**
- * QuickActivatePage
- * (windowInsets: WindowInsets, navController: NavController)
- * 作用：执行 QuickActivatePage
- * 备注：Compose 组件；使用了实验性 API
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuickActivatePage(
@@ -109,10 +104,10 @@ fun QuickActivatePage(
         }
     }
 
-    // 三个步骤的执行骨架完全相同，抽出来避免重复三遍。
+    // 三个步骤共用同一执行骨架。
     // 显式声明为函数类型变量，避免作为参数传递时类型推断失败。
     val runStep: (String, suspend () -> DpDirectActivation.StepResult) -> Unit = { tag, action ->
-        // 开启实验性修复时立即置位；未开启保持原行为，便于对照。
+        // 开启实验性修复时立即置位。
         if (DpDirectActivation.isFixEnabled()) running = true
         scope.launch {
             running = true
@@ -242,12 +237,6 @@ fun QuickActivatePage(
     }
 }
 
-/**
- * WarningCard
- * ()
- * 作用：执行 WarningCard
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun WarningCard() {
     NeoCard(
@@ -276,6 +265,13 @@ private fun WarningCard() {
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )
                 Text(
+                    text = stringResource(R.string.quick_activate_oem_risk),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = MaterialTheme.colorScheme.onErrorContainer
+                )
+                Text(
                     text = stringResource(R.string.quick_activate_limit_dsp),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onErrorContainer
@@ -285,12 +281,6 @@ private fun WarningCard() {
     }
 }
 
-/**
- * UnsupportedCard
- * ()
- * 作用：执行 UnsupportedCard
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun UnsupportedCard() {
     NeoCard(
@@ -319,12 +309,6 @@ private fun UnsupportedCard() {
     }
 }
 
-/**
- * StepCard
- * (index: Int, title: String, description: String, buttonText: String, enabled: Boolean, onClick: () -> Unit)
- * 作用：执行 StepCard
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun StepCard(
     index: Int,
@@ -372,12 +356,6 @@ private fun StepCard(
     }
 }
 
-/**
- * ResultDialog
- * (ok: Boolean, text: String, onDismiss: () -> Unit)
- * 作用：执行 ResultDialog
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun ResultDialog(ok: Boolean, text: String, onDismiss: () -> Unit) {
     AlertDialog(
@@ -409,12 +387,6 @@ private fun ResultDialog(ok: Boolean, text: String, onDismiss: () -> Unit) {
     )
 }
 
-/**
- * CommandDialog
- * (onDismiss: () -> Unit)
- * 作用：执行 CommandDialog
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun CommandDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current

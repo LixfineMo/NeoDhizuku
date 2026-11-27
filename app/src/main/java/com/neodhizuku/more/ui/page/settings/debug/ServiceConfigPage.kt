@@ -37,12 +37,6 @@ import com.neodhizuku.more.ui.theme.combine
 
 import org.koin.androidx.compose.koinViewModel
 
-/**
- * ServiceConfigPage
- * (windowInsets: WindowInsets, navController: NavController, viewModel: ServiceConfigViewModel = koinViewModel())
- * 作用：「服务配置修改」：私有区每个配置文件一张卡片，按目录分组。
- * 备注：Compose 组件
- */
 @Composable
 fun ServiceConfigPage(
     windowInsets: WindowInsets,
@@ -138,24 +132,12 @@ fun ServiceConfigPage(
     }
 }
 
-/**
- * formatSize
- * (bytes: Long)
- * 作用：格式化 Size
- * 备注：仅内部使用
- */
 private fun formatSize(bytes: Long): String = when {
     bytes < 1024L -> "${bytes}B"
     bytes < 1024L * 1024L -> "%.1fKB".format(bytes / 1024f)
     else -> "%.1fMB".format(bytes / 1024f / 1024f)
 }
 
-/**
- * FileCard
- * (file: PrivateFile, onClick: () -> Unit)
- * 作用：执行 FileCard
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun FileCard(file: PrivateFile, onClick: () -> Unit) {
     val tint = if (file.editable) {
@@ -204,12 +186,6 @@ private fun FileCard(file: PrivateFile, onClick: () -> Unit) {
     }
 }
 
-/**
- * ServiceFileEditPage
- * (windowInsets: WindowInsets, navController: NavController, key: String, viewModel: ServiceFileEditViewModel = koinViewModel())
- * 作用：单文件编辑：输入框尽量占满整屏，底部一个「确认修改」。 写入走临时文件改名，改到 api_policy.json / whitelist.json 时内存镜像会立刻重载。 只读文件也能进来预览，只是保存按钮禁用。
- * 备注：Compose 组件
- */
 @Composable
 fun ServiceFileEditPage(
     windowInsets: WindowInsets,

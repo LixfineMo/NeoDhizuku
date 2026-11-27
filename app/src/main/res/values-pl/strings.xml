@@ -128,7 +128,6 @@
     <!-- NeoDhizuku: UI-09 主题页 -->
     <string name="theme_title">Motyw</string>
     <string name="settings_appearance_section">Wygląd</string>
-    <string name="settings_theme_desc">Tryb ciemny, kolor dynamiczny</string>
     <string name="theme_mode_section">Tryb ciemny</string>
     <string name="theme_color_section">Kolory</string>
     <string name="theme_mode_system">Zgodnie z systemem</string>
@@ -176,8 +175,6 @@
     <string name="call_log_long_press_hint">Długo naciśnij kartę, aby skopiować całą zawartość</string>
     <string name="alert_permission_request_title">Aplikacja prosi o autoryzację NeoDhizuku</string>
     <string name="alert_permission_request_text">„%1$s” prosi o dostęp do NeoDhizuku. Dotknij, aby obsłużyć (użyj tego, jeśli okno nie pojawiło się samo).</string>
-    <string name="quick_activate_title">Aktywacja tymczasowa bez usuwania kont</string>
-    <string name="quick_activate_entry_title">Aktywuj tymczasowo bez usuwania kont</string>
     <string name="quick_activate_entry_dsp">Aktywuj jako właściciel urządzenia bez usuwania kont. Wymaga Androida 13 lub nowszego oraz Shizuku.</string>
 
     <string name="quick_activate_warning_title">Przeczytaj przed kontynuowaniem</string>
@@ -204,7 +201,6 @@
     <string name="quick_activate_result_fail">Nie ukończono</string>
     <string name="quick_activate_success">Właściciel urządzenia aktywowany</string>
     <string name="security_title">Usługi</string>
-    <string name="settings_security_desc">Przełącznik usługi API, biała lista, zachowanie po zamknięciu usługi, przeniesienie właściciela urządzenia</string>
     <string name="security_deny_section">Opcje odrzucania</string>
     <string name="security_deny_mode_title">Zachowanie po zamknięciu usługi</string>
     <string name="security_deny_mode_desc">Określa, jak usługa odpowiada, gdy wywołują ją aplikacje trzecie.</string>
@@ -291,7 +287,6 @@
     <string name="api_policy_title">Uprawnienia API systemu</string>
     <string name="capability_device_admin">Administrator urządzenia</string>
     <string name="capability_device_owner">Właściciel urządzenia</string>
-    <string name="capability_device_owner_temp">%1$s (tymczasowo)</string>
     <string name="delegation_clear">Wyczyść</string>
     <string name="delegation_clear_all">Wyczyść wszystkie delegacje</string>
     <string name="delegation_cleared">Delegacja wyczyszczona</string>
@@ -335,10 +330,8 @@
     <string name="experimental_enable_warning">Te funkcje mogą być niebezpieczne lub powodować błędy i prowadzić do poważnych skutków. Potwierdź, czy chcesz je włączyć!</string>
     <string name="experimental_glass_nav_bar">Pełny selektor dolny z ciekłego szkła</string>
     <string name="experimental_glass_nav_bar_desc">Zastępuje dolny pasek szklanym selektorem z tłumionym gestem. Szkło jest rysowane, nie próbkowane z tła, więc treść za nim nie jest naprawdę rozmyta</string>
-    <string name="experimental_note_dsp">Te opcje są domyślnie wyłączone. Włączenie jednej przełącza daną ścieżkę na poprawioną wersję; wyłączenie zachowuje oryginalne zachowanie. Używaj ich tylko, jeśli akceptujesz ryzyko.</string>
+    <string name="experimental_note_dsp">These options are off by default. Turning one on uses the experimental implementation; leaving it off keeps the original behavior</string>
     <string name="experimental_note_title">Jeszcze nie zweryfikowane</string>
-    <string name="experimental_quick_activate_fix">Napraw aktywację bez usuwania kont</string>
-    <string name="experimental_quick_activate_fix_desc">Dodaje brakującą kontrolę wstępną, dopasowanie podpisu w czasie działania i odtwarzanie stanu</string>
     <string name="experimental_title">Funkcje eksperymentalne</string>
     <string name="experimental_verbose_log">Pełny dziennik działania</string>
     <string name="experimental_verbose_log_desc">Gdy wyłączone, dziennik zawiera tylko wywołania uprawnień, ich zmiany i aktywację. Włącz, aby nagrywać wszystko</string>
@@ -355,11 +348,9 @@
     <string name="security_insufficient_mode">Tryb administratora</string>
     <string name="security_insufficient_note">Działa tylko wtedy, gdy bieżąca tożsamość nie może wykonać żądanej operacji (na przykład żądanie operacji właściciela przy zwykłym administratorze). Próba jest zawsze zapisywana w dzienniku, niezależnie od wybranej odpowiedzi.</string>
     <string name="security_insufficient_section">Gdy możliwości nie wystarczają</string>
-    <string name="settings_about_desc">Wersja, urządzenie i linki do opinii</string>
-    <string name="settings_experimental_desc">Niesprawdzone poprawki i zachowania wysokiego ryzyka</string>
+    <string name="settings_about_desc">Informacje o aplikacji</string>
     <string name="settings_gray_section">Funkcje testowe</string>
     <string name="settings_language">Język</string>
-    <string name="settings_language_desc">Wybierz język interfejsu</string>
     <string name="settings_language_partial">częściowo</string>
     <string name="settings_language_system">Zgodnie z systemem</string>
     <string name="settings_software_section">Oprogramowanie</string>
@@ -412,7 +403,6 @@
     <string name="whitelist_manage_section">Biała lista</string>
     <string name="whitelist_manage_title">Biała lista</string>
     <string name="whitelist_manage_entry_desc">Wybierz aplikacje, które mogą korzystać z usługi</string>
-    <string name="whitelist_manage_desc">Zaznacz aplikację, aby dodać ją do białej listy. Lista jest przechowywana w prywatnym miejscu tej aplikacji i działa po włączeniu trybu białej listy.</string>
     <string name="whitelist_section_whitelisted">Aplikacje na białej liście</string>
     <string name="whitelist_section_others">Inne aplikacje</string>
     <string name="whitelist_empty_whitelisted">Na białej liście nie ma jeszcze żadnej aplikacji</string>
@@ -421,19 +411,15 @@
     <string name="experimental_strict_whitelist">Surowsze sprawdzanie białej listy</string>
     <string name="experimental_strict_whitelist_desc">Wyłączone: porównujemy tylko nazwę pakietu. Włączone: porównujemy też podpis zapisany przy dodawaniu, więc przepakowana aplikacja o tej samej nazwie już nie pasuje.</string>
     <string name="update_settings_title">Ustawienia aktualizacji</string>
-    <string name="update_settings_entry_dsp">Źródło aktualizacji i opcje linków</string>
     <string name="update_settings_source">Źródło aktualizacji</string>
     <string name="update_settings_source_official">Oficjalne (niebezpieczne)</string>
     <string name="update_settings_source_official_desc">Własny serwer przez zwykły HTTP</string>
     <string name="update_settings_source_github">GitHub</string>
-    <string name="update_settings_source_github_desc">Surowy plik w repozytorium</string>
     <string name="update_settings_source_custom">Własne</string>
     <string name="update_settings_source_custom_desc">Używa adresu wpisanego poniżej</string>
     <string name="update_settings_insecure">Zezwalaj na niebezpieczne linki</string>
-    <string name="update_settings_insecure_desc">Przepuszcza zwykłe adresy HTTP. Wyłączone — wymagany HTTPS</string>
     <string name="update_settings_custom_url">Adres manifestu</string>
     <string name="update_settings_custom_url_hint">https://example.com/update.json</string>
-    <string name="update_settings_custom_url_desc">Używane tylko przy źródle Własne</string>
     <string name="update_settings_official_base">Serwer oficjalny</string>
     <string name="debug_title">Debugowanie</string>
     <string name="debug_official_base">Adres serwera oficjalnego</string>
@@ -465,7 +451,6 @@
     <string name="feedback_failed">Nie udało się wysłać, spróbuj później</string>
     <string name="feedback_empty">Najpierw coś napisz</string>
     <string name="about_credits_title">Wykorzystane projekty</string>
-    <string name="about_credits_entry_desc">Dotknij, aby zobaczyć wszystkie projekty i podziękowania</string>
     <string name="about_credits_dialog_title">Podziękowania</string>
     <string name="about_credit_dhizuku">Oryginalny projekt, na którym ten się opiera</string>
     <string name="about_credit_dhizuku_api">API do udostępniania uprawnień DeviceOwner</string>
@@ -665,9 +650,8 @@
     <!-- 调试分区 / debug sections -->
     <string name="debug_menu_notice">Debug tools act on the running process immediately. Misuse may break activation or authorization.</string>
     <string name="debug_menu_update_config">Update config</string>
-    <string name="debug_menu_update_config_desc">Official / custom manifest URLs, timeout, insecure links, latest build</string>
     <string name="debug_menu_runtime_params">Runtime parameters</string>
-    <string name="debug_menu_runtime_params_desc">Edit every writable variable in memory. No safety filter.</string>
+    <string name="debug_menu_runtime_params_desc">Edit every writable variable at runtime</string>
     <string name="debug_menu_runtime_info">Runtime info</string>
     <string name="debug_menu_runtime_info_desc">Tokens, interface states, identity, memory, process and config snapshots</string>
     <string name="debug_menu_service_files">Service config files</string>
@@ -692,7 +676,6 @@
     <string name="debug_service_files_empty">No files found.</string>
     <string name="debug_service_file_save">Save</string>
     <string name="update_settings_startup_check">Check for updates on startup</string>
-    <string name="update_settings_startup_check_desc">Query the official server once each time the app opens. Only shows a card when a newer version exists.</string>
 
     <!-- DAX / Xposed module integration -->
     <string name="xposed_module_description">NeoDhizuku module: lets selected apps use DeviceOwner APIs through NeoDhizuku. Do not enable the System Framework scope.</string>
@@ -733,12 +716,11 @@
 
     <!-- Round 30: tablet rail, hook scope, confirm dialogs -->
     <string name="hook_config_scope_title">Scope</string>
-    <string name="hook_config_scope_follow_desc">Decided by the framework. Nothing to select here.</string>
     <string name="hook_config_framework">Framework: %1$s</string>
     <string name="hook_config_framework_none">No LSPosed / LSPatch detected</string>
     <string name="hook_config_hooked">Taking over %1$d apps / %2$d processes</string>
     <string name="hook_config_restart_title">Reopen target apps after changes</string>
-    <string name="hook_config_restart_desc">After changing the selected apps in LSPosed / LSPatch, fully close and reopen those apps. The switches below apply immediately.</string>
+    <string name="hook_config_restart_desc">After changing the selected apps in the framework, fully close and reopen them</string>
     <string name="hook_config_restart_notice">The module was just enabled. Reopen any target apps that are already running.</string>
     <string name="hook_config_restart_dismiss">Got it</string>
     <string name="about_admin_residue_confirm_title">Clear device identity?</string>
@@ -773,7 +755,7 @@
     <string name="owner_transfer_confirm1_continue">Continue</string>
     <string name="owner_identity_confirm_again_title">Confirm again</string>
     <string name="activate_transfer_confirm_title">Confirm owner transfer?</string>
-    <string name="activate_transfer_confirm_text">This transfers the device owner to NeoDhizuku through Dhizuku. This action is irreversible.</string>
+    <string name="activate_transfer_confirm_text">This transfers the device owner to the app shown below through Dhizuku. This action is irreversible.</string>
     <string name="activate_transfer_confirm_again_title">Confirm again</string>
     <string name="activate_transfer_confirm_again_text">The transfer will run immediately. If the current owner is not active, activation will fail.</string>
     <string name="theme_card_blur">Card blur</string>
@@ -811,4 +793,45 @@
     <string name="debug_file_copy">Copy content</string>
     <string name="debug_file_format">Format JSON</string>
     <string name="debug_file_readonly_notice">This file is read-only and cannot be saved</string>
+    <string name="system_manage_title">System takeover</string>
+    <string name="system_manage_query">Owner query</string>
+    <string name="system_manage_exec">Executor</string>
+    <string name="system_manage_revoke">Revoke</string>
+    <string name="system_manage_clear">Clear</string>
+    <string name="system_owner_once">Only this time</string>
+    <string name="system_owner_operation">Only this operation</string>
+    <string name="system_owner_permanent">Always</string>
+    <string name="system_manage_batch_revoke">Revoke selected</string>
+    <string name="system_manage_spoof_only">Query only</string>
+    <string name="system_manage_export">Export</string>
+    <string name="system_manage_import">Import</string>
+    <string name="system_manage_import_ok">Imported</string>
+    <string name="system_manage_import_failed">Import failed</string>
+    <string name="system_manage_events">Events</string>
+    <string name="system_manage_no_events">No events</string>
+    <string name="system_manage_clear_confirm">Clear all grants?</string>
+    <string name="system_manage_clear_confirm_ok">Clear</string>
+    <string name="system_manage_cancel">Cancel</string>
+    <string name="app_detail_title">App configuration</string>
+    <string name="app_detail_allow_desc">Allow this app to call NeoDhizuku APIs</string>
+    <string name="app_detail_full_access">Full access</string>
+    <string name="app_detail_full_access_desc">Grant this app the same permissions as the device owner (subject to service settings)</string>
+    <string name="app_detail_mode_section">Configuration source</string>
+    <string name="app_detail_mode_independent">Per-app API rules</string>
+    <string name="app_detail_mode_global">Follow global</string>
+    <string name="app_detail_mode_template">App config template</string>
+    <string name="app_detail_template_current">Current template</string>
+    <string name="app_detail_templates_section">App config templates</string>
+    <string name="app_detail_template_add">New template</string>
+    <string name="app_detail_template_name">Template name</string>
+    <string name="app_detail_template_add_ok">Save</string>
+    <string name="app_detail_template_delete">Delete</string>
+    <string name="app_detail_template_builtin">Built-in</string>
+    <string name="app_detail_independent_section">Per-app API rules</string>
+    <string name="api_policy_global_title">Global system API permissions</string>
+    <string name="api_policy_global_entry_desc">Default API rules for all apps</string>
+    <string name="template_full">Full permissions</string>
+    <string name="template_normal">Normal permissions</string>
+    <string name="template_basic">Basic permissions</string>
+    <string name="template_none">No permissions</string>
 </resources>

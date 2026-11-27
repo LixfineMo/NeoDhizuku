@@ -67,15 +67,19 @@ import com.neodhizuku.more.ui.page.settings.debug.ServiceFileEditPage
 import com.neodhizuku.more.ui.page.settings.updatesettings.UpdateSettingsPage
 
 import com.neodhizuku.more.ui.page.settings.app_management.AppManagementPage
+import com.neodhizuku.more.ui.page.settings.app_management.AppDetailPage
 import com.neodhizuku.more.ui.page.settings.blocklist.BlocklistPage
 import com.neodhizuku.more.ui.page.settings.calllog.CallLogPage
 import com.neodhizuku.more.ui.page.settings.delegation.DelegationPage
+import com.neodhizuku.more.ui.page.settings.apptemplate.TemplateManagePage
 import com.neodhizuku.more.ui.page.settings.experimental.ExperimentalPage
+import com.neodhizuku.more.ui.page.settings.layoutmodify.LayoutModifyPage
 import com.neodhizuku.more.ui.page.settings.home.HomePage
 import com.neodhizuku.more.ui.page.settings.owneridentity.OwnerIdentityPage
 import com.neodhizuku.more.ui.page.settings.theme.ThemePage
 import com.neodhizuku.more.ui.page.settings.apipolicy.ApiPolicyPage
 import com.neodhizuku.more.ui.page.settings.hookconfig.HookConfigPage
+import com.neodhizuku.more.ui.page.settings.system_management.SystemAppManagementPage
 import com.neodhizuku.more.ui.page.settings.whitelist.WhitelistPage
 import com.neodhizuku.more.ui.theme.LocalUiEngine
 import com.neodhizuku.more.ui.theme.ThemeConfig
@@ -88,12 +92,6 @@ import kotlinx.coroutines.launch
 // 容器页本身也叫 SettingsPage，与子页同名；用别名避免解析歧义
 import com.neodhizuku.more.ui.page.settings.settings.SettingsPage as SettingsScreen
 
-/**
- * SettingsPage
- * (windowInsets: WindowInsets)
- * 作用：应用主容器：底栏四页用 Pager 承载，其余页面仍是独立路由。
- * 备注：Compose 组件；使用了实验性 API
- */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SettingsPage(windowInsets: WindowInsets) {
@@ -341,7 +339,10 @@ fun SettingsPage(windowInsets: WindowInsets) {
 
                         SettingsRoute.AppManagement.route -> AppManagementPage(
                             windowInsets = windowInsets,
-                            contentPadding = tabContentPadding
+                            contentPadding = tabContentPadding,
+                            onOpenDetail = { uid, pkg ->
+                                navController.navigate(SettingsRoute.AppDetail.route(uid, pkg))
+                            }
                         )
 
                         SettingsRoute.CallLog.route -> CallLogPage(
@@ -386,8 +387,20 @@ fun SettingsPage(windowInsets: WindowInsets) {
                     navController = navController
                 )
             }
+            composable(route = SettingsRoute.AppConfigTemplate.route) {
+                TemplateManagePage(
+                    windowInsets = windowInsets,
+                    navController = navController
+                )
+            }
             composable(route = SettingsRoute.HookConfig.route) {
                 HookConfigPage(
+                    windowInsets = windowInsets,
+                    navController = navController
+                )
+            }
+            composable(route = SettingsRoute.SystemAppManagement.route) {
+                SystemAppManagementPage(
                     windowInsets = windowInsets,
                     navController = navController
                 )
@@ -407,6 +420,12 @@ fun SettingsPage(windowInsets: WindowInsets) {
             composable(route = SettingsRoute.Theme.route) {
                 ThemePage(
                     context = context,
+                    navController = navController
+                )
+            }
+            composable(route = SettingsRoute.LayoutModify.route) {
+                LayoutModifyPage(
+                    windowInsets = windowInsets,
                     navController = navController
                 )
             }
@@ -479,6 +498,14 @@ fun SettingsPage(windowInsets: WindowInsets) {
                     windowInsets = windowInsets,
                     navController = navController,
                     mode = mode
+                )
+            }
+            composable(route = SettingsRoute.AppDetail.route) { entry ->
+                AppDetailPage(
+                    windowInsets = windowInsets,
+                    navController = navController,
+                    uid = entry.arguments?.getString("uid")?.toIntOrNull() ?: -1,
+                    pkg = entry.arguments?.getString("pkg").orEmpty()
                 )
             }
             }

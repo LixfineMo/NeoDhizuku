@@ -30,12 +30,6 @@ import com.neodhizuku.more.data.common.util.BackgroundImageStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/**
- * AppBackground
- * (blurRadiusDp: Float, dimAmount: Float, modifier: Modifier = Modifier, imageScale: Float = 1f, imageOffsetX: Float = 0f, imageOffsetY: Float = 0f, imageLayer: Modifier = Modifier)
- * 作用：自定义背景图。 图片本身做一次整体模糊，再压一层中性黑遮罩让四周略深、文字仍可读。 卡片采样的是遮罩之前的图片层，所以同是模糊玻璃但比四周亮一点。 模糊走 RenderEffect（Android 12 起可用），更低版本就不做模糊。
- * 备注：Compose 组件
- */
 @Composable
 fun AppBackground(
     blurRadiusDp: Float,
@@ -47,7 +41,7 @@ fun AppBackground(
     imageOffsetX: Float = 0f,
     /** 背景图垂直偏移，归一化到 -1~1。 */
     imageOffsetY: Float = 0f,
-    /** 由调用方把图片层登记进卡片采样源（Modifier.layerBackdrop）；遮罩在其后绘制。 */
+    /** 由调用方把整屏图片层登记进卡片采样源（Modifier.layerBackdrop）；四周遮罩在其后绘制。 */
     imageLayer: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -66,8 +60,9 @@ fun AppBackground(
         with(density) { blurRadiusDp.coerceAtLeast(0f).dp.toPx() }
     }
 
-    // 显示变换与整体模糊放在同一层：先缩放/平移再模糊，卡片采样源
-    // 拿到的也是变换后的图，裁切结果与预览完全一致。
+    // 显示变换与整体模糊放在同一层：先缩放/平移再模糊。
+    // 变换层不挂 layerBackdrop：graphicsLayer 的 scale/translation
+    // 会让采样层的坐标基准跟着漂，卡片按窗口坐标取样就会与四周错位。
     val imageModifier = Modifier
         .fillMaxSize()
         .graphicsLayer {
@@ -97,19 +92,23 @@ fun AppBackground(
                 drawRect(Color.Black.copy(alpha = cardScrimAlpha))
             } else Modifier
         )
-        .then(imageLayer)
 
     Box(modifier = modifier.fillMaxSize()) {
-        Image(
-            bitmap = remember(source) { source.asImageBitmap() },
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = sampledImageModifier
-        )
+        // 采样源挂在这层「恒为整屏、无自身变换」的 Box 上：缩放 / 平移 / 模糊
+        // 全部发生在它的子内容里，layer 的布局坐标始终等于窗口坐标。
+        // 卡片 drawBackdrop 按自己的窗口位置取样，必然与四周连续；调整显示
+        // 后也只是子内容变了，采样基准不动，不会再出现错位与矩形色块。
+        Box(modifier = Modifier.fillMaxSize().then(imageLayer)) {
+            Image(
+                bitmap = remember(source) { source.asImageBitmap() },
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = sampledImageModifier
+            )
+        }
         // 四周用中性黑压暗，而不是主题背景色：浅色主题下那层是白的，
         // 会把整片背景洗成纯白，只剩卡片里透得出颜色。
-        // 卡片采样的是遮罩之前的图片层，所以自然比四周亮一点。
-        // 采样源已含 cardScrimAlpha，这里只补差值即可。
+        // 四周遮罩是采样源的兄弟节点，不进卡片采样，卡片自然比四周亮一点。
         val scrimAlpha = (outerScrimAlpha - cardScrimAlpha).coerceAtLeast(0f)
         if (scrimAlpha > 0f) {
             Box(

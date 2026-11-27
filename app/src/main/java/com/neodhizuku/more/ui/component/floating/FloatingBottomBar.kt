@@ -114,12 +114,6 @@ private const val LIGHT_REF_Y = 0.7f
 private const val GRAVITY_DIR_THRESHOLD_SQ = 0.01f // |g_xy| > 0.1, ≈ 6° tilt
 private const val GRAVITY_ANGLE_STEP_RAD = (3.0 * PI / 180.0).toFloat()
 
-/**
- * rememberQuantizedGravityAngle
- * ()
- * 作用：Tracks gravity for a `dualPeak` highlight's primary light, with an extra UV-clockwise offset on top.
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun rememberQuantizedGravityAngle(): State<Float> {
     val tiltState = rememberDeviceTilt()
@@ -136,12 +130,6 @@ private fun rememberQuantizedGravityAngle(): State<Float> {
     }
 }
 
-/**
- * rememberGravityRotatedHighlight
- * (base: Highlight, extraDegrees: Float = 0f,)
- * 作用：执行 rememberGravityRotatedHighlight
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun rememberGravityRotatedHighlight(
     base: Highlight,
@@ -168,12 +156,6 @@ private fun rememberGravityRotatedHighlight(
     }
 }
 
-/**
- * FloatingBottomBarItem
- * (selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit)
- * 作用：执行 FloatingBottomBarItem
- * 备注：Compose 组件
- */
 @Composable
 fun RowScope.FloatingBottomBarItem(
     selected: Boolean,
@@ -214,12 +196,6 @@ fun RowScope.FloatingBottomBarItem(
     )
 }
 
-/**
- * FloatingBottomBar
- * (modifier: Modifier = Modifier, selectedIndex: Int, onSelected: (index: Int) -> Unit, backdrop: Backdrop, tabsCount: Int, isBlurEnabled: Boolean = true, containerAlpha: Float = 0.4f, content: @Composable RowScope.((Int) -> Unit) -> Unit)
- * 作用：执行 FloatingBottomBar
- * 备注：Compose 组件
- */
 @Composable
 fun FloatingBottomBar(
     modifier: Modifier = Modifier,
@@ -262,12 +238,6 @@ fun FloatingBottomBar(
     var currentIndex by remember { mutableIntStateOf(selectedIndex) }
     val onSelectedUpdated by rememberUpdatedState(onSelected)
 
-    /**
-     * indexAt
-     * (positionX: Float)
-     * 作用：执行 indexAt
-     * 备注：—
-     */
     fun indexAt(positionX: Float): Int {
         if (tabWidthPx == 0f) return currentIndex
         val horizontalPaddingPx = with(density) { 4.dp.toPx() }
@@ -329,12 +299,6 @@ fun FloatingBottomBar(
         }
     }
 
-    /**
-     * activateTab
-     * (index: Int)
-     * 作用：激活 Tab
-     * 备注：—
-     */
     fun activateTab(index: Int) {
         if (index !in 0 until tabsCount) return
         if (currentIndex != index) {

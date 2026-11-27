@@ -33,12 +33,6 @@ import com.neodhizuku.more.ui.theme.combine
 
 import org.koin.androidx.compose.koinViewModel
 
-/**
- * RuntimeParamPage
- * (windowInsets: WindowInsets, navController: NavController, viewModel: RuntimeParamViewModel = koinViewModel())
- * 作用：「实时参数修改」：列出进程里所有可写变量，点任意一项弹出输入框改值。 变量名与取值保持代码原样，不翻译；不做危险项屏蔽 —— 关掉守护服务、 覆盖身份状态、清空 token 表都会立刻生效，下一次 sync 或重启才会恢复。
- * 备注：Compose 组件
- */
 @Composable
 fun RuntimeParamPage(
     windowInsets: WindowInsets,
@@ -161,12 +155,6 @@ fun RuntimeParamPage(
     }
 }
 
-/**
- * UiOverrideCard
- * (onChanged: () -> Unit)
- * 作用：显示层覆盖的快捷开关：只影响首页/设置页文案，不进入执行链。
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun UiOverrideCard(onChanged: () -> Unit) {
     val kinds = listOf("device_owner", "profile_owner", "device_admin")
@@ -229,12 +217,6 @@ private fun UiOverrideCard(onChanged: () -> Unit) {
     }
 }
 
-/**
- * ParamCard
- * (param: RuntimeParam, onClick: () -> Unit)
- * 作用：执行 ParamCard
- * 备注：Compose 组件；仅内部使用
- */
 @Composable
 private fun ParamCard(param: RuntimeParam, onClick: () -> Unit) {
     NeoCard(modifier = Modifier.fillMaxWidth()) {

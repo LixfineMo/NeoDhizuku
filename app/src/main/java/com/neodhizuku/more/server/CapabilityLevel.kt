@@ -46,7 +46,7 @@ enum class CapabilityLevel(
          * Device Admin 被激活后，DPM 允许调用的方法是有限且明确的，
          * 因此用白名单而不是黑名单。**未收录的方法一律按所有者要求处理** ——
          * 宁可误拒，也不能因为漏判造成权限提升。
-         * 注意：这里列出的是"管理员身份下系统本就允许"的方法。
+          * 这里列出的是"管理员身份下系统本就允许"的方法。
          * [DevicePolicyManager.wipeData] 虽然管理员也能执行，但因不可逆
          * 且后果严重，故意不列入 —— 始终按所有者要求处理，并走二次确认。
          */
@@ -88,12 +88,6 @@ enum class CapabilityLevel(
             "getActiveAdmins"
         )
 
-        /**
-         * resolve
-         * (isDeviceOwner: Boolean, isProfileOwner: Boolean, isDeviceAdmin: Boolean)
-         * 作用：判定当前等级
-         * 备注：—
-         */
         fun resolve(
             isDeviceOwner: Boolean,
             isProfileOwner: Boolean,
@@ -105,12 +99,6 @@ enum class CapabilityLevel(
             else -> NONE
         }
 
-        /**
-         * isAdminActive
-         * (context: Context, admin: ComponentName)
-         * 作用：查询本应用是否为设备管理员
-         * 备注：—
-         */
         fun isAdminActive(context: Context, admin: ComponentName): Boolean {
             val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE)
                 as? DevicePolicyManager ?: return false
@@ -126,12 +114,6 @@ enum class CapabilityLevel(
             return if (method in ADMIN_ALLOWED_METHODS) DEVICE_ADMIN else DEVICE_OWNER
         }
 
-        /**
-         * canExecute
-         * (level: CapabilityLevel, method: String?)
-         * 作用：当前等级是否足以执行该方法
-         * 备注：—
-         */
         fun canExecute(level: CapabilityLevel, method: String?): Boolean =
             level.rank >= requiredLevel(method).rank
     }

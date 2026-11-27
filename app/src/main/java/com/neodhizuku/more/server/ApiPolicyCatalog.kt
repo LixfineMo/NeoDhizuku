@@ -27,7 +27,7 @@ object ApiPolicyCatalog {
      * 一个可单独配置的接口项。
      * @param id 配置键，持久化与界面都用它
      * @param func 服务端判定函数收到的 func 字符串；
-     *             [gated] 为 false 时这里是补上的占位值，不会自然出现
+      *             [gated] 为 false 时为占位值，不会自然出现
      * @param label 人话名称，界面与日志共用
      * @param desc 一句话说明
      * @param dangerous 高危：默认不勾选
@@ -123,41 +123,17 @@ object ApiPolicyCatalog {
      */
     private val BY_FUNC: Map<String?, ApiDef> = HashMap<String?, ApiDef>().apply {
         ALL.forEach { def ->
-            // gated 为 false 的项，func 是补上的占位值，
-            // 不能放进来 —— 否则会与自然出现的同名调用混淆。
+            // gated 为 false 的项，func 为占位值，
+            // 不放入映射，避免与同名调用混淆。
             if (def.gated) put(def.func, def)
         }
     }
 
-    /**
-     * byId
-     * (id: String)
-     * 作用：执行 byId
-     * 备注：—
-     */
     fun byId(id: String): ApiDef? = BY_ID[id]
 
-    /**
-     * byFunc
-     * (func: String?)
-     * 作用：按 func 反查；未纳管的 func 返回 null（保持放行，不以未知为由拦截）
-     * 备注：—
-     */
     fun byFunc(func: String?): ApiDef? = BY_FUNC[func]
 
-    /**
-     * defaultAllowed
-     * (id: String)
-     * 作用：未纳管的 func 返回 null（保持放行，不以未知为由拦截）
-     * 备注：—
-     */
     fun defaultAllowed(id: String): Boolean = BY_ID[id]?.defaultAllowed ?: true
 
-    /**
-     * labelOf
-     * (func: String?)
-     * 作用：日志用的人话名。 认不出时原样返回 func，保证日志里总能看出在调什么。
-     * 备注：—
-     */
     fun labelOf(func: String?): String = BY_FUNC[func]?.label ?: (func ?: "查询授权状态")
 }

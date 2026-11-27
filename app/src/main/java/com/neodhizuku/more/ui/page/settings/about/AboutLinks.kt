@@ -5,6 +5,8 @@ object AboutLinks {
 
     const val GITHUB: String = "https://github.com/LixfineMo/NeoDhizuku"
 
+    const val ISSUES: String = "https://github.com/LixfineMo/NeoDhizuku/issues"
+
     const val QQ_GROUP: String = "https://qm.qq.com/q/EjfDspFA9W"
 
     const val TELEGRAM: String = "https://t.me/NeoDhizuku"

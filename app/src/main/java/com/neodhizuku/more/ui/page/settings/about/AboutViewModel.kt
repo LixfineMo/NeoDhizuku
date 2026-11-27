@@ -8,7 +8,6 @@ import androidx.lifecycle.viewModelScope
 
 import com.neodhizuku.more.BuildConfig
 import com.neodhizuku.more.NeoLog
-import com.neodhizuku.more.data.common.util.FeedbackClient
 import com.neodhizuku.more.data.common.util.UpdateChecker
 import com.neodhizuku.more.data.common.util.UpdateConfig
 import com.neodhizuku.more.data.common.util.UpdateInfo
@@ -43,12 +42,6 @@ class AboutViewModel : ViewModel(), KoinComponent {
     var updateState by mutableStateOf<UpdateState>(UpdateState.Idle)
         private set
 
-    /**
-     * collect
-     * ()
-     * 作用：收集
-     * 备注：—
-     */
     fun collect() {
         viewModelScope.launch(Dispatchers.IO) {
             settingsRepo.flowUpdateAllowPreRelease().collect {
@@ -82,12 +75,6 @@ class AboutViewModel : ViewModel(), KoinComponent {
         }
     }
 
-    /**
-     * updateAllowPreRelease
-     * (enabled: Boolean)
-     * 作用：更新 AllowPreRelease
-     * 备注：—
-     */
     fun updateAllowPreRelease(enabled: Boolean) {
         NeoLog.i(NeoLog.UI) { "更新：灰度与非正式更新 -> $enabled" }
         viewModelScope.launch(Dispatchers.IO) {
@@ -95,12 +82,6 @@ class AboutViewModel : ViewModel(), KoinComponent {
         }
     }
 
-    /**
-     * check
-     * ()
-     * 作用：手动检测更新。
-     * 备注：—
-     */
     fun check() {
         if (updateState is UpdateState.Checking) return
         viewModelScope.launch {
@@ -130,63 +111,10 @@ class AboutViewModel : ViewModel(), KoinComponent {
         }
     }
 
-    /**
-     * dismissUpdate
-     * ()
-     * 作用：关掉更新提示。
-     * 备注：—
-     */
     fun dismissUpdate() {
         updateState = UpdateState.Idle
     }
 
-    // 反馈
-
-    /** 反馈提交状态 */
-    var feedbackState by mutableStateOf<FeedbackState>(FeedbackState.Idle)
-        private set
-
-    /**
-     * submitFeedback
-     * (title: String, content: String, contact: String)
-     * 作用：提交反馈。 走的是更新配置里那一台服务器，所以地址不用用户再填一次。
-     * 备注：—
-     */
-    fun submitFeedback(title: String, content: String, contact: String) {
-        if (feedbackState is FeedbackState.Sending) return
-        viewModelScope.launch {
-            feedbackState = FeedbackState.Sending
-            val result = withContext(Dispatchers.IO) {
-                FeedbackClient.send(config, title, content, contact)
-            }
-            NeoLog.i(NeoLog.UI) { "反馈：结果 ${result.javaClass.simpleName}" }
-            feedbackState = when (result) {
-                is FeedbackClient.Result.Success -> FeedbackState.Success
-                is FeedbackClient.Result.Empty -> FeedbackState.Empty
-                is FeedbackClient.Result.Failed ->
-                    FeedbackState.Failed(result.message)
-            }
-        }
-    }
-
-    /**
-     * resetFeedback
-     * ()
-     * 作用：反馈结束后回到初始态，弹窗据此关闭。
-     * 备注：—
-     */
-    fun resetFeedback() {
-        feedbackState = FeedbackState.Idle
-    }
-}
-
-/** 反馈提交的界面状态。 */
-sealed interface FeedbackState {
-    data object Idle : FeedbackState
-    data object Sending : FeedbackState
-    data object Success : FeedbackState
-    data object Empty : FeedbackState
-    data class Failed(val message: String?) : FeedbackState
 }
 
 /** 更新检测的界面状态。 */

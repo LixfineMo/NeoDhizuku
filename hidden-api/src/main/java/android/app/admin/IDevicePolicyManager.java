@@ -25,9 +25,7 @@ public interface IDevicePolicyManager extends IInterface {
     boolean setDeviceOwner(String packageName, String ownerName);
 
     /**
-     * C-01：原先 ProfileOwner 路径只能通过反射 DevicePolicyManager 的隐藏方法调用，
-     * 这里补齐 stub 声明，使得可以像 DeviceOwner 一样走 IDevicePolicyManager 直调，
-     * 不再需要篡改系统单例 DevicePolicyManager 的 mService 字段。
+     * 补齐 setProfileOwner 的 stub 声明，使 ProfileOwner 路径可直调 IDevicePolicyManager。
      */
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     boolean setProfileOwner(ComponentName who, int userId);

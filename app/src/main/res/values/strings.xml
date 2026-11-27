@@ -138,7 +138,6 @@
     <!-- NeoDhizuku: UI-09 主题页 -->
     <string name="theme_title">Theme</string>
     <string name="settings_appearance_section">Appearance</string>
-    <string name="settings_theme_desc">Dark mode, dynamic color</string>
     <string name="theme_mode_section">Dark mode</string>
     <string name="theme_color_section">Colors</string>
     <string name="theme_mode_system">Follow system</string>
@@ -189,8 +188,8 @@
     <string name="call_log_long_press_hint">Long-press a card to copy all content</string>
     <string name="alert_permission_request_title">An app is requesting NeoDhizuku authorization</string>
     <string name="alert_permission_request_text">&quot;%1$s&quot; is requesting access to NeoDhizuku. Tap to handle it (use this if the dialog did not appear on its own).</string>
-    <string name="quick_activate_title">Temporary activation without removing accounts</string>
-    <string name="quick_activate_entry_title">Activate temporarily without removing accounts</string>
+    <string name="quick_activate_title">Activation without removing accounts</string>
+    <string name="quick_activate_entry_title">Activate without removing accounts</string>
     <string name="quick_activate_entry_dsp">Activate as device owner without removing accounts. Requires Android 13 or newer and Shizuku.</string>
 
     <string name="quick_activate_warning_title">Read before proceeding</string>
@@ -217,7 +216,6 @@
     <string name="quick_activate_result_fail">Not completed</string>
     <string name="quick_activate_success">Device owner activated</string>
     <string name="security_title">Shared service</string>
-    <string name="settings_security_desc">API service switch, whitelist, behavior after the service is closed, device owner transfer</string>
     <string name="security_deny_section">Refusal options</string>
     <string name="security_deny_mode_title">Behavior after the service is closed</string>
     <string name="security_deny_mode_desc">Determines how the service responds when third-party apps call in.</string>
@@ -268,15 +266,13 @@
     <!-- 设置 → 软件 -->
     <string name="settings_software_section">Software</string>
     <string name="settings_language">Language</string>
-    <string name="settings_language_desc">Choose the interface language</string>
     <string name="settings_language_system">Follow system</string>
     <string name="settings_language_partial">partial</string>
-    <string name="settings_about_desc">Version, device and feedback links</string>
+    <string name="settings_about_desc">App information</string>
 
 
     <!-- 能力等级 -->
     <string name="capability_device_owner">Device owner</string>
-    <string name="capability_device_owner_temp">%1$s (temporary)</string>
     <string name="capability_device_admin">Device admin</string>
     <string name="home_status_inactive">Not activated</string>
 
@@ -325,11 +321,10 @@
     <!-- 设置 → 灰度功能 → 实验性功能 -->
     <string name="settings_gray_section">Gray features</string>
     <string name="experimental_title">Experimental features</string>
-    <string name="settings_experimental_desc">Unverified fixes and high-risk behaviour</string>
     <string name="experimental_note_title">Not verified yet</string>
-    <string name="experimental_note_dsp">These options are off by default. Turning one on switches that code path to the fixed implementation; leaving it off keeps the original behaviour. Use them only if you can tolerate the risk.</string>
-    <string name="experimental_quick_activate_fix">Fix activation without removing accounts</string>
-    <string name="experimental_quick_activate_fix_desc">Adds the missing pre-check, runtime signature matching and state recovery to that flow</string>
+    <string name="experimental_note_dsp">These options are off by default. Turning one on uses the experimental implementation; leaving it off keeps the original behavior</string>
+    <string name="experimental_quick_activate_fix">Separate Shizuku and no-account-activation logic</string>
+    <string name="experimental_quick_activate_fix_desc">When enabled, Shizuku activation no longer touches user_setup_complete and the standalone no-account-removal flow is restored</string>
     <string name="experimental_delegation_cleanup">Clean up leftovers from permission delegation</string>
     <string name="experimental_delegation_cleanup_desc">When revoking an app, also undo the hidden, suspended and permission-lock states it already applied</string>
     <string name="experimental_verbose_log">Full runtime log</string>
@@ -422,7 +417,6 @@
 <string name="whitelist_manage_section">Whitelist</string>
 <string name="whitelist_manage_title">Whitelist</string>
 <string name="whitelist_manage_entry_desc">Choose which apps may use the service</string>
-<string name="whitelist_manage_desc">Tick an app to add it to the whitelist. The list is stored in this app\'s private storage and takes effect when whitelist mode is on.</string>
 <string name="whitelist_section_whitelisted">Whitelisted apps</string>
 <string name="whitelist_section_others">Other apps</string>
 <string name="whitelist_empty_whitelisted">No apps on the whitelist yet</string>
@@ -433,19 +427,16 @@
 
     <!-- 更新设置 -->
     <string name="update_settings_title">Update settings</string>
-    <string name="update_settings_entry_dsp">Update source and link options</string>
     <string name="update_settings_source">Update source</string>
     <string name="update_settings_source_official">Official (insecure)</string>
     <string name="update_settings_source_official_desc">Self-hosted server over plain HTTP</string>
     <string name="update_settings_source_github">GitHub</string>
-    <string name="update_settings_source_github_desc">Raw file in the repository</string>
+    <string name="update_settings_source_github_desc">Latest GitHub Release via API</string>
     <string name="update_settings_source_custom">Custom</string>
     <string name="update_settings_source_custom_desc">Address you fill in below</string>
     <string name="update_settings_insecure">Allow insecure links</string>
-    <string name="update_settings_insecure_desc">Permit plain HTTP addresses. HTTPS is required when this is off</string>
     <string name="update_settings_custom_url">Manifest address</string>
     <string name="update_settings_custom_url_hint">https://example.com/update.json</string>
-    <string name="update_settings_custom_url_desc">Used only when the source is Custom</string>
     <string name="update_settings_official_base">Official server</string>
 
     <!-- 调试页 -->
@@ -470,6 +461,7 @@
     <string name="perm_info_signature">Signature</string>
     <string name="about_feedback_title">Feedback</string>
     <string name="about_feedback_desc">Send a problem or an idea straight to the server. Two messages per day.</string>
+    <string name="about_feedback_issues_desc">Open GitHub Issues to report a problem or suggest an idea.</string>
     <string name="feedback_dialog_title">Send feedback</string>
     <string name="feedback_field_title">Title</string>
     <string name="feedback_field_content">Feedback</string>
@@ -480,7 +472,6 @@
     <string name="feedback_failed">Could not send, try again later</string>
     <string name="feedback_empty">Please write something first</string>
     <string name="about_credits_title">Credits</string>
-    <string name="about_credits_entry_desc">Tap to see every project and the credits</string>
     <string name="about_credits_dialog_title">Acknowledgements</string>
     <string name="about_credit_dhizuku">The original project this one builds on</string>
     <string name="about_credit_dhizuku_api">API for sharing DeviceOwner permissions</string>
@@ -694,9 +685,8 @@
     <!-- 调试分区 / debug sections -->
     <string name="debug_menu_notice">Debug tools act on the running process immediately. Misuse may break activation or authorization.</string>
     <string name="debug_menu_update_config">Update config</string>
-    <string name="debug_menu_update_config_desc">Official / custom manifest URLs, timeout, insecure links, latest build</string>
     <string name="debug_menu_runtime_params">Runtime parameters</string>
-    <string name="debug_menu_runtime_params_desc">Edit every writable variable in memory. No safety filter.</string>
+    <string name="debug_menu_runtime_params_desc">Edit every writable variable at runtime</string>
     <string name="debug_menu_runtime_info">Runtime info</string>
     <string name="debug_menu_runtime_info_desc">Tokens, interface states, identity, memory, process and config snapshots</string>
     <string name="debug_menu_service_files">Service config files</string>
@@ -721,7 +711,7 @@
     <string name="debug_service_files_empty">No files found.</string>
     <string name="debug_service_file_save">Save</string>
     <string name="update_settings_startup_check">Check for updates on startup</string>
-    <string name="update_settings_startup_check_desc">Query the official server once each time the app opens. Only shows a card when a newer version exists.</string>
+    <string name="update_settings_startup_check_desc">Query the selected update source once each time the app opens. Only shows a card when a newer version exists.</string>
 
     <!-- DAX / Xposed module integration -->
     <string name="xposed_module_description">NeoDhizuku module: lets selected apps use DeviceOwner APIs through NeoDhizuku. Do not enable the System Framework scope.</string>
@@ -762,12 +752,11 @@
 
     <!-- Round 30: tablet rail, hook scope, confirm dialogs -->
     <string name="hook_config_scope_title">Scope</string>
-    <string name="hook_config_scope_follow_desc">Decided by the framework. Nothing to select here.</string>
     <string name="hook_config_framework">Framework: %1$s</string>
     <string name="hook_config_framework_none">No LSPosed / LSPatch detected</string>
     <string name="hook_config_hooked">Taking over %1$d apps / %2$d processes</string>
     <string name="hook_config_restart_title">Reopen target apps after changes</string>
-    <string name="hook_config_restart_desc">After changing the selected apps in LSPosed / LSPatch, fully close and reopen those apps. The switches below apply immediately.</string>
+    <string name="hook_config_restart_desc">After changing the selected apps in the framework, fully close and reopen them</string>
     <string name="hook_config_restart_notice">The module was just enabled. Reopen any target apps that are already running.</string>
     <string name="hook_config_restart_dismiss">Got it</string>
     <string name="about_admin_residue_confirm_title">Clear device identity?</string>
@@ -802,7 +791,7 @@
     <string name="owner_transfer_confirm1_continue">Continue</string>
     <string name="owner_identity_confirm_again_title">Confirm again</string>
     <string name="activate_transfer_confirm_title">Confirm owner transfer?</string>
-    <string name="activate_transfer_confirm_text">This transfers the device owner to NeoDhizuku through Dhizuku. This action is irreversible.</string>
+    <string name="activate_transfer_confirm_text">This transfers the device owner to the app shown below through Dhizuku. This action is irreversible.</string>
     <string name="activate_transfer_confirm_again_title">Confirm again</string>
     <string name="activate_transfer_confirm_again_text">The transfer will run immediately. If the current owner is not active, activation will fail.</string>
     <string name="theme_card_blur">Card blur</string>
@@ -845,4 +834,67 @@
     <string name="debug_file_copy">Copy content</string>
     <string name="debug_file_format">Format JSON</string>
     <string name="debug_file_readonly_notice">This file is read-only and cannot be saved</string>
+    <string name="hook_config_system_scope_hint">Can take over System Framework or individual apps</string>
+    <string name="system_owner_request_title">Owner request</string>
+    <string name="system_owner_allow">Allow</string>
+    <string name="system_owner_deny">Deny</string>
+    <string name="system_manage_title">System takeover</string>
+    <string name="system_manage_query">Owner query</string>
+    <string name="system_manage_exec">Executor</string>
+    <string name="system_manage_revoke">Revoke</string>
+    <string name="system_manage_clear">Clear</string>
+    <string name="system_owner_once">Only this time</string>
+    <string name="system_owner_operation">Only this operation</string>
+    <string name="system_owner_permanent">Always</string>
+    <string name="system_manage_batch_revoke">Revoke selected</string>
+    <string name="system_manage_spoof_only">Query only</string>
+    <string name="system_manage_export">Export</string>
+    <string name="system_manage_import">Import</string>
+    <string name="system_manage_import_ok">Imported</string>
+    <string name="system_manage_import_failed">Import failed</string>
+    <string name="system_manage_events">Events</string>
+    <string name="system_manage_no_events">No events</string>
+    <string name="system_manage_clear_confirm">Clear all grants?</string>
+    <string name="system_manage_clear_confirm_ok">Clear</string>
+    <string name="system_manage_cancel">Cancel</string>
+    <string name="app_detail_title">App configuration</string>
+    <string name="app_detail_allow_desc">Allow this app to call NeoDhizuku APIs</string>
+    <string name="app_detail_full_access">Full access</string>
+    <string name="app_detail_full_access_desc">Grant this app the same permissions as the device owner (subject to service settings)</string>
+    <string name="app_detail_mode_section">Configuration source</string>
+    <string name="app_detail_mode_independent">Per-app API rules</string>
+    <string name="app_detail_mode_global">Follow global</string>
+    <string name="app_detail_mode_template">App config template</string>
+    <string name="app_detail_template_current">Current template</string>
+    <string name="app_detail_templates_section">App config templates</string>
+    <string name="app_detail_template_add">New template</string>
+    <string name="app_detail_template_name">Template name</string>
+    <string name="app_detail_template_add_ok">Save</string>
+    <string name="app_detail_template_delete">Delete</string>
+    <string name="app_detail_template_builtin">Built-in</string>
+    <string name="app_detail_independent_section">Per-app API rules</string>
+    <string name="api_policy_global_title">Global system API permissions</string>
+    <string name="api_policy_global_entry_desc">Default API rules for all apps</string>
+    <string name="template_full">Full permissions</string>
+    <string name="template_normal">Normal permissions</string>
+    <string name="template_basic">Basic permissions</string>
+    <string name="template_none">No permissions</string>
+    <string name="quick_activate_oem_risk">Note: Recents will be temporarily unavailable. On ColorOS / AOSP, widespread system breakage has been reported; restoring the value and rebooting do not help — clearing data and going through OOBE again is required.</string>
+    <string name="layout_modify_title">Layout</string>
+    <string name="layout_modify_reset">Restore default</string>
+    <string name="layout_modify_reset_confirm">Restore the default card order, visibility and sizes?</string>
+    <string name="layout_modify_size_small">Small</string>
+    <string name="layout_modify_size_standard">Standard</string>
+    <string name="layout_modify_size_large">Large</string>
+    <string name="layout_modify_show">Show</string>
+    <string name="layout_modify_hide">Hide</string>
+    <string name="layout_modify_hidden">Hidden</string>
+    <string name="layout_modify_move_up">Move up</string>
+    <string name="layout_modify_move_down">Move down</string>
+    <string name="layout_modify_restore_all">Show all</string>
+    <string name="layout_card_update">Update notice</string>
+    <string name="layout_card_state">Status card</string>
+    <string name="layout_card_badges">Status badges</string>
+    <string name="app_config_template_title">App config templates</string>
+    <string name="app_config_template_entry_desc">Create and manage custom templates; pick one per app in its detail page</string>
 </resources>

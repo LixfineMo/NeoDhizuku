@@ -150,13 +150,13 @@ object NeoDhizuku {
     /** 授权弹窗去掉进度条、允许浅绿/拒绝突出/加黑名单按钮 */
     const val UsePermissionDialogV2: Boolean = true
 
-    /** 新增「调用记录」页（内存审计，非持久） */
+    /** 调用记录页（内存审计，非持久） */
     const val UseCallLogPage: Boolean = true
 
-    /** 设置页新增「管理」分区（应用管理 / 黑名单 / 调用记录跳转） */
+    /** 设置页「管理」分区（应用管理 / 黑名单 / 调用记录跳转） */
     const val UseSettingsManageSection: Boolean = true
 
-    /** 新增独立的「主题」页面（深色模式 / 动态取色 / 纯黑） */
+    /** 独立的「主题」页面（深色模式 / 动态取色 / 纯黑） */
     const val UseThemePage: Boolean = true
 
     /** 调用记录与运行日志落库（保留 30 天） */
@@ -193,21 +193,9 @@ object NeoDhizuku {
      */
     const val DebugLog: Boolean = true
 
-    /**
-     * on
-     * (feature: Boolean)
-     * 作用：判断某个分项开关是否启用。 总开关关闭时，所有分项一律视为关闭。
-     * 备注：—
-     */
     @JvmStatic
     fun on(feature: Boolean): Boolean = UseNeoDhizuku && feature
 
-    /**
-     * describe
-     * ()
-     * 作用：便于日志输出当前生效的开关状态
-     * 备注：—
-     */
     @JvmStatic
     fun describe(): String = buildString {
         append("UseNeoDhizuku=").append(UseNeoDhizuku)

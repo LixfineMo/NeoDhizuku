@@ -34,7 +34,7 @@ enum class DenyMode {
     /**
      * 静默拒绝，返回成功。
      * 第三方能拿到 binder，`isPermissionGranted()` 也返回 true，
-     * 看起来"服务可用且已授权"；但所有操作都不真正执行，只回一个成功结果 ——
+     * 第三方能拿到 binder，`isPermissionGranted()` 返回 true，但所有操作都不执行，只回成功结果。
      * 同样不区分"危险 / 只读"，只读查询也返回空结果而非真实值。
      * 不拉起授权弹窗：`requestPermission` 直接回调"已授权"。
      */
@@ -51,12 +51,6 @@ enum class DenyMode {
         /** 默认值：拒绝危险服务并返回失败 */
         val DEFAULT = DENY_DANGEROUS_FAIL
 
-        /**
-         * from
-         * (value: String?)
-         * 作用：从持久化值还原；无法识别时回退到 [DEFAULT]
-         * 备注：—
-         */
         fun from(value: String?): DenyMode =
             entries.firstOrNull { it.name == value } ?: DEFAULT
     }

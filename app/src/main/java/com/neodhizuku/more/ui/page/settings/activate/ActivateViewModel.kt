@@ -27,6 +27,8 @@ import com.rosan.dhizuku.api.Dhizuku
 import com.neodhizuku.more.data.common.util.has
 import com.neodhizuku.more.data.common.util.requireDhizukuPermissionGranted
 import com.neodhizuku.more.data.common.util.requireShizukuPermissionGranted
+import com.neodhizuku.more.data.common.util.DpDirectActivation
+import com.neodhizuku.more.data.common.util.DpmShellBridge
 import com.neodhizuku.more.server.DhizukuState
 import com.neodhizuku.more.ui.page.settings.SettingsRoute
 
@@ -61,12 +63,6 @@ class ActivateViewModel : ViewModel(), KoinComponent {
     var state by mutableStateOf(ActivateViewState())
         private set
 
-    /**
-     * collect
-     * ()
-     * 作用：收集
-     * 备注：—
-     */
     fun collect() {
         // 进入激活页先同步一次真实所有者状态。
         // 若上次激活成功但状态未刷新（例如 Shizuku 路径漏了 sync），
@@ -75,12 +71,6 @@ class ActivateViewModel : ViewModel(), KoinComponent {
         collectData()
     }
 
-    /**
-     * selfIsOwner
-     * ()
-     * 作用：本应用自身是否已是设备所有者 / 资料所有者。用于把「already set」这类 成功态异常从失败提示里摘掉，只作用于 Shizuku 自身激活路径。
-     * 备注：仅内部使用
-     */
     private fun selfIsOwner(): Boolean = runCatching {
         DhizukuState.sync(context)
         DhizukuState.state.isDeviceOwner || DhizukuState.state.isProfileOwner ||
@@ -98,12 +88,6 @@ class ActivateViewModel : ViewModel(), KoinComponent {
     var ownerType: OwnerType? = null
         private set
 
-    /**
-     * collectData
-     * ()
-     * 作用：收集 Data
-     * 备注：—
-     */
     fun collectData() {
         state = state.copy(loading = true)
         collectDataJob?.cancel()
@@ -145,23 +129,11 @@ class ActivateViewModel : ViewModel(), KoinComponent {
 
     private var activateJob: Job? = null
 
-    /**
-     * cancel
-     * ()
-     * 作用：取消
-     * 备注：—
-     */
     fun cancel() {
         activateJob?.cancel()
         state = state.copy(status = ActivateViewState.Status.Waiting)
     }
 
-    /**
-     * activateAsDeviceOwner
-     * (mode: SettingsRoute.Activate.Mode, comp: ComponentName)
-     * 作用：激活 AsDeviceOwner
-     * 备注：—
-     */
     fun activateAsDeviceOwner(
         mode: SettingsRoute.Activate.Mode,
         comp: ComponentName
@@ -180,9 +152,7 @@ class ActivateViewModel : ViewModel(), KoinComponent {
                 else it
             }
             if (exceptionOrNull is CancellationException) return@launch
-            // setDeviceOwner 抛 "device owner is already set" 时，本应用其实已经激活成功。
-            // 免删账号 / Shizuku 路径常见「激活已完成但界面未刷新」，此时若仍把它映射成
-            // 「已存在设备所有者或资料所有者」，用户会以为失败并反复重试。
+            // 抛出 "device owner is already set" 且本应用已是所有者时按成功处理。
             val resolvedError = if (
                 mode == SettingsRoute.Activate.Mode.Shizuku &&
                 exceptionOrNull != null && selfIsOwner()
@@ -191,12 +161,6 @@ class ActivateViewModel : ViewModel(), KoinComponent {
         }
     }
 
-    /**
-     * activateAsProfileOwner
-     * (mode: SettingsRoute.Activate.Mode, comp: ComponentName)
-     * 作用：激活 AsProfileOwner
-     * 备注：—
-     */
     fun activateAsProfileOwner(
         mode: SettingsRoute.Activate.Mode,
         comp: ComponentName
@@ -215,9 +179,7 @@ class ActivateViewModel : ViewModel(), KoinComponent {
                 else it
             }
             if (exceptionOrNull is CancellationException) return@launch
-            // setDeviceOwner 抛 "device owner is already set" 时，本应用其实已经激活成功。
-            // 免删账号 / Shizuku 路径常见「激活已完成但界面未刷新」，此时若仍把它映射成
-            // 「已存在设备所有者或资料所有者」，用户会以为失败并反复重试。
+            // 抛出 "device owner is already set" 且本应用已是所有者时按成功处理。
             val resolvedError = if (
                 mode == SettingsRoute.Activate.Mode.Shizuku &&
                 exceptionOrNull != null && selfIsOwner()
@@ -226,12 +188,6 @@ class ActivateViewModel : ViewModel(), KoinComponent {
         }
     }
 
-    /**
-     * activateByDhizuku
-     * (comp: ComponentName)
-     * 作用：激活 ByDhizuku
-     * 备注：挂起函数；仅内部使用
-     */
     @SuppressLint("NewApi")
     private suspend fun activateByDhizuku(comp: ComponentName) =
         requireDhizukuPermissionGranted {
@@ -243,18 +199,15 @@ class ActivateViewModel : ViewModel(), KoinComponent {
             DhizukuState.sync(context)
         }
 
-    /**
-     * activateAsDeviceOwnerByShizuku
-     * (who: ComponentName)
-     * 作用：激活 AsDeviceOwnerByShizuku
-     * 备注：挂起函数；仅内部使用
-     */
     @SuppressLint("PrivateApi")
     private suspend fun activateAsDeviceOwnerByShizuku(who: ComponentName) =
         requireShizukuPermissionGranted() {
+            // 默认与上游 Dhizuku 一致：setActiveAdmin / setDeviceOwner 前后
+            // 临时绕过 user_setup_complete，finally 恢复。开启「分离」开关后
+            // 只走纯激活，改值交给独立免删流程。
             // 已经是设备所有者就直接返回，避免 setDeviceOwner 抛
             // IllegalStateException("Trying to set the device owner, but device owner is already set")。
-            // 这种情况在"激活已成功但界面未刷新"时很常见 —— 用户会以为失败并反复重试。
+            // 激活已完成但状态未刷新时同样按成功处理。
             if (isAlreadyDeviceOwner(who)) {
                 DhizukuState.sync(context)
                 return@requireShizukuPermissionGranted
@@ -266,32 +219,37 @@ class ActivateViewModel : ViewModel(), KoinComponent {
             } else {
                 delay(1500)
             }
+            val bypassed = upstreamSetupBypass()
             val ownerResult = runCatching {
-                if (NeoDhizuku.on(NeoDhizuku.FixReflectionDpm)) {
-                    requireWrappedDevicePolicyManager(wrapper = {
-                        ShizukuBinderWrapper(it)
-                    }) {
-                        val userId = Os.getuid() / 100000
-                        it.setActiveAdminV2(who, true, userId)
-                        it.setDeviceOwnerV2(who, null, userId)
+                try {
+                    if (NeoDhizuku.on(NeoDhizuku.FixReflectionDpm)) {
+                        requireWrappedDevicePolicyManager(wrapper = {
+                            ShizukuBinderWrapper(it)
+                        }) {
+                            val userId = Os.getuid() / 100000
+                            it.setActiveAdminV2(who, true, userId)
+                            it.setDeviceOwnerV2(who, null, userId)
+                        }
+                    } else {
+                        requireBinderWrapperDevicePolicyManager(wrapper = {
+                            ShizukuBinderWrapper(it)
+                        }) {
+                            val userId = Os.getuid() / 100000
+                            it.setActiveAdmin(who, true, userId)
+                            it.setDeviceOwner(who, null, userId)
+                        }
                     }
-                } else {
-                    requireBinderWrapperDevicePolicyManager(wrapper = {
-                        ShizukuBinderWrapper(it)
-                    }) {
-                        val userId = Os.getuid() / 100000
-                        it.setActiveAdmin(who, true, userId)
-                        it.setDeviceOwner(who, null, userId)
+                } finally {
+                    if (bypassed) {
+                        DpmShellBridge.restoreUserSetupComplete(Os.getuid() / 100000, context)
                     }
                 }
             }
             // 必须同步状态，否则激活确实成功、弹窗也提示成功，
             // 但首页仍显示未激活。
             DhizukuState.sync(context)
-            // 多用户 / 已存在资料所有者时，setDeviceOwner 会抛
-            // "device owner or profile owner is already set"，但公开 API 可能
-            // 已经显示本应用是设备所有者（管理员也确已激活）。此时按成功处理，
-            // 不要再拿「已有所有者」误导用户去删一个其实不存在的东西。
+            // 抛 "device owner or profile owner is already set" 时，
+            // 若公开 API 已报告本应用为设备所有者，按成功处理。
             if (ownerResult.isFailure && !isAlreadyDeviceOwner(who)) {
                 throw ownerResult.exceptionOrNull()!!
             }
@@ -301,15 +259,12 @@ class ActivateViewModel : ViewModel(), KoinComponent {
             }
         }
 
-    /**
-     * activateAsProfileOwnerByShizuku
-     * (who: ComponentName)
-     * 作用：激活 AsProfileOwnerByShizuku
-     * 备注：挂起函数；仅内部使用
-     */
     @SuppressLint("PrivateApi")
     private suspend fun activateAsProfileOwnerByShizuku(who: ComponentName) =
         requireShizukuPermissionGranted() {
+            // 默认与上游 Dhizuku 一致：setActiveAdmin / setProfileOwner 前后
+            // 临时绕过 user_setup_complete，finally 恢复。开启「分离」开关后
+            // 只走纯激活，改值交给独立免删流程。
             if (isAlreadyProfileOwner(who)) {
                 DhizukuState.sync(context)
                 return@requireShizukuPermissionGranted
@@ -320,54 +275,55 @@ class ActivateViewModel : ViewModel(), KoinComponent {
             } else {
                 delay(1500)
             }
-            if (NeoDhizuku.on(NeoDhizuku.FixReflectionDpm)) {
-                requireWrappedDevicePolicyManager(wrapper = {
-                    ShizukuBinderWrapper(it)
-                }) {
-                    val userId = Os.getuid() / 100000
-                    it.setActiveAdminV2(who, true, userId)
-                    it.setProfileOwnerV2(who, null, userId)
+            val bypassed = upstreamSetupBypass()
+            try {
+                if (NeoDhizuku.on(NeoDhizuku.FixReflectionDpm)) {
+                    requireWrappedDevicePolicyManager(wrapper = {
+                        ShizukuBinderWrapper(it)
+                    }) {
+                        val userId = Os.getuid() / 100000
+                        it.setActiveAdminV2(who, true, userId)
+                        it.setProfileOwnerV2(who, null, userId)
+                    }
+                } else {
+                    requireBinderWrapperDevicePolicyManager(wrapper = {
+                        ShizukuBinderWrapper(it)
+                    }) {
+                        val userId = Os.getuid() / 100000
+                        it.setActiveAdmin(who, true, userId)
+                        it.setProfileOwner(who, null, userId)
+                    }
                 }
-            } else {
-                requireBinderWrapperDevicePolicyManager(wrapper = {
-                    ShizukuBinderWrapper(it)
-                }) {
-                    val userId = Os.getuid() / 100000
-                    it.setActiveAdmin(who, true, userId)
-                    it.setProfileOwner(who, null, userId)
+            } finally {
+                if (bypassed) {
+                    DpmShellBridge.restoreUserSetupComplete(Os.getuid() / 100000, context)
                 }
             }
             DhizukuState.sync(context)
         }
 
     /**
-     * isAlreadyDeviceOwner
-     * (who: ComponentName)
-     * 作用：是否已经是指定的设备所有者。 用公开 API 判定，不依赖反射；失败一律返回 false（按"还不是"处理， 走正常激活流程，最坏情况是系统回报 OWNER_ALREADY_SET）。
-     * 备注：仅内部使用
+     * 默认（合并模式）按上游 Dhizuku 的做法：只在 user_setup_complete
+     * 当前为 1 时临时置 0、刷新 DPMS 缓存，调用方在 finally 里恢复。
+     * 「分离 Shizuku 激活与免删激活逻辑」开启时不读写该值，免删交给独立流程。
      */
+    private suspend fun upstreamSetupBypass(): Boolean {
+        if (DpDirectActivation.isFixEnabled()) return false
+        return runCatching {
+            DpmShellBridge.bypassUserSetupComplete(Os.getuid() / 100000, context)
+        }.getOrDefault(false)
+    }
+
     private fun isAlreadyDeviceOwner(who: ComponentName): Boolean = runCatching {
         val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
         dpm != null && dpm.isDeviceOwnerApp(who.packageName)
     }.getOrDefault(false)
 
-    /**
-     * isAlreadyProfileOwner
-     * (who: ComponentName)
-     * 作用：判断 AlreadyProfileOwner
-     * 备注：仅内部使用
-     */
     private fun isAlreadyProfileOwner(who: ComponentName): Boolean = runCatching {
         val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
         dpm != null && dpm.isProfileOwnerApp(who.packageName)
     }.getOrDefault(false)
 
-    /**
-     * setActiveAdmin
-     * (policyReceiver: ComponentName, refreshing: Boolean, userHandle: Int)
-     * 作用：设置 ActiveAdmin
-     * 备注：仅内部使用
-     */
     private fun DevicePolicyManager.setActiveAdmin(
         policyReceiver: ComponentName,
         refreshing: Boolean,
@@ -382,12 +338,6 @@ class ActivateViewModel : ViewModel(), KoinComponent {
         .also { it.isAccessible = true }
         .invoke(this, policyReceiver, refreshing, userHandle)
 
-    /**
-     * setDeviceOwner
-     * (who: ComponentName, ownerName: String?, userId: Int)
-     * 作用：设置 DeviceOwner
-     * 备注：仅内部使用
-     */
     private fun DevicePolicyManager.setDeviceOwner(
         who: ComponentName,
         ownerName: String?,
@@ -412,12 +362,6 @@ class ActivateViewModel : ViewModel(), KoinComponent {
             .also { it.isAccessible = true }.invoke(this, who, ownerName)
     }
 
-    /**
-     * setProfileOwner
-     * (who: ComponentName, ownerName: String?, userId: Int)
-     * 作用：设置 ProfileOwner
-     * 备注：仅内部使用
-     */
     private fun DevicePolicyManager.setProfileOwner(
         who: ComponentName,
         ownerName: String?,
@@ -442,12 +386,6 @@ class ActivateViewModel : ViewModel(), KoinComponent {
             .also { it.isAccessible = true }.invoke(this, who, ownerName)
     }
 
-    /**
-     * waitAccountsReady
-     * ()
-     * 作用：轮询等待账户缓存刷新，最多 8 秒；期间可通过 [onAccountWaitProgress] 上报进度。 失败不抛异常（账户数量只是 setDeviceOwner 的软性前置条件），由调用方继续尝试。
-     * 备注：挂起函数；仅内部使用
-     */
     private suspend fun waitAccountsReady() {
         val manager = runCatching {
             android.accounts.AccountManager.get(context)
@@ -455,9 +393,8 @@ class ActivateViewModel : ViewModel(), KoinComponent {
             kotlinx.coroutines.delay(1500)
             return
         }
-        // 只等账户服务可读，不要求「账户清零」。旧写法在有账户时反而空转 8 秒，
-        // 把 user_setup_complete=0 的临时窗口拖过期，随后 setDeviceOwner 更容易
-        // 报「已有所有者」。账户本身由系统策略判断，不该由这里死等。
+        // 只等账户服务可读，不要求账户清零。固定等账户清空在部分设备上会空转数秒，
+        // 账户状态由系统策略判断，不该在这里死等。
         repeat(8) {
             val count = runCatching { manager.accounts.size }.getOrDefault(-1)
             if (count >= 0) return
@@ -468,12 +405,6 @@ class ActivateViewModel : ViewModel(), KoinComponent {
     // 不篡改系统单例 DevicePolicyManager 的 mService 字段，
     // 而是直接把包装后的 binder 转成 IDevicePolicyManager 调用。
 
-    /**
-     * requireWrappedDevicePolicyManager
-     * (wrapper: (IBinder) -> IBinder, action: (IDevicePolicyManager) -> Unit)
-     * 作用：执行 requireWrappedDevicePolicyManager
-     * 备注：仅内部使用
-     */
     private fun requireWrappedDevicePolicyManager(
         wrapper: (IBinder) -> IBinder,
         action: (IDevicePolicyManager) -> Unit
@@ -484,12 +415,6 @@ class ActivateViewModel : ViewModel(), KoinComponent {
         action.invoke(IDevicePolicyManager.Stub.asInterface(wrapped))
     }
 
-    /**
-     * setActiveAdminV2
-     * (policyReceiver: ComponentName, refreshing: Boolean, userHandle: Int)
-     * 作用：设置 ActiveAdminV2
-     * 备注：仅内部使用
-     */
     private fun IDevicePolicyManager.setActiveAdminV2(
         policyReceiver: ComponentName,
         refreshing: Boolean,
@@ -502,12 +427,6 @@ class ActivateViewModel : ViewModel(), KoinComponent {
         setActiveAdmin(policyReceiver, refreshing, userHandle)
     }
 
-    /**
-     * setDeviceOwnerV2
-     * (who: ComponentName, ownerName: String?, userId: Int)
-     * 作用：设置 DeviceOwnerV2
-     * 备注：仅内部使用
-     */
     private fun IDevicePolicyManager.setDeviceOwnerV2(
         who: ComponentName,
         ownerName: String?,
@@ -535,12 +454,6 @@ class ActivateViewModel : ViewModel(), KoinComponent {
         }
     }
 
-    /**
-     * setProfileOwnerV2
-     * (who: ComponentName, ownerName: String?, userId: Int)
-     * 作用：设置 ProfileOwnerV2
-     * 备注：仅内部使用
-     */
     private fun IDevicePolicyManager.setProfileOwnerV2(
         who: ComponentName,
         ownerName: String?,
@@ -644,12 +557,6 @@ class ActivateViewModel : ViewModel(), KoinComponent {
         )
     }
 
-    /**
-     * assignable
-     * (type: Class<*>, value: Any?)
-     * 作用：形参类型与实参是否兼容（含基本类型装箱判定）
-     * 备注：仅内部使用
-     */
     private fun assignable(type: Class<*>, value: Any?): Boolean {
         if (value == null) return !type.isPrimitive
         return when (type) {
@@ -662,12 +569,6 @@ class ActivateViewModel : ViewModel(), KoinComponent {
         }
     }
 
-    /**
-     * defaultValueOf
-     * (type: Class<*>)
-     * 作用：尾部多余形参的默认值；返回 NO_DEFAULT 表示该类型无法自动填充
-     * 备注：仅内部使用
-     */
     private fun defaultValueOf(type: Class<*>): Any? = when (type) {
         java.lang.Boolean.TYPE -> false
         Integer.TYPE -> 0
@@ -680,21 +581,9 @@ class ActivateViewModel : ViewModel(), KoinComponent {
 
     private val NO_DEFAULT = Any()
 
-    /**
-     * asRuntime
-     * (t: Throwable?)
-     * 作用：执行 asRuntime
-     * 备注：仅内部使用
-     */
     private fun asRuntime(t: Throwable?): RuntimeException =
         t as? RuntimeException ?: RuntimeException(t)
 
-    /**
-     * requireBinderWrapperDevicePolicyManager
-     * (wrapper: (IBinder) -> IBinder, action: (DevicePolicyManager) -> Unit)
-     * 作用：执行 requireBinderWrapperDevicePolicyManager
-     * 备注：仅内部使用
-     */
     @SuppressLint("PrivateApi")
     private fun requireBinderWrapperDevicePolicyManager(
         wrapper: (IBinder) -> IBinder,

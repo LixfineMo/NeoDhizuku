@@ -42,12 +42,6 @@ import com.neodhizuku.more.ui.theme.combine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/**
- * DebugPage
- * (windowInsets: WindowInsets, navController: NavController, contentPadding: PaddingValues = PaddingValues(0.dp))
- * 作用：调试主入口：顶部一份进程速览，下面把能力拆成若干二级页面。 「重置 NeoDhizuku」是唯一在本页直接执行的动作，且必须过两道确认。
- * 备注：Compose 组件
- */
 @Composable
 fun DebugPage(
     windowInsets: WindowInsets,
@@ -107,7 +101,7 @@ fun DebugPage(
             item("debug_entry_update") {
                 DebugMenuCard(
                     title = stringResource(R.string.debug_menu_update_config),
-                    desc = stringResource(R.string.debug_menu_update_config_desc),
+                    desc = "",
                     onClick = { navController.navigate(SettingsRoute.DebugUpdateConfig.route) }
                 )
             }
@@ -198,12 +192,6 @@ fun DebugPage(
     }
 }
 
-/**
- * buildOverview
- * (context: Context)
- * 作用：只取内存状态与一次文件扫描，不做网络、不读数据库。
- * 备注：仅内部使用
- */
 private fun buildOverview(context: Context): List<Pair<String, String>> {
     val state = DhizukuState.state
     val fileCount = runCatching { PrivateFileStore.list(context).size }.getOrDefault(0)

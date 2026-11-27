@@ -103,23 +103,11 @@ private class WaveLayer(
     val alpha: Float
 )
 
-/**
- * buildBackLayers
- * (c1: Color, c2: Color, c3: Color)
- * 作用：图标下方的一层：不透明，构成液体的主体。
- * 备注：仅内部使用
- */
 private fun buildBackLayers(c1: Color, c2: Color, c3: Color): List<WaveLayer> = listOf(
     WaveLayer(0.075f, 0.96f, 0.62f, 1.00f, 0.0f, listOf(c1, c2, c1), 1.00f),
     WaveLayer(0.085f, 0.74f, 0.47f, -0.72f, 1.1f, listOf(c2, c3, c2), 0.92f)
 )
 
-/**
- * buildFrontLayers
- * (c1: Color, c2: Color)
- * 作用：图标上方的一层：半透明，盖在图标上，图标因此是"泡在液体里"而不是浮在表面。 三层的 alpha 都压得比较低：叠加后对图标的覆盖约四成，图标仍看得清， 但边缘明显有颜色流过 —— 全部堆到不透明就等于把图标埋掉了。
- * 备注：仅内部使用
- */
 private fun buildFrontLayers(c1: Color, c2: Color): List<WaveLayer> {
     // 首尾同色，渐变在重复平铺时才不会有接缝
     val rainbow = listOf(
@@ -135,12 +123,6 @@ private fun buildFrontLayers(c1: Color, c2: Color): List<WaveLayer> {
     )
 }
 
-/**
- * drawWaves
- * (phase: Float, layers: List<WaveLayer>)
- * 作用：执行 drawWaves
- * 备注：仅内部使用
- */
 private fun DrawScope.drawWaves(phase: Float, layers: List<WaveLayer>) {
     val w = size.width
     val h = size.height
@@ -165,7 +147,7 @@ private fun DrawScope.drawWaves(phase: Float, layers: List<WaveLayer>) {
         path.lineTo(w, h)
         path.close()
 
-        // 渐变跟着相位平移，颜色看起来在随波流动
+        // 渐变随相位平移
         val shift = (((phase * 26f * layer.speedMul) % w) + w) % w
         drawPath(
             path = path,
@@ -215,12 +197,6 @@ fun WaveAppIcon(onTap: () -> Unit) {
         val sensor = manager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         val listener = if (manager != null && sensor != null) {
             object : SensorEventListener {
-                /**
-                 * onSensorChanged
-                 * (event: SensorEvent)
-                 * 作用：处理 SensorChanged 回调
-                 * 备注：重写父类 / 接口方法
-                 */
                 override fun onSensorChanged(event: SensorEvent) {
                     // 低通，避免手抖让方向来回跳
                     val x = event.values.getOrNull(0) ?: return
@@ -234,12 +210,6 @@ fun WaveAppIcon(onTap: () -> Unit) {
                     if (holder.value > holder.maxSeen) holder.maxSeen = holder.value
                 }
 
-                /**
-                 * onAccuracyChanged
-                 * (sensor: Sensor?, accuracy: Int)
-                 * 作用：处理 AccuracyChanged 回调
-                 * 备注：重写父类 / 接口方法
-                 */
                 override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
             }
         } else {
@@ -278,10 +248,7 @@ fun WaveAppIcon(onTap: () -> Unit) {
                 val dt = ((now - lastFrame) / 1000f).coerceIn(0f, 0.05f)
                 lastFrame = now
 
-                // 每隔一段时间看一眼传感器读数是否真的动过。
-                // 有传感器但读数恒定（模拟器、虚拟机）时跨度接近 0，
-                // 此时读数不可信，只能自己漂。一旦动过就永久信任它，
-                // 这样稳定握持在某个角度时判定不会失效。
+                // 读数为恒定值时视为不可信，改用自漂移；读数变化后持续采信。
                 if (now - lastSample > TILT_SAMPLE_WINDOW_MS) {
                     if (holder.hasEvent && (holder.maxSeen - holder.minSeen) > TILT_LIVE_SPAN) {
                         live = true
@@ -404,12 +371,6 @@ fun WaveAppIcon(onTap: () -> Unit) {
     }
 }
 
-/**
- * loadSelfIcon
- * (context: Context)
- * 作用：加载 SelfIcon
- * 备注：仅内部使用
- */
 private fun loadSelfIcon(context: Context) = try {
     context.packageManager.getApplicationIcon(BuildConfig.APPLICATION_ID)
 } catch (_: PackageManager.NameNotFoundException) {

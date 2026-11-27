@@ -1,5 +1,6 @@
 package com.neodhizuku.more.data.common.util
 
+import com.neodhizuku.more.BuildConfig
 import com.neodhizuku.more.NeoLog
 
 import org.json.JSONArray
@@ -52,19 +53,19 @@ object UpdateLinks {
      */
     const val OFFICIAL_VERSION_PATH: String = "/update.json"
 
-    /** GitHub 仓库里的版本清单 */
+    /** GitHub 仓库里的版本清单（保留兼容；当前优先走 [GITHUB_RELEASE_API]） */
     const val GITHUB_VERSION_JSON: String =
         "https://raw.githubusercontent.com/LixfineMo/NeoDhizuku/refs/heads/master/Update/verson.json"
+
+    /** GitHub Releases API：与 KernelSU 同源，取最新 release 的 tag / assets / body */
+    const val GITHUB_RELEASE_API: String =
+        "https://api.github.com/repos/LixfineMo/NeoDhizuku/releases/latest"
 
     /** 清单里没有下载地址时退回仓库主页 */
     const val REPO_HOME: String = "https://github.com/LixfineMo/NeoDhizuku"
 
-    /**
-     * GitHub 源是否出现在选择列表里。
-     * 仓库当前不可用，默认关掉；恢复时置为 true 即可让列表多出一项，
-     * 不用动任何界面代码。已经选了 GitHub 的用户不受影响，照旧能拉。
-     */
-    const val GITHUB_ENABLED: Boolean = false
+    /** GitHub 源出现在更新来源选择列表里 */
+    const val GITHUB_ENABLED: Boolean = true
 }
 
 /** 更新拉取来源。 */
@@ -72,19 +73,13 @@ enum class UpdateSource(val key: String) {
     /** 自建服务器，明文 HTTP，需配合 [UpdateConfig.allowInsecure] */
     Official("official"),
 
-    /** GitHub Raw */
+    /** GitHub Releases API */
     GitHub("github"),
 
     /** 用户自己填的地址 */
     Custom("custom");
 
     companion object {
-        /**
-         * of
-         * (key: String?)
-         * 作用：执行 of
-         * 备注：—
-         */
         fun of(key: String?): UpdateSource =
             entries.firstOrNull { it.key == key } ?: Official
 
@@ -111,7 +106,7 @@ data class UpdateConfig(
     /** 按来源算出最终地址；版本清单与 Build 都走它。 */
     val versionJsonUrl: String
         get() = when (source) {
-            UpdateSource.GitHub -> UpdateLinks.GITHUB_VERSION_JSON
+            UpdateSource.GitHub -> UpdateLinks.GITHUB_RELEASE_API
             UpdateSource.Custom -> UrlUtil.withDefaultPath(customUrl)
             UpdateSource.Official -> UrlUtil.withDefaultPath(officialBase)
         }
@@ -120,12 +115,6 @@ data class UpdateConfig(
 /** 地址处理。 */
 object UrlUtil {
 
-    /**
-     * hostOf
-     * (raw: String)
-     * 作用：拿掉协议、端口和路径，只留主机名。
-     * 备注：—
-     */
     fun hostOf(raw: String): String {
         val s = raw.trim()
         if (s.isBlank()) return ""
@@ -139,12 +128,6 @@ object UrlUtil {
         }
     }
 
-    /**
-     * baseOf
-     * (host: String, port: Int = UpdateLinks.OFFICIAL_PORT)
-     * 作用：主机名拼成基址，已经是 IPv6 的自动加方括号。
-     * 备注：—
-     */
     fun baseOf(host: String, port: Int = UpdateLinks.OFFICIAL_PORT): String {
         val h = host.trim().trim('[', ']')
         if (h.isBlank()) return ""
@@ -152,12 +135,6 @@ object UrlUtil {
         return "${UpdateLinks.OFFICIAL_SCHEME}://$wrapped:$port"
     }
 
-    /**
-     * withDefaultPath
-     * (raw: String, path: String = UpdateLinks.OFFICIAL_VERSION_PATH)
-     * 作用：补齐地址：没有协议就按明文 http 补，只有主机就补上清单路径。 手填的地址经常写成 `127.0.0.1:9000` 这种不带协议的写法，直接丢给 URL 会 连协议都认不出来；而只填主机的话，服务端收到的是根路径请求，拿不到清单。 已经带路径的（比如 `/update`）原样保留，不覆盖用户意图。
-     * 备注：—
-     */
     fun withDefaultPath(
         raw: String,
         path: String = UpdateLinks.OFFICIAL_VERSION_PATH
@@ -171,12 +148,6 @@ object UrlUtil {
         return s
     }
 
-    /**
-     * absolute
-     * (url: String, base: String)
-     * 作用：清单里可能是相对路径（服务端按来访地址下发），这里补成绝对地址。
-     * 备注：—
-     */
     fun absolute(url: String, base: String): String {
         val u = url.trim()
         if (u.isBlank()) return ""
@@ -197,50 +168,20 @@ object OfficialEndpoint {
     /** 探测超时，比清单读取短得多，只判断端口通不通。 */
     private const val PROBE_TIMEOUT_MS = 1_500
 
-    /**
-     * remember
-     * (host: String)
-     * 作用：执行 remember
-     * 备注：—
-     */
     fun remember(host: String) {
         if (host.isNotBlank()) cached = host.trim()
     }
 
-    /**
-     * forget
-     * ()
-     * 作用：执行 forget
-     * 备注：—
-     */
     fun forget() {
         cached = ""
     }
 
-    /**
-     * debugCachedHost
-     * ()
-     * 作用：调试用：读/写进程内的选中域名缓存。
-     * 备注：—
-     */
     fun debugCachedHost(): String = cached
 
-    /**
-     * setDebugCachedHost
-     * (host: String)
-     * 作用：设置 DebugCachedHost
-     * 备注：—
-     */
     fun setDebugCachedHost(host: String) {
         cached = host.trim()
     }
 
-    /**
-     * probe
-     * (host: String, port: Int = UpdateLinks.OFFICIAL_PORT)
-     * 作用：端口能不能连上；DNS 解析失败也算不通。
-     * 备注：—
-     */
     fun probe(host: String, port: Int = UpdateLinks.OFFICIAL_PORT): Boolean {
         val h = host.trim().trim('[', ']')
         if (h.isBlank()) return false
@@ -252,12 +193,6 @@ object OfficialEndpoint {
         }.getOrDefault(false)
     }
 
-    /**
-     * resolve
-     * (savedHost: String, port: Int = UpdateLinks.OFFICIAL_PORT, onPicked: (String) -> Unit = {})
-     * 作用：挑一个能用的官方域名。 先试记下来的那个，不通才逐个试列表；命中就回传给调用方存进设置， 下次启动直接用，不用每次都解析一轮。全不通时返回第一个，让上层按正常 失败流程处理，而不是在这里把错误吞掉。
-     * 备注：—
-     */
     fun resolve(
         savedHost: String,
         port: Int = UpdateLinks.OFFICIAL_PORT,
@@ -295,12 +230,6 @@ enum class UpdateChannel(val key: String) {
     Alpha("alpha");
 
     companion object {
-        /**
-         * of
-         * (key: String?)
-         * 作用：执行 of
-         * 备注：—
-         */
         fun of(key: String?): UpdateChannel? =
             entries.firstOrNull { it.key.equals(key, ignoreCase = true) }
     }
@@ -323,7 +252,9 @@ data class UpdateInfo(
     /** 构建日期，形如 20261010；用于 Build 通道比较，无则为 0 */
     val date: Int = 0,
     /** 清单里的"最新版本链接"，下载地址为空时退回它 */
-    val latestUrl: String = ""
+    val latestUrl: String = "",
+    /** GitHub Release 的 body 直接内联，不必再发一次网络请求 */
+    val inlineChangelog: String = ""
 ) {
     /** 非正式版本：alpha、beta 与灰度都算。 */
     val isPreRelease: Boolean get() = isAlpha || isBeta || isGrayRelease
@@ -335,14 +266,10 @@ data class UpdateInfo(
 /** 一次拉到的完整清单。 */
 data class UpdateManifest(
     val channels: Map<UpdateChannel, UpdateInfo>,
-    val latestUrl: String
+    val latestUrl: String,
+    /** GitHub Release 没有可信的 versionCode，按版本名比较 */
+    val versionBased: Boolean = false
 ) {
-    /**
-     * get
-     * (channel: UpdateChannel)
-     * 作用：读取
-     * 备注：—
-     */
     fun get(channel: UpdateChannel): UpdateInfo? = channels[channel]
 }
 
@@ -378,17 +305,14 @@ sealed interface BuildResult {
 
 object UpdateChecker {
 
-    /**
-     * fetch
-     * (config: UpdateConfig, onHostPicked: (String) -> Unit = {})
-     * 作用：取版本清单。 字段类型不保证一致 —— `isAlpha` 一类的标记在仓库里是字符串 `"true"`， 版本号也可能是字符串，所以统一按容错方式读；读不出来就当作 0 / false， 宁可判成"无更新"也不能因为解析问题弹个假更新。
-     * 备注：—
-     */
     fun fetch(
         config: UpdateConfig,
         onHostPicked: (String) -> Unit = {}
     ): UpdateManifest? = runCatching {
         val resolved = resolveOfficial(config, onHostPicked)
+        if (resolved.source == UpdateSource.GitHub) {
+            return fetchGitHubManifest(resolved)
+        }
         val url = resolved.versionJsonUrl
         if (url.isBlank()) {
             NeoLog.w(NeoLog.UI) { "更新：清单地址为空" }
@@ -406,11 +330,81 @@ object UpdateChecker {
     }.getOrNull()
 
     /**
-     * fetchChangelog
-     * (url: String, config: UpdateConfig)
-     * 作用：取更新日志正文；地址为空或取不到都返回空串。
-     * 备注：—
+     * GitHub Releases：仿 KernelSU 的 checkNewVersion，直接读 /releases/latest。
+     * tag_name 作版本名，assets 里的 apk 作下载地址，body 直接当更新日志，
+     * 不依赖仓库里的版本清单文件，也不经过任何自建服务器。
      */
+    private fun fetchGitHubManifest(config: UpdateConfig): UpdateManifest? {
+        val url = config.versionJsonUrl
+        if (!isUrlAllowed(url, config.allowInsecure)) return null
+        NeoLog.i(NeoLog.UI) { "更新：拉取 GitHub Release $url" }
+        val text = getText(url, config.timeoutMs) ?: return null
+        val json = JSONObject(text)
+        if (json.optBoolean("draft", false)) return null
+
+        val tag = json.optString("tag_name").trim()
+            .ifBlank { json.optString("name").trim() }
+        val version = tag.removePrefix("v").removePrefix("V").ifBlank { tag }
+        val htmlUrl = json.optString("html_url").trim()
+        val body = json.optString("body").trim()
+        val prerelease = json.optBoolean("prerelease", false)
+
+        var apkUrl = ""
+        var versionCode = 0
+        val assets = json.optJSONArray("assets")
+        if (assets != null) {
+            var bestCode = 0
+            for (i in 0 until assets.length()) {
+                val asset = assets.optJSONObject(i) ?: continue
+                val name = asset.optString("name").trim()
+                if (!name.endsWith(".apk", ignoreCase = true)) continue
+                val code = githubVersionCode(name, tag)
+                if (code >= bestCode) {
+                    bestCode = code
+                    apkUrl = asset.optString("browser_download_url").trim()
+                }
+            }
+            versionCode = bestCode
+        }
+        if (versionCode <= 0) versionCode = githubVersionCode(tag, tag)
+        if (apkUrl.isBlank()) apkUrl = htmlUrl.ifBlank { UpdateLinks.REPO_HOME }
+
+        val info = UpdateInfo(
+            version = version,
+            versionCode = versionCode,
+            apkUrl = apkUrl,
+            changelogUrl = "",
+            isAlpha = false,
+            isBeta = prerelease,
+            isGrayRelease = false,
+            channel = UpdateChannel.Release,
+            date = 0,
+            latestUrl = htmlUrl,
+            inlineChangelog = body
+        )
+        return UpdateManifest(
+            channels = linkedMapOf(UpdateChannel.Release to info),
+            latestUrl = htmlUrl,
+            versionBased = true
+        )
+    }
+
+    /** 只认明确标注的 versionCode；语义版本 tag 交给版本名比较，不硬凑数字 */
+    private fun githubVersionCode(name: String, tag: String): Int {
+        val patterns = listOf(
+            Regex("""[-_](\d+)\.apk$""", RegexOption.IGNORE_CASE),
+            Regex("""(?:versionCode|code)[=_-]?(\d+)""", RegexOption.IGNORE_CASE),
+            Regex("""[-_](\d+)[-_]""")
+        )
+        for (re in patterns) {
+            val v = re.find(name)?.groupValues?.get(1)?.toIntOrNull()
+            if (v != null && v > 0) return v
+        }
+        val explicit = Regex("""(?:versionCode|code)[=_-]?(\d+)""", RegexOption.IGNORE_CASE)
+            .find(tag)?.groupValues?.get(1)?.toIntOrNull()
+        return if (explicit != null && explicit > 0) explicit else 0
+    }
+
     fun fetchChangelog(url: String, config: UpdateConfig): String {
         if (url.isBlank()) return ""
         if (!isUrlAllowed(url, config.allowInsecure)) return ""
@@ -441,14 +435,17 @@ object UpdateChecker {
             listOf(UpdateChannel.Release)
         }
 
+        fun newer(info: UpdateInfo): Boolean =
+            isNewer(info, currentCode, manifest.versionBased)
+
         val candidates = pool.mapNotNull { manifest.get(it) }
-            .filter { it.versionCode > currentCode }
+            .filter { newer(it) }
         if (candidates.isEmpty()) {
-            // 三个通道都没有比本地新的版本时，若非正式通道里有新版，仍提示被挡下
+            // 三个通道都没有比本地新的版本时，非正式通道的新版仍记录为被挡下
             val blocked = manifest.channels
                 .filterKeys { it != UpdateChannel.Release }
                 .values
-                .filter { it.versionCode > currentCode }
+                .filter { newer(it) }
                 .maxByOrNull { it.versionCode }
             return if (blocked != null && !allowPreRelease) {
                 UpdateResult.PreReleaseBlocked(blocked)
@@ -461,21 +458,44 @@ object UpdateChecker {
         if (best.isPreRelease && !allowPreRelease) {
             return UpdateResult.PreReleaseBlocked(best)
         }
-        val changelog = fetchChangelog(best.changelogUrl, config)
+        val changelog = best.inlineChangelog.ifBlank {
+            fetchChangelog(best.changelogUrl, config)
+        }
         return UpdateResult.Available(best, changelog)
     }
 
     /**
-     * fetchLatestBuild
-     * (config: UpdateConfig, onHostPicked: (String) -> Unit = {})
-     * 作用：从服务器拉最新 Build。 读的是**同一份**版本清单（[UpdateConfig.versionJsonUrl]）里的 `build` 节点， 读同一份版本清单，只比日期号（形如 20261010），不比 versionCode —— 同一天的多个构建版本号可能倒着来，日期才是唯一的先后依据。
-     * 备注：—
+     * GitHub Release 的 tag 与本地 versionCode 未必同量纲（例如 tag 是 0.11.0，
+     * 本地 code 是 26）。code 可信时按 code 比；不可信时再按版本名逐段比数字，
+     * 这样 apk 文件名不带 code 也不会漏报更新。
      */
+    private fun isNewer(info: UpdateInfo, currentCode: Int, versionBased: Boolean): Boolean {
+        if (info.versionCode > currentCode) return true
+        if (!versionBased) return false
+        return compareVersionName(info.version, BuildConfig.VERSION_NAME) > 0
+    }
+
+    private fun compareVersionName(a: String, b: String): Int {
+        fun parts(s: String): List<Int> =
+            Regex("""\d+""").findAll(s).map { it.value.toIntOrNull() ?: 0 }.toList()
+        val x = parts(a)
+        val y = parts(b)
+        for (i in 0 until maxOf(x.size, y.size)) {
+            val l = x.getOrElse(i) { 0 }
+            val r = y.getOrElse(i) { 0 }
+            if (l != r) return l - r
+        }
+        return 0
+    }
+
     fun fetchLatestBuild(
         config: UpdateConfig,
         onHostPicked: (String) -> Unit = {}
     ): BuildResult = runCatching {
         val resolved = resolveOfficial(config, onHostPicked)
+        if (resolved.source == UpdateSource.GitHub) {
+            return BuildResult.Failed("github")
+        }
         val url = resolved.versionJsonUrl
         if (!isUrlAllowed(url, resolved.allowInsecure)) {
             NeoLog.w(NeoLog.UI) { "构建：已拒绝不安全的地址 $url" }
@@ -493,23 +513,11 @@ object UpdateChecker {
         NeoLog.w(NeoLog.UI) { "构建：读取索引失败：${it.message}" }
     }.getOrDefault(BuildResult.Failed(null))
 
-    /**
-     * isUrlAllowed
-     * (url: String, allowInsecure: Boolean)
-     * 作用：明文地址默认拒绝；开了开关才放行。
-     * 备注：—
-     */
     fun isUrlAllowed(url: String, allowInsecure: Boolean): Boolean {
         if (allowInsecure) return true
         return url.startsWith("https://", ignoreCase = true)
     }
 
-    /**
-     * parseManifest
-     * (json: JSONObject, base: String = "")
-     * 作用：解析清单。 三种写法都认，见类注释。解析不出来返回空清单而不是抛异常， 让上层统一走"检测失败"，避免把解析问题显示成"发现新版本"。
-     * 备注：—
-     */
     fun parseManifest(json: JSONObject, base: String = ""): UpdateManifest {
         val latestUrl = UrlUtil.absolute(
             json.optString("latest").trim()
@@ -534,12 +542,6 @@ object UpdateChecker {
         return UpdateManifest(channels, latestUrl)
     }
 
-    /**
-     * resolveOfficial
-     * (config: UpdateConfig, onHostPicked: (String) -> Unit)
-     * 作用：官方源才需要选域名；用户在调试页填了自己的地址（内网 IP 之类）就照用， 不做探测 —— 探测自家局域网没有任何意义，还会把连接拖慢。
-     * 备注：仅内部使用
-     */
     private fun resolveOfficial(
         config: UpdateConfig,
         onHostPicked: (String) -> Unit
@@ -555,12 +557,6 @@ object UpdateChecker {
         return config.copy(officialBase = UrlUtil.baseOf(host))
     }
 
-    /**
-     * linkBaseOf
-     * (config: UpdateConfig)
-     * 作用：清单里的相对地址要按这个基址补全，下载才不会绕到公网。
-     * 备注：仅内部使用
-     */
     private fun linkBaseOf(config: UpdateConfig): String = when (config.source) {
         UpdateSource.Official -> config.officialBase
         UpdateSource.Custom -> {
@@ -572,12 +568,6 @@ object UpdateChecker {
         UpdateSource.GitHub -> ""
     }
 
-    /**
-     * portOf
-     * (noScheme: String)
-     * 作用：执行 portOf
-     * 备注：仅内部使用
-     */
     private fun portOf(noScheme: String): Int {
         val hostPart = noScheme.substringBefore('/')
         val tail = if (hostPart.startsWith("[")) {
@@ -588,12 +578,6 @@ object UpdateChecker {
         return tail.toIntOrNull() ?: UpdateLinks.OFFICIAL_PORT
     }
 
-    /**
-     * parseEntry
-     * (json: JSONObject, latestUrl: String, base: String)
-     * 作用：解析 Entry
-     * 备注：仅内部使用
-     */
     private fun parseEntry(json: JSONObject, latestUrl: String, base: String): UpdateInfo? {
         val hasAny = json.has("version") || json.has("versionCode") || json.has("apkUrl")
         if (!hasAny) return null
@@ -668,12 +652,6 @@ object UpdateChecker {
         return result
     }
 
-    /**
-     * buildEntry
-     * (obj: JSONObject, date: Int)
-     * 作用：构建 Entry
-     * 备注：仅内部使用
-     */
     private fun buildEntry(obj: JSONObject, date: Int): BuildEntry = BuildEntry(
         date = date,
         version = obj.optString("version").trim(),
@@ -682,12 +660,6 @@ object UpdateChecker {
             .ifBlank { obj.optString("url").trim() }
     )
 
-    /**
-     * getText
-     * (url: String, timeoutMs: Int)
-     * 作用：读取 Text
-     * 备注：仅内部使用
-     */
     private fun getText(url: String, timeoutMs: Int): String? {
         val connection = URL(url).openConnection() as HttpURLConnection
         return try {
@@ -706,12 +678,6 @@ object UpdateChecker {
         }
     }
 
-    /**
-     * optInt
-     * (json: JSONObject, key: String)
-     * 作用：执行 optInt
-     * 备注：仅内部使用
-     */
     private fun optInt(json: JSONObject, key: String): Int {
         val value = json.opt(key) ?: return 0
         return when (value) {
@@ -721,12 +687,6 @@ object UpdateChecker {
         }
     }
 
-    /**
-     * optFlag
-     * (json: JSONObject, key: String)
-     * 作用：布尔标记容错：可能是 true / "true" / 1。
-     * 备注：仅内部使用
-     */
     private fun optFlag(json: JSONObject, key: String): Boolean {
         val value = json.opt(key) ?: return false
         return when (value) {

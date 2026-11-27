@@ -59,24 +59,40 @@ public class AndroidM extends Hook {
     // 查询面
 
     private void hookIsOwner() {
-        XC_MethodHook hook = new XC_MethodHook() {
+        XC_MethodHook deviceHook = new XC_MethodHook() {
             @Override protected void beforeHookedMethod(MethodHookParam p) throws Throwable {
                 super.beforeHookedMethod(p);
-                if (p == null || p.args.length == 0) return;
-                DhizukuAPI.whenGranted(() -> {
-                    String owner = DhizukuAPI.getServerPackageName();
-                    if (owner != null) p.args[0] = owner;      // 查"真 DO 是不是 DO" -> true
-                    return null;
-                });
+                replaceOwnerArg(p);
             }
             @Override protected void afterHookedMethod(MethodHookParam p) throws Throwable {
                 super.afterHookedMethod(p);
                 if (config.forceOwnerTrue && DhizukuAPI.getServerPackageName() != null)
-                    p.setResult(true);                          // 兜底：始终 true
+                    p.setResult(true);
             }
         };
-        hookReal(DevicePolicyManager.class, "isDeviceOwnerApp", new Class<?>[]{String.class}, hook);
-        hookReal(DevicePolicyManager.class, "isProfileOwnerApp", new Class<?>[]{String.class}, hook);
+        // profile 查询返回 false，避免身份被判定为资料所有者。
+        XC_MethodHook profileHook = new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) throws Throwable {
+                super.beforeHookedMethod(p);
+                replaceOwnerArg(p);
+            }
+            @Override protected void afterHookedMethod(MethodHookParam p) throws Throwable {
+                super.afterHookedMethod(p);
+                if (config.forceOwnerTrue && DhizukuAPI.getServerPackageName() != null)
+                    p.setResult(false);
+            }
+        };
+        hookReal(DevicePolicyManager.class, "isDeviceOwnerApp", new Class<?>[]{String.class}, deviceHook);
+        hookReal(DevicePolicyManager.class, "isProfileOwnerApp", new Class<?>[]{String.class}, profileHook);
+    }
+
+    private void replaceOwnerArg(XC_MethodHook.MethodHookParam p) {
+        if (p == null || p.args.length == 0) return;
+        DhizukuAPI.whenGranted(() -> {
+            String owner = DhizukuAPI.getServerPackageName();
+            if (owner != null) p.args[0] = owner;
+            return null;
+        });
     }
 
     private static Object[] buildArgs(Class<?>[] args, XC_MethodHook hook) {
@@ -153,18 +169,28 @@ public class AndroidM extends Hook {
             String[] names = {"isDeviceOwner", "isProfileOwner", "isDeviceOwnerApp",
                     "getDeviceOwnerComponentOnAnyUser", "getProfileOwner"};
             for (String n : names) {
+                final String methodName = n;
                 try {
                     for (Method m : DevicePolicyManager.class.getDeclaredMethods()) {
-                        if (!m.getName().equals(n) || m.getParameterTypes().length != 0) continue;
+                        if (!m.getName().equals(methodName) || m.getParameterTypes().length != 0) continue;
+                        final Class<?> returnType = m.getReturnType();
                         XposedBridge.hookMethod(m, new XC_MethodHook() {
                             @Override protected void afterHookedMethod(MethodHookParam p) throws Throwable {
                                 super.afterHookedMethod(p);
-                                if (config.forceOwnerTrue && p.thisObject != null
-                                        && DhizukuAPI.getServerPackageName() != null) p.setResult(true);
+                                if (!config.forceOwnerTrue || p.thisObject == null
+                                        || DhizukuAPI.getServerPackageName() == null) return;
+                                if (returnType == boolean.class || returnType == Boolean.class) {
+                                    if (methodName.startsWith("isProfileOwner")) p.setResult(false);
+                                    else if (methodName.startsWith("isDeviceOwner")) p.setResult(true);
+                                } else if (returnType == ComponentName.class
+                                        && methodName.contains("DeviceOwner")) {
+                                    ComponentName owner = DhizukuAPI.getServerComponentName();
+                                    if (owner != null) p.setResult(owner);
+                                }
                             }
                         });
                     }
-                } catch (Throwable t) { HookLog.w("hidden owner query " + n + ": " + t); }
+                } catch (Throwable t) { HookLog.w("hidden owner query " + methodName + ": " + t); }
             }
         }
     }

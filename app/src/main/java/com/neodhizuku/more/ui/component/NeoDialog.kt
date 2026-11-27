@@ -31,12 +31,6 @@ import top.yukonga.miuix.kmp.basic.Card as MiuixCard
 import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-/**
- * NeoAlertDialog
- * (onDismissRequest: () -> Unit, confirmButton: @Composable () -> Unit, modifier: Modifier = Modifier, dismissButton: @Composable (() -> Unit)? = null, icon: @Composable (() -> Unit)? = null, title: @Composable (() -> Unit)? = null, text: @Composable (() -> Unit)? = null, shape: Shape = AlertDialogDefaults.shape, containerColor: Color = AlertDialogDefaults.containerColor, iconContentColor: Color = AlertDialogDefaults.iconContentColor, titleContentColor: Color = AlertDialogDefaults.titleContentColor, textContentColor: Color = AlertDialogDefaults.textContentColor, tonalElevation: Dp = AlertDialogDefaults.TonalElevation, properties: DialogProperties = DialogProperties())
- * 作用：全应用统一的确认弹窗。原版引擎原样转发 Material3；miuix 引擎用组件库的 Card 做大圆角容器，并把配色灌回 MaterialTheme，弹窗里的文字与按钮也跟着走。
- * 备注：Compose 组件
- */
 @Composable
 fun NeoAlertDialog(
     onDismissRequest: () -> Unit,
@@ -142,12 +136,6 @@ fun NeoAlertDialog(
     }
 }
 
-/**
- * NeoDialog
- * (onDismissRequest: () -> Unit, properties: DialogProperties = DialogProperties(), content: @Composable () -> Unit)
- * 作用：全屏 / 自定义内容弹窗，miuix 引擎下把主题色灌回内容树。
- * 备注：Compose 组件
- */
 @Composable
 fun NeoDialog(
     onDismissRequest: () -> Unit,
