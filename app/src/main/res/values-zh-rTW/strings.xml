@@ -813,4 +813,22 @@
     <string name="layout_card_badges">狀態徽章</string>
     <string name="app_config_template_title">APP 設定範本</string>
     <string name="app_config_template_entry_desc">新增與管理自訂範本，可在應用程式詳情頁選用</string>
+    <string name="template_edit_title">編輯範本</string>
+    <string name="template_edit_rules">介面規則</string>
+    <string name="template_edit_save">儲存</string>
+    <string name="template_edit_all_on">全部允許</string>
+    <string name="template_edit_all_off">全部拒絕</string>
+    <string name="api_config_section">介面配置</string>
+    <string name="biometric_protection">生物辨識保護</string>
+    <string name="biometric_protection_desc">對選取的操作要求生物辨識或裝置憑證。憑證不可用時仍可開啟本應用程式。</string>
+    <string name="biometric_title">解鎖 NeoDhizuku</string>
+    <string name="biometric_subtitle">請驗證以繼續</string>
+    <string name="biometric_consent_text">啟用後若無法使用生物辨識或裝置憑證，可能無法開啟 NeoDhizuku，可能需要清除應用程式資料。是否繼續？</string>
+    <string name="biometric_unavailable">未設定生物辨識或裝置憑證，請先在系統設定中設定螢幕鎖定。</string>
+    <string name="biometric_scopes_section">保護的操作</string>
+    <string name="biometric_scope_open">開啟本應用程式</string>
+    <string name="biometric_scope_grant">授權應用程式</string>
+    <string name="biometric_scope_wipe">確認清除資料</string>
+    <string name="hide_daemon_notification">隱藏守護程式通知</string>
+    <string name="hide_daemon_notification_desc">不顯示常駐通知執行。Android 可能在背景停止服務，服務重新啟動前可能無回應。</string>
 </resources>

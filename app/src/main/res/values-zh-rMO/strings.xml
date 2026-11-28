@@ -890,4 +890,22 @@
     <string name="layout_card_badges">状态徽标喵</string>
     <string name="app_config_template_title">APP 配置模板喵</string>
     <string name="app_config_template_entry_desc">新建与管理自定义模板喵，应用详情页内可选小鱼干喵</string>
+    <string name="template_edit_title">编辑模板喵</string>
+    <string name="template_edit_rules">接口规则喵</string>
+    <string name="template_edit_save">保存喵</string>
+    <string name="template_edit_all_on">全部允许喵</string>
+    <string name="template_edit_all_off">全部拒绝喵</string>
+    <string name="api_config_section">接口配置喵</string>
+    <string name="biometric_protection">生物识别保护喵</string>
+    <string name="biometric_protection_desc">对选中的操作要求生物识别或设备凭据喵。凭据不可用时仍可打开本应用喵。</string>
+    <string name="biometric_title">解锁 NeoDhizuku喵</string>
+    <string name="biometric_subtitle">请验证以继续喵</string>
+    <string name="biometric_consent_text">启用后若无法使用生物识别或设备凭据，可能无法打开 NeoDhizuku喵，可能需要清除应用数据喵。是否继续喵？</string>
+    <string name="biometric_unavailable">未设置生物识别或设备凭据喵，请先在系统设置中设置屏幕锁定喵。</string>
+    <string name="biometric_scopes_section">保护的操作喵</string>
+    <string name="biometric_scope_open">打开本应用喵</string>
+    <string name="biometric_scope_grant">授予应用权限喵</string>
+    <string name="biometric_scope_wipe">确认清除数据喵</string>
+    <string name="hide_daemon_notification">隐藏守护进程通知喵</string>
+    <string name="hide_daemon_notification_desc">不显示常驻通知运行喵。Android 可能在后台停止服务，服务重新启动前可能无响应喵。</string>
 </resources>

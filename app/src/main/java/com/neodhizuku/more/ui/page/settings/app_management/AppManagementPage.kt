@@ -28,6 +28,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
@@ -126,7 +127,8 @@ private fun ItemsWidget(
         items(viewModel.state.data, key = { it.applicationInfo.uid }) {
             ItemWidget(
                 data = it,
-                onOpenDetail = onOpenDetail
+                onOpenDetail = onOpenDetail,
+                onToggle = { enabled -> viewModel.setEnabled(it.applicationInfo.uid, enabled) }
             )
         }
     }
@@ -135,7 +137,8 @@ private fun ItemsWidget(
 @Composable
 private fun LazyItemScope.ItemWidget(
     data: AppManagementViewData,
-    onOpenDetail: (Int, String) -> Unit
+    onOpenDetail: (Int, String) -> Unit,
+    onToggle: (Boolean) -> Unit
 ) {
     val applicationInfo = data.applicationInfo
     val packageName = applicationInfo.packageName
@@ -182,15 +185,24 @@ private fun LazyItemScope.ItemWidget(
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontWeight = FontWeight.Medium
                             ),
-                            color = if (data.blocked) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                            else MaterialTheme.colorScheme.onSurface,
+                            color = when {
+                                data.blocked -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                                !data.enabled -> MaterialTheme.colorScheme.onSurfaceVariant
+                                else -> MaterialTheme.colorScheme.onSurface
+                            },
                             modifier = Modifier.weight(1f, fill = false)
                         )
                         // 药丸照常显示：完全体授权标识不随卡片改版移除。
                         if (data.fullAccess) FullAccessBadge()
                     }
                     Spacer(modifier = Modifier.height(4.dp))
-                    ClientApiVersionBadge(version = version)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        ClientApiVersionBadge(version = version)
+                        ClientApiBadge(version = version)
+                    }
                     Text(
                         packageName,
                         style = MaterialTheme.typography.bodySmall,
@@ -199,10 +211,18 @@ private fun LazyItemScope.ItemWidget(
                     )
                 }
 
-                ClientApiBadge(
-                    version = version,
-                    modifier = Modifier.align(Alignment.Top)
-                )
+                // 开关区域消费点击，避免快速开关时连带进入详细配置页。
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterVertically)
+                        .clickable(indication = null, interactionSource = null) { }
+                ) {
+                    Switch(
+                        checked = data.enabled,
+                        onCheckedChange = onToggle,
+                        enabled = !data.blocked
+                    )
+                }
             }
 
             // 屏蔽状态只做展示，实际操作移到详细配置页。

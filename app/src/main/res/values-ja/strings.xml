@@ -813,4 +813,22 @@
     <string name="layout_card_badges">ステータスバッジ</string>
     <string name="app_config_template_title">アプリ設定テンプレート</string>
     <string name="app_config_template_entry_desc">カスタムテンプレートの作成・管理。各アプリの詳細ページで選択します</string>
+    <string name="template_edit_title">テンプレートを編集</string>
+    <string name="template_edit_rules">API 規則</string>
+    <string name="template_edit_save">保存</string>
+    <string name="template_edit_all_on">すべて許可</string>
+    <string name="template_edit_all_off">すべて拒否</string>
+    <string name="api_config_section">API 設定</string>
+    <string name="biometric_protection">生体認証保護</string>
+    <string name="biometric_protection_desc">選択した操作に生体認証または画面ロックを要求します。認証情報が使えない場合はアプリを開けます。</string>
+    <string name="biometric_title">NeoDhizuku をロック解除</string>
+    <string name="biometric_subtitle">認証して続行</string>
+    <string name="biometric_consent_text">有効化後に生体認証または画面ロックを使えなくなると、NeoDhizuku を開けなくなる場合があります。アプリデータの消去が必要になることがあります。続けますか？</string>
+    <string name="biometric_unavailable">生体認証または画面ロックが設定されていません。システム設定で画面ロックを設定してください。</string>
+    <string name="biometric_scopes_section">保護する操作</string>
+    <string name="biometric_scope_open">アプリを開く</string>
+    <string name="biometric_scope_grant">アプリへの権限付与</string>
+    <string name="biometric_scope_wipe">データ消去の確認</string>
+    <string name="hide_daemon_notification">常駐通知を隠す</string>
+    <string name="hide_daemon_notification_desc">常駐通知を表示せずに動作します。Android がバックグラウンドでサービスを停止する場合があり、再起動まで応答しないことがあります。</string>
 </resources>

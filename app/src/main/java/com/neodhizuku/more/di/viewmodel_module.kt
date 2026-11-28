@@ -2,7 +2,9 @@ package com.neodhizuku.more.di
 
 import com.neodhizuku.more.ui.page.settings.about.AboutViewModel
 import com.neodhizuku.more.ui.page.settings.apipolicy.ApiPolicyViewModel
+import com.neodhizuku.more.ui.page.settings.apptemplate.TemplateEditViewModel
 import com.neodhizuku.more.ui.page.settings.apptemplate.TemplateManageViewModel
+import com.neodhizuku.more.ui.page.settings.biometric.BiometricViewModel
 import com.neodhizuku.more.ui.page.settings.activate.ActivateViewModel
 import com.neodhizuku.more.ui.page.settings.app_management.AppManagementViewModel
 import com.neodhizuku.more.ui.page.settings.app_management.AppDetailViewModel
@@ -72,6 +74,12 @@ val viewModelModule = module {
     }
     viewModel {
         TemplateManageViewModel()
+    }
+    viewModel {
+        TemplateEditViewModel()
+    }
+    viewModel {
+        BiometricViewModel()
     }
     viewModel {
         RuntimeParamViewModel()

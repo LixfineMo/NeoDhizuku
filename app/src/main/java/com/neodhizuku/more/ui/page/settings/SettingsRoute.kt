@@ -14,11 +14,17 @@ sealed class SettingsRoute(val route: String) {
     data object CallLog : SettingsRoute("call_log")
     data object Settings : SettingsRoute("settings")
     data object Security : SettingsRoute("security")
+    /** 生物识别保护：从设置页「服务」板块进入 */
+    data object Biometric : SettingsRoute("biometric")
     data object Whitelist : SettingsRoute("whitelist")
     /** 单项接口配置：逐个接口决定每个应用能用到哪一步 */
     data object ApiPolicy : SettingsRoute("api_policy")
     /** 全局 APP 配置模板：共享服务页进入 */
     data object AppConfigTemplate : SettingsRoute("app_config_template")
+    /** 自定义模板编辑：逐项接口规则与三项总开关 */
+    data object AppConfigTemplateEdit : SettingsRoute("app_config_template_edit/{id}") {
+        fun route(id: String) = "app_config_template_edit/$id"
+    }
     /** DAX 化 Xposed 模块：作用域与行为配置 */
     data object HookConfig : SettingsRoute("hook_config")
     /** 系统框架接管后的应用管理 */

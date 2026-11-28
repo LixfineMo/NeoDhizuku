@@ -897,4 +897,22 @@
     <string name="layout_card_badges">Status badges</string>
     <string name="app_config_template_title">App config templates</string>
     <string name="app_config_template_entry_desc">Create and manage custom templates; pick one per app in its detail page</string>
+    <string name="template_edit_title">Edit template</string>
+    <string name="template_edit_rules">API rules</string>
+    <string name="template_edit_save">Save</string>
+    <string name="template_edit_all_on">Enable all</string>
+    <string name="template_edit_all_off">Disable all</string>
+    <string name="api_config_section">API configuration</string>
+    <string name="biometric_protection">Biometric protection</string>
+    <string name="biometric_protection_desc">Require biometrics or the device credential for selected actions. If no credential is available, the app remains accessible.</string>
+    <string name="biometric_title">Unlock NeoDhizuku</string>
+    <string name="biometric_subtitle">Authenticate to continue</string>
+    <string name="biometric_consent_text">If you lose access to your biometrics or device credential after enabling this, you may no longer be able to open NeoDhizuku. Clearing app data may be required. Continue at your own risk?</string>
+    <string name="biometric_unavailable">No biometric or device credential is set up. Set a screen lock in system settings first.</string>
+    <string name="biometric_scopes_section">Protected actions</string>
+    <string name="biometric_scope_open">Opening the app</string>
+    <string name="biometric_scope_grant">Granting app access</string>
+    <string name="biometric_scope_wipe">Confirming data wipe</string>
+    <string name="hide_daemon_notification">Hide daemon notification</string>
+    <string name="hide_daemon_notification_desc">Run without the persistent notification. Android may stop the service in the background; it may become unresponsive until restarted.</string>
 </resources>

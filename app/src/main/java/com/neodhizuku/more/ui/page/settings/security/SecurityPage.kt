@@ -122,6 +122,13 @@ fun SecurityPage(
                             checked = viewModel.state.strictServiceCheck,
                             onCheckedChange = viewModel::setStrictServiceCheck
                         )
+                        androidx.compose.material3.HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                        SwitchEntry(
+                            title = stringResource(R.string.hide_daemon_notification),
+                            desc = stringResource(R.string.hide_daemon_notification_desc),
+                            checked = viewModel.state.daemonNotificationHidden,
+                            onCheckedChange = viewModel::setDaemonNotificationHidden
+                        )
                     }
                 }
             }
@@ -221,6 +228,14 @@ fun SecurityPage(
                         }
                     }
                 }
+            }
+
+            item("api_config_title") {
+                Text(
+                    stringResource(R.string.api_config_section),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
 
             item("global_api_card") {

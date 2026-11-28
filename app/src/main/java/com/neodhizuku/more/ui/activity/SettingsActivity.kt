@@ -11,7 +11,6 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.text.method.LinkMovementMethod
 import android.widget.TextView
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
@@ -28,6 +27,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
@@ -35,9 +36,13 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.text.HtmlCompat
+import androidx.fragment.app.FragmentActivity
 import com.neodhizuku.more.NeoDhizuku
 import com.neodhizuku.more.R
+import com.neodhizuku.more.data.common.util.BiometricAuth
+import com.neodhizuku.more.data.common.util.BiometricScope
 import com.neodhizuku.more.data.common.util.asFlow
+import com.neodhizuku.more.data.settings.repo.SettingsRepo
 import com.neodhizuku.more.ui.page.settings.SettingsPage
 import com.neodhizuku.more.ui.theme.DhizukuTheme
 import com.neodhizuku.more.ui.theme.LocalUiEngine
@@ -45,9 +50,10 @@ import com.neodhizuku.more.ui.theme.ThemeConfig
 import com.neodhizuku.more.ui.theme.UiEngineStore
 import com.neodhizuku.more.ui.util.RecentsVisibility
 import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 import androidx.core.net.toUri
 
-class SettingsActivity : ComponentActivity(), KoinComponent {
+class SettingsActivity : FragmentActivity(), KoinComponent {
     private val appPrefs by lazy {
         getSharedPreferences("app", MODE_PRIVATE)
     }
@@ -58,10 +64,16 @@ class SettingsActivity : ComponentActivity(), KoinComponent {
 
     private lateinit var stringLauncher: ActivityResultLauncher<String>
 
+    private val settingsRepo by inject<SettingsRepo>()
+
+    private var unlocked by mutableStateOf(false)
+
+    private var authenticating = false
+
     /** 电池优化弹窗只在首次（用户未曾处理过）时引导一次 */
     private val batteryPromptShownKey = "battery_optimization_prompted"
 
-    // 语言必须在界面建立之前套上，否则切换后要等下次冷启动才生效。
+    // 语言必须在界面建立前套上，切换后才不用等下次冷启动。
     // 放在这里而不是 onCreate 里创建 Context，是因为 attachBaseContext
     // 是唯一早于资源加载的时机。
     override fun attachBaseContext(newBase: android.content.Context) {
@@ -73,7 +85,7 @@ class SettingsActivity : ComponentActivity(), KoinComponent {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
 
-        // ActivityResultLauncher 必须在 Activity 进入 CREATED 之前注册，
+        // ActivityResultLauncher 必须在 Activity 进入 CREATED 前注册，
         // 放在 setContent 之后的话，部分 androidx 版本会直接抛 IllegalStateException。
         if (NeoDhizuku.on(NeoDhizuku.FixLauncherRegisterOrder)) {
             stringLauncher = registerForActivityResult(RequestPermission()) { _: Boolean -> }
@@ -95,9 +107,33 @@ class SettingsActivity : ComponentActivity(), KoinComponent {
                 RequestPermission()
             ) { _: Boolean -> }
         }
+        requestUnlock()
         requestPostNotificationPermission()
         requestIgnoreBatteryOptimization()
         RecentsVisibility.apply(this, ThemeConfig.getHideFromRecents(this))
+    }
+
+    private fun requestUnlock() {
+        val active = runCatching {
+            settingsRepo.isBiometricEnabled &&
+                BiometricScope.enabled(settingsRepo.biometricScopes, BiometricScope.OPEN)
+        }.getOrDefault(false)
+        if (!active || !BiometricAuth.canProtect(this)) {
+            unlocked = true
+            return
+        }
+        authenticating = true
+        BiometricAuth.prompt(this) { result ->
+            authenticating = false
+            if (result == BiometricAuth.RESULT_AUTHENTICATED) unlocked = true
+            else finish()
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (authenticating) return
+        if (!unlocked) finish()
     }
 
     // 从多任务返回、或在设置里刚改过开关，都要重新套一次：
@@ -146,8 +182,10 @@ class SettingsActivity : ComponentActivity(), KoinComponent {
     private fun AppRoot() {
         DhizukuTheme {
             Surface(modifier = Modifier.fillMaxSize()) {
-                AgreementDialog()
-                SettingsPage(windowInsets = WindowInsets.safeDrawing)
+                if (unlocked) {
+                    AgreementDialog()
+                    SettingsPage(windowInsets = WindowInsets.safeDrawing)
+                }
             }
         }
     }

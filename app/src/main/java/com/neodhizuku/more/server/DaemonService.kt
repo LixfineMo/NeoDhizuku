@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
@@ -72,6 +73,16 @@ class DaemonService : Service(), KoinComponent {
         private const val NOTIFICATION_ID = 1001
 
         private const val NOTIFICATION_CHANNEL_ID = "daemon_service"
+
+        /** 开关切换后触发 onStartCommand，重新决定通知是否保留。 */
+        fun refresh(context: Context) {
+            if (!DhizukuState.state.isActive) return
+            val intent = Intent(context, DaemonService::class.java)
+            runCatching { context.startService(intent) }
+                .onFailure {
+                    runCatching { context.startForegroundService(intent) }
+                }
+        }
     }
 
     override fun onCreate() {
@@ -250,7 +261,7 @@ class DaemonService : Service(), KoinComponent {
 
     private fun foreground(enabled: Boolean) {
         if (!enabled) {
-            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopForegroundNotification()
             return
         }
         val manager = NotificationManagerCompat.from(this)
@@ -285,6 +296,20 @@ class DaemonService : Service(), KoinComponent {
             )
         } else {
             startForeground(NOTIFICATION_ID, notification)
+        }
+        // 前台服务契约必须先调用 startForeground()，否则系统会在超时后杀进程。
+        // 因此隐藏通知只能在调用之后立刻移除通知，服务仍按前台服务启动。
+        val hidden = runCatching { settingsRepo.isDaemonNotificationHidden }
+            .getOrDefault(false)
+        if (hidden) stopForegroundNotification()
+    }
+
+    private fun stopForegroundNotification() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } else {
+            @Suppress("DEPRECATION")
+            stopForeground(true)
         }
     }
 }

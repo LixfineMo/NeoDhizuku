@@ -233,6 +233,7 @@ dependencies {
     implementation(libs.androidx.core)
     implementation(libs.androidx.lifecycle)
     implementation(libs.androidx.activity.compose)
+    implementation("androidx.biometric:biometric:1.1.0")
 
     implementation(libs.compose.ui)
     implementation(libs.compose.foundation)

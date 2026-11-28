@@ -19,6 +19,12 @@ interface SettingsRepo {
 
     fun flowExperimentalVerboseLog(): Flow<Boolean>
 
+    fun flowDaemonNotificationHidden(): Flow<Boolean>
+
+    fun flowBiometricEnabled(): Flow<Boolean>
+
+    fun flowBiometricScopes(): Flow<String>
+
     fun flowUpdateAllowPreRelease(): Flow<Boolean>
 
     fun flowStartupUpdateCheck(): Flow<Boolean>
@@ -97,4 +103,13 @@ interface SettingsRepo {
      * 更严格的服务校验，默认关闭。见 [flowStrictServiceCheck]。
      */
     var isStrictServiceCheck: Boolean
+
+    /** 隐藏守护进程的常驻通知，默认关闭 */
+    var isDaemonNotificationHidden: Boolean
+
+    /** 生物识别保护总开关，默认关闭 */
+    var isBiometricEnabled: Boolean
+
+    /** 需要验证的操作，逗号分隔。见 [com.neodhizuku.more.data.common.util.BiometricScope] */
+    var biometricScopes: String
 }

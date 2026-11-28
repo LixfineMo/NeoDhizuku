@@ -179,6 +179,15 @@ fun SettingsPage(
                                 navController.navigate(SettingsRoute.Delegation.route)
                             }
                         )
+                        HorizontalDividerSafe()
+                        ManageEntry(
+                            title = stringResource(R.string.biometric_protection),
+                            desc = "",
+                            onClick = {
+                                NeoLog.d(NeoLog.NAV) { "settings -> biometric" }
+                                navController.navigate(SettingsRoute.Biometric.route)
+                            }
+                        )
                     }
                 }
             }

@@ -53,7 +53,7 @@ data class AppProfile(
  * APP 配置模板存储。
  * 内置四套模板不落盘，用户自建模板与每应用模式写在私有目录
  * app_config_templates.json；与 ApiPolicyRepo 的独立接口表是「来源」关系：
- * 切换来源时由 ViewModel 展开写入，服务端判定逻辑无需改动。
+ * 切换来源时由 ViewModel 展开写入 ApiPolicyRepo，服务端只读取展开后的规则。
  */
 object AppConfigStore : KoinComponent {
 
@@ -139,6 +139,47 @@ object AppConfigStore : KoinComponent {
         customTemplates = customTemplates + created
         persist()
         created
+    }
+
+    /**
+     * 更新自定义模板内容，返回引用该模板的包名。
+     * 内置模板不可修改；已展开到接口表的规则由调用方按返回包名同步。
+     */
+    fun updateTemplate(
+        id: String,
+        name: String,
+        fullAccess: Boolean,
+        allowApi: Boolean,
+        blocked: Boolean,
+        rules: Map<String, Boolean>
+    ): List<String> = synchronized(lock) {
+        ensureLoaded()
+        if (builtIns().any { it.id == id }) return@synchronized emptyList()
+        val index = customTemplates.indexOfFirst { it.id == id }
+        if (index < 0) return@synchronized emptyList()
+        val old = customTemplates[index]
+        val trimmed = name.trim().ifEmpty { old.name.orEmpty() }
+        var finalName = trimmed
+        var suffix = 2
+        while (customTemplates.any { it.id != id && it.name == finalName }) {
+            finalName = "$trimmed ($suffix)"
+            suffix++
+        }
+        customTemplates = customTemplates.toMutableList().apply {
+            set(
+                index, old.copy(
+                    name = finalName,
+                    fullAccess = fullAccess,
+                    allowApi = allowApi,
+                    blocked = blocked,
+                    rules = rules.toMap()
+                )
+            )
+        }
+        persist()
+        profiles.values
+            .filter { it.mode == AppConfigMode.TEMPLATE && it.templateId == id }
+            .map { it.pkg }
     }
 
     /** 返回因删除而回落为「跟随全局」的包名，调用方据此清掉已展开的规则。 */

@@ -813,4 +813,22 @@
     <string name="layout_card_badges">Значки состояния</string>
     <string name="app_config_template_title">Шаблоны настроек приложений</string>
     <string name="app_config_template_entry_desc">Создание и управление своими шаблонами; выбор для каждого приложения на его странице</string>
+    <string name="template_edit_title">Изменить шаблон</string>
+    <string name="template_edit_rules">Правила API</string>
+    <string name="template_edit_save">Сохранить</string>
+    <string name="template_edit_all_on">Разрешить все</string>
+    <string name="template_edit_all_off">Запретить всё</string>
+    <string name="api_config_section">Настройка API</string>
+    <string name="biometric_protection">Биометрическая защита</string>
+    <string name="biometric_protection_desc">Для выбранных действий требуется биометрия или пароль устройства. Если учётные данные недоступны, приложение остаётся доступным.</string>
+    <string name="biometric_title">Разблокировать NeoDhizuku</string>
+    <string name="biometric_subtitle">Пройдите проверку</string>
+    <string name="biometric_consent_text">Если после включения вы потеряете доступ к биометрии или паролю устройства, вы можете не открыть NeoDhizuku. Может потребоваться очистка данных приложения. Продолжить?</string>
+    <string name="biometric_unavailable">Биометрия или пароль устройства не настроены. Сначала установите блокировку экрана в настройках системы.</string>
+    <string name="biometric_scopes_section">Защищаемые действия</string>
+    <string name="biometric_scope_open">Открытие приложения</string>
+    <string name="biometric_scope_grant">Выдача прав приложению</string>
+    <string name="biometric_scope_wipe">Подтверждение очистки данных</string>
+    <string name="hide_daemon_notification">Скрыть уведомление службы</string>
+    <string name="hide_daemon_notification_desc">Работа без постоянного уведомления. Android может остановить службу в фоне; до перезапуска она может не отвечать.</string>
 </resources>

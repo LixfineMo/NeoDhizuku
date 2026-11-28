@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.os.Build
 import androidx.core.content.edit
 import com.neodhizuku.more.NeoDhizuku
+import com.neodhizuku.more.data.common.util.BiometricScope
 import com.neodhizuku.more.data.common.util.asFlow
 import com.neodhizuku.more.data.settings.repo.DenyMode
 import com.neodhizuku.more.data.settings.repo.InsufficientMode
@@ -163,6 +164,15 @@ class SettingsRepoImpl : SettingsRepo, KoinComponent {
     override fun flowExperimentalVerboseLog(): Flow<Boolean> =
         prefs.asFlow("exp_verbose_log", false)
 
+    override fun flowDaemonNotificationHidden(): Flow<Boolean> =
+        prefs.asFlow("daemon_notification_hidden", false)
+
+    override fun flowBiometricEnabled(): Flow<Boolean> =
+        prefs.asFlow("biometric_enabled", false)
+
+    override fun flowBiometricScopes(): Flow<String> =
+        prefs.asFlow("biometric_scopes", BiometricScope.DEFAULT)
+
     override fun flowUpdateAllowPreRelease(): Flow<Boolean> =
         prefs.asFlow("update_allow_pre_release", false)
 
@@ -270,6 +280,25 @@ class SettingsRepoImpl : SettingsRepo, KoinComponent {
         get() = prefs.getBoolean("strict_service_check", false)
         set(value) = prefs.edit(true) {
             putBoolean("strict_service_check", value)
+        }
+
+    override var isDaemonNotificationHidden: Boolean
+        get() = prefs.getBoolean("daemon_notification_hidden", false)
+        set(value) = prefs.edit(true) {
+            putBoolean("daemon_notification_hidden", value)
+        }
+
+    override var isBiometricEnabled: Boolean
+        get() = prefs.getBoolean("biometric_enabled", false)
+        set(value) = prefs.edit(true) {
+            putBoolean("biometric_enabled", value)
+        }
+
+    override var biometricScopes: String
+        get() = prefs.getString("biometric_scopes", BiometricScope.DEFAULT)
+            ?: BiometricScope.DEFAULT
+        set(value) = prefs.edit(true) {
+            putString("biometric_scopes", value)
         }
 
 }

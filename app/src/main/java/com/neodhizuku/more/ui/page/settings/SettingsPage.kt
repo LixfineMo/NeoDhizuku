@@ -71,7 +71,9 @@ import com.neodhizuku.more.ui.page.settings.app_management.AppDetailPage
 import com.neodhizuku.more.ui.page.settings.blocklist.BlocklistPage
 import com.neodhizuku.more.ui.page.settings.calllog.CallLogPage
 import com.neodhizuku.more.ui.page.settings.delegation.DelegationPage
+import com.neodhizuku.more.ui.page.settings.apptemplate.TemplateEditPage
 import com.neodhizuku.more.ui.page.settings.apptemplate.TemplateManagePage
+import com.neodhizuku.more.ui.page.settings.biometric.BiometricPage
 import com.neodhizuku.more.ui.page.settings.experimental.ExperimentalPage
 import com.neodhizuku.more.ui.page.settings.layoutmodify.LayoutModifyPage
 import com.neodhizuku.more.ui.page.settings.home.HomePage
@@ -375,6 +377,12 @@ fun SettingsPage(windowInsets: WindowInsets) {
                     navController = navController
                 )
             }
+            composable(route = SettingsRoute.Biometric.route) {
+                BiometricPage(
+                    windowInsets = windowInsets,
+                    navController = navController
+                )
+            }
             composable(route = SettingsRoute.Whitelist.route) {
                 WhitelistPage(
                     windowInsets = windowInsets,
@@ -391,6 +399,13 @@ fun SettingsPage(windowInsets: WindowInsets) {
                 TemplateManagePage(
                     windowInsets = windowInsets,
                     navController = navController
+                )
+            }
+            composable(route = SettingsRoute.AppConfigTemplateEdit.route) { entry ->
+                TemplateEditPage(
+                    windowInsets = windowInsets,
+                    navController = navController,
+                    templateId = entry.arguments?.getString("id").orEmpty()
                 )
             }
             composable(route = SettingsRoute.HookConfig.route) {

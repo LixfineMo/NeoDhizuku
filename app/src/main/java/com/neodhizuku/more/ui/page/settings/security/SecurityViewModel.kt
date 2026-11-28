@@ -18,6 +18,7 @@ import com.neodhizuku.more.data.settings.repo.AppRepo
 import com.neodhizuku.more.data.settings.repo.DenyMode
 import com.neodhizuku.more.data.settings.repo.InsufficientMode
 import com.neodhizuku.more.data.settings.repo.SettingsRepo
+import com.neodhizuku.more.server.DaemonService
 import com.neodhizuku.more.server.FullAccessStore
 import com.neodhizuku.more.server.HookConfigStore
 import com.neodhizuku.more.server.PermissionCache
@@ -80,6 +81,11 @@ class SecurityViewModel : ViewModel(), KoinComponent {
         viewModelScope.launch(Dispatchers.IO) {
             settingsRepo.flowStrictServiceCheck().collect { strict ->
                 state = state.copy(strictServiceCheck = strict)
+            }
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            settingsRepo.flowDaemonNotificationHidden().collect { hidden ->
+                state = state.copy(daemonNotificationHidden = hidden)
             }
         }
         viewModelScope.launch(Dispatchers.IO) {
@@ -218,6 +224,13 @@ class SecurityViewModel : ViewModel(), KoinComponent {
             settingsRepo.isStrictServiceCheck = enabled
         }
     }
+
+    fun setDaemonNotificationHidden(hidden: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            settingsRepo.isDaemonNotificationHidden = hidden
+            DaemonService.refresh(context)
+        }
+    }
 }
 
 data class SecurityViewState(
@@ -235,5 +248,6 @@ data class SecurityViewState(
     /** 更严格的服务校验，默认关闭 */
     val strictServiceCheck: Boolean = false,
     /** 共享服务页内可勾选的应用，接入框架的应用排在前面 */
-    val fullAccessApps: List<FullAccessAppItem> = emptyList()
+    val fullAccessApps: List<FullAccessAppItem> = emptyList(),
+    val daemonNotificationHidden: Boolean = false
 )

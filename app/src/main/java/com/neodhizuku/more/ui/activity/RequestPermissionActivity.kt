@@ -3,7 +3,7 @@ package com.neodhizuku.more.ui.activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import android.util.Log
 import androidx.activity.compose.setContent
 import androidx.annotation.StringRes
 import androidx.core.content.pm.PackageInfoCompat
@@ -65,6 +65,8 @@ import com.neodhizuku.more.NeoDhizuku
 import com.neodhizuku.more.NeoLog
 import com.neodhizuku.more.R
 import com.rosan.dhizuku.aidl.IDhizukuRequestPermissionListener
+import com.neodhizuku.more.data.common.util.BiometricAuth
+import com.neodhizuku.more.data.common.util.BiometricScope
 import com.neodhizuku.more.data.common.util.getPackageInfoForUid
 import com.neodhizuku.more.data.common.util.signature
 import com.neodhizuku.more.data.settings.model.room.entity.AppEntity
@@ -87,15 +89,22 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.text.SimpleDateFormat
 import java.util.Date
+import androidx.fragment.app.FragmentActivity
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.cos
 import kotlin.math.sin
 
-class RequestPermissionActivity : ComponentActivity(), KoinComponent {
+class RequestPermissionActivity : FragmentActivity(), KoinComponent {
     companion object {
+        private const val TAG = "RequestPermission"
+
         const val UID_ERR = -1
         const val AUTO_DENY_SECONDS = 15
+
+        const val AUTHENTICATION_GRACE_SECONDS = 5
 
         /** 抽屉高度上限占屏幕的比例，内容少时抽屉按内容收窄 */
         private const val SHEET_MAX_HEIGHT_FRACTION = 0.72f
@@ -142,6 +151,9 @@ class RequestPermissionActivity : ComponentActivity(), KoinComponent {
 
     /** 保证授权结果只回调一次 */
     private val resultSent = AtomicBoolean(false)
+
+    /** 生物验证进行中，此时 onPause 不应判为拒绝 */
+    private val authenticating = AtomicBoolean(false)
 
     /** 是否已做过明确选择（用于区分"超时/取消"与"用户点了同意"） */
     @Volatile
@@ -297,8 +309,41 @@ class RequestPermissionActivity : ComponentActivity(), KoinComponent {
         super.onDestroy()
     }
 
+    /**
+     * 授权确认前的生物验证。调用方在 IO 线程阻塞等待，超时按拒绝处理，
+     * 验证不可用时放行，避免凭据缺失导致授权流程无法完成。
+     */
+    private fun requestAuthentication(): Boolean {
+        val active = runCatching {
+            settingsRepo.isBiometricEnabled &&
+                BiometricScope.enabled(settingsRepo.biometricScopes, BiometricScope.GRANT)
+        }.getOrDefault(false)
+        if (!active || !BiometricAuth.canProtect(this)) return true
+
+        val latch = CountDownLatch(1)
+        val granted = AtomicBoolean(false)
+        authenticating.set(true)
+        runOnUiThread {
+            BiometricAuth.prompt(this) { result ->
+                if (result == BiometricAuth.RESULT_AUTHENTICATED) granted.set(true)
+                authenticating.set(false)
+                latch.countDown()
+            }
+        }
+        val finished = latch.await(
+            (AUTO_DENY_SECONDS + AUTHENTICATION_GRACE_SECONDS).toLong(),
+            TimeUnit.SECONDS
+        )
+        if (!finished) {
+            authenticating.set(false)
+            Log.w(TAG, "authentication did not finish in time")
+        }
+        return finished && granted.get()
+    }
+
     override fun onPause() {
         super.onPause()
+        if (authenticating.get()) return
         if (neoOnPause) {
             // 切后台 / 来电 / 通知栏下拉 / 其它弹窗覆盖都不应当被判为"拒绝"。
             // 只有真正结束（用户取消、超时、已做出选择）时才在 finish() 中处理。
@@ -794,8 +839,11 @@ class RequestPermissionActivity : ComponentActivity(), KoinComponent {
                     Button(
                         onClick = {
                             userDecided = true
-                            state = state.copy(allowApi = true, timedOut = true)
-                            finish()
+                            coroutineScope.launch {
+                                val allowed = requestAuthentication()
+                                state = state.copy(allowApi = allowed, timedOut = true)
+                                finish()
+                            }
                         },
                         modifier = Modifier
                             .weight(1f)

@@ -1,5 +1,6 @@
 package com.neodhizuku.more.ui.page.settings.apptemplate
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
 import androidx.compose.material.icons.twotone.Add
 import androidx.compose.material.icons.twotone.Delete
+import androidx.compose.material.icons.twotone.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -26,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +43,7 @@ import com.neodhizuku.more.R
 import com.neodhizuku.more.server.AppConfigStore
 import com.neodhizuku.more.server.AppTemplate
 import com.neodhizuku.more.ui.component.NeoAlertDialog
+import com.neodhizuku.more.ui.page.settings.SettingsRoute
 import com.neodhizuku.more.ui.component.NeoCard
 import com.neodhizuku.more.ui.theme.exclude
 
@@ -59,6 +63,8 @@ fun TemplateManagePage(
     val templates = viewModel.templates
     var showAdd by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) { viewModel.reload() }
 
     val builtinNames = mapOf(
         AppConfigStore.FULL to stringResource(R.string.template_full),
@@ -153,9 +159,15 @@ fun TemplateManagePage(
                             HorizontalDivider(
                                 color = MaterialTheme.colorScheme.outlineVariant
                             )
+                            val openEditor = {
+                                navController.navigate(
+                                    SettingsRoute.AppConfigTemplateEdit.route(tpl.id)
+                                )
+                            }
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .clickable(onClick = openEditor)
                                     .padding(vertical = 4.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
@@ -165,6 +177,14 @@ fun TemplateManagePage(
                                     modifier = Modifier.weight(1f),
                                     style = MaterialTheme.typography.bodyMedium
                                 )
+                                IconButton(onClick = openEditor) {
+                                    Icon(
+                                        Icons.TwoTone.Edit,
+                                        contentDescription = stringResource(
+                                            R.string.template_edit_title
+                                        )
+                                    )
+                                }
                                 IconButton(onClick = { viewModel.remove(tpl.id) }) {
                                     Icon(
                                         Icons.TwoTone.Delete,

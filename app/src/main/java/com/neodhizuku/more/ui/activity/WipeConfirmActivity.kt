@@ -1,7 +1,6 @@
 package com.neodhizuku.more.ui.activity
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
@@ -41,11 +40,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Warning
+import androidx.fragment.app.FragmentActivity
 import com.neodhizuku.more.NeoDhizuku
 import com.neodhizuku.more.NeoLog
 import com.neodhizuku.more.R
+import com.neodhizuku.more.data.common.util.BiometricAuth
+import com.neodhizuku.more.data.common.util.BiometricScope
+import com.neodhizuku.more.data.settings.repo.SettingsRepo
 import com.neodhizuku.more.server.WipeGuard
 import com.neodhizuku.more.ui.theme.DhizukuTheme
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
 /**
  * 擦除设备数据的确认页。
@@ -57,12 +62,14 @@ import com.neodhizuku.more.ui.theme.DhizukuTheme
  * 放行是一次性且 5 分钟有效的（见 [WipeGuard]），
  * 避免误确认后长期敞口。
  */
-class WipeConfirmActivity : ComponentActivity() {
+class WipeConfirmActivity : FragmentActivity(), KoinComponent {
 
     companion object {
         const val EXTRA_UID = "uid"
         const val EXTRA_LABEL = "label"
     }
+
+    private val settingsRepo by inject<SettingsRepo>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -70,6 +77,10 @@ class WipeConfirmActivity : ComponentActivity() {
 
         val uid = intent.getIntExtra(EXTRA_UID, -1)
         val label = intent.getStringExtra(EXTRA_LABEL) ?: uid.toString()
+        val protect = runCatching {
+            settingsRepo.isBiometricEnabled &&
+                BiometricScope.enabled(settingsRepo.biometricScopes, BiometricScope.WIPE)
+        }.getOrDefault(false)
 
         NeoLog.w(NeoLog.UI) { "wipe confirm: 打开 uid=$uid label=$label" }
 
@@ -79,6 +90,8 @@ class WipeConfirmActivity : ComponentActivity() {
                     WipeConfirmScreen(
                         uid = uid,
                         label = label,
+                        protect = protect,
+                        activity = this@WipeConfirmActivity,
                         onFinish = { finish() }
                     )
                 }
@@ -91,6 +104,8 @@ class WipeConfirmActivity : ComponentActivity() {
 private fun WipeConfirmScreen(
     uid: Int,
     label: String,
+    protect: Boolean,
+    activity: FragmentActivity,
     onFinish: () -> Unit
 ) {
     // 0=未确认 1=已过第一级 2=已过第二级
@@ -201,9 +216,18 @@ private fun WipeConfirmScreen(
             }
             Button(
                 onClick = {
-                    WipeGuard.grant(uid)
-                    NeoLog.w(NeoLog.UI) { "wipe confirm: 用户确认放行 uid=$uid" }
-                    onFinish()
+                    val grant = {
+                        WipeGuard.grant(uid)
+                        NeoLog.w(NeoLog.UI) { "wipe confirm: 用户确认放行 uid=$uid" }
+                        onFinish()
+                    }
+                    if (!protect || !BiometricAuth.canProtect(activity)) {
+                        grant()
+                    } else {
+                        BiometricAuth.prompt(activity) { result ->
+                            if (result == BiometricAuth.RESULT_AUTHENTICATED) grant()
+                        }
+                    }
                 },
                 enabled = stage >= 2 && confirmed,
                 colors = ButtonDefaults.buttonColors(
