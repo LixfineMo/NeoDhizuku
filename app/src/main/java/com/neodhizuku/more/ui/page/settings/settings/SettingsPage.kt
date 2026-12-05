@@ -153,7 +153,7 @@ fun SettingsPage(
                     Column(modifier = Modifier.fillMaxWidth()) {
                         ManageEntry(
                             title = stringResource(R.string.security_title),
-                            desc = "",
+                            desc = stringResource(R.string.settings_security_desc),
                             onClick = {
                                 navController.navigate(SettingsRoute.Security.route)
                             }
@@ -182,7 +182,7 @@ fun SettingsPage(
                         HorizontalDividerSafe()
                         ManageEntry(
                             title = stringResource(R.string.biometric_protection),
-                            desc = "",
+                            desc = stringResource(R.string.settings_biometric_desc),
                             onClick = {
                                 NeoLog.d(NeoLog.NAV) { "settings -> biometric" }
                                 navController.navigate(SettingsRoute.Biometric.route)
@@ -229,7 +229,7 @@ fun SettingsPage(
                     Column(modifier = Modifier.fillMaxWidth()) {
                         ManageEntry(
                             title = stringResource(R.string.theme_title),
-                            desc = "",
+                            desc = stringResource(R.string.settings_theme_desc),
                             onClick = {
                                 NeoLog.d(NeoLog.NAV) { "settings -> theme" }
                                 navController.navigate(SettingsRoute.Theme.route)
@@ -241,7 +241,7 @@ fun SettingsPage(
                         )
                         ManageEntry(
                             title = stringResource(R.string.layout_modify_title),
-                            desc = "",
+                            desc = stringResource(R.string.settings_layout_modify_desc),
                             onClick = {
                                 NeoLog.d(NeoLog.NAV) { "settings -> layout_modify" }
                                 navController.navigate(SettingsRoute.LayoutModify.route)
@@ -265,7 +265,7 @@ fun SettingsPage(
                     Column(modifier = Modifier.fillMaxWidth()) {
                         ManageEntry(
                             title = stringResource(R.string.experimental_title),
-                            desc = "",
+                            desc = stringResource(R.string.settings_experimental_desc),
                             onClick = {
                                 NeoLog.d(NeoLog.NAV) { "settings -> experimental" }
                                 navController.navigate(SettingsRoute.Experimental.route)
@@ -291,7 +291,7 @@ fun SettingsPage(
                         HorizontalDividerSafe()
                         ManageEntry(
                             title = stringResource(R.string.update_settings_title),
-                            desc = "",
+                            desc = stringResource(R.string.settings_update_desc),
                             onClick = {
                                 NeoLog.d(NeoLog.NAV) { "settings -> update_settings" }
                                 navController.navigate(SettingsRoute.UpdateSettings.route)
@@ -389,6 +389,11 @@ private fun LanguageEntry() {
                 Text(
                     stringResource(R.string.settings_language),
                     style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    stringResource(R.string.settings_language_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 

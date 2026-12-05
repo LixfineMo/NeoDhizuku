@@ -198,10 +198,18 @@ object OfficialEndpoint {
         port: Int = UpdateLinks.OFFICIAL_PORT,
         onPicked: (String) -> Unit = {}
     ): String {
-        val order = ArrayList<String>(UpdateLinks.OFFICIAL_HOSTS.size + 1)
+        if (!UpdateEndpointConfig.effectiveAutoResolve()) {
+            val fixed = UpdateEndpointConfig.effectiveHost()
+            if (fixed.isNotBlank()) {
+                cached = fixed
+                onPicked(fixed)
+                return fixed
+            }
+        }
+        val order = ArrayList<String>(UpdateEndpointConfig.hosts().size + 2)
         if (cached.isNotBlank()) order.add(cached)
         if (savedHost.isNotBlank()) order.add(savedHost.trim())
-        for (host in UpdateLinks.OFFICIAL_HOSTS) order.add(host)
+        for (host in UpdateEndpointConfig.hosts()) order.add(host)
 
         val seen = HashSet<String>()
         for (host in order) {
@@ -219,7 +227,8 @@ object OfficialEndpoint {
             return h
         }
         NeoLog.w(NeoLog.UI) { "更新：所有官方域名都不通" }
-        return UpdateLinks.OFFICIAL_HOSTS.first()
+        return UpdateEndpointConfig.effectiveHost()
+            .ifBlank { UpdateLinks.OFFICIAL_HOSTS.first() }
     }
 }
 
@@ -547,9 +556,15 @@ object UpdateChecker {
         onHostPicked: (String) -> Unit
     ): UpdateConfig {
         if (config.source != UpdateSource.Official) return config
+        if (!UpdateEndpointConfig.effectiveAutoResolve()) {
+            val fixed = UpdateEndpointConfig.effectiveHost()
+            if (fixed.isNotBlank()) OfficialEndpoint.remember(fixed)
+            return if (fixed.isNotBlank()) config.copy(officialBase = UrlUtil.baseOf(fixed))
+            else config
+        }
         val configured = UrlUtil.hostOf(config.officialBase)
         if (configured.isNotBlank() &&
-            !UpdateLinks.OFFICIAL_HOSTS.any { it.equals(configured, ignoreCase = true) }
+            !UpdateEndpointConfig.hosts().any { it.equals(configured, ignoreCase = true) }
         ) {
             return config
         }

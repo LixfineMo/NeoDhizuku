@@ -21,6 +21,7 @@ import com.neodhizuku.more.NeoLog
 import com.neodhizuku.more.data.common.util.OfficialEndpoint
 import com.neodhizuku.more.data.common.util.StartupUpdateChecker
 import com.neodhizuku.more.data.common.util.UpdateConfig
+import com.neodhizuku.more.data.common.util.UpdateEndpointConfig
 import com.neodhizuku.more.data.common.util.UpdateLinks
 import com.neodhizuku.more.data.settings.repo.ApiPolicyRepo
 import com.neodhizuku.more.data.settings.repo.AppRepo
@@ -199,6 +200,13 @@ object RuntimeInfoCollector : KoinComponent {
             "StartupUpdateChecker.state" to StartupUpdateChecker.state.toString(),
             "StartupUpdateChecker.isStarted" to StartupUpdateChecker.isStarted().toString(),
             "OfficialEndpoint.debugCachedHost" to OfficialEndpoint.debugCachedHost(),
+            "UpdateEndpointConfig.configPath" to UpdateEndpointConfig.configPath(context),
+            "UpdateEndpointConfig.effectiveHost" to UpdateEndpointConfig.effectiveHost(),
+            "UpdateEndpointConfig.effectiveAutoResolve" to UpdateEndpointConfig.effectiveAutoResolve().toString(),
+            "UpdateEndpointConfig.fileHost" to UpdateEndpointConfig.fileHost(),
+            "UpdateEndpointConfig.fileAutoResolve" to UpdateEndpointConfig.fileAutoResolve().toString(),
+            "UpdateEndpointConfig.runtimeHost" to UpdateEndpointConfig.runtimeHost(),
+            "UpdateEndpointConfig.runtimeAutoResolve" to UpdateEndpointConfig.runtimeAutoResolve(),
             "UpdateLinks.OFFICIAL_HOSTS" to UpdateLinks.OFFICIAL_HOSTS.joinToString(","),
             "UpdateLinks.OFFICIAL_BASE_DEFAULT" to UpdateLinks.OFFICIAL_BASE_DEFAULT,
             "UpdateLinks.OFFICIAL_VERSION_PATH" to UpdateLinks.OFFICIAL_VERSION_PATH,

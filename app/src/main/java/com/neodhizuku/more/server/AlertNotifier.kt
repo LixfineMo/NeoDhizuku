@@ -14,6 +14,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 
 import com.neodhizuku.more.R
+import com.neodhizuku.more.ui.activity.SingleExecutionConfirmActivity
 import com.neodhizuku.more.ui.activity.WipeConfirmActivity
 import com.neodhizuku.more.ui.activity.SettingsActivity
 
@@ -48,6 +49,9 @@ object AlertNotifier {
     /** 授权请求（弹窗未出现时的兜底入口） */
     private const val ID_PERMISSION_REQUEST = 2100
     private const val ID_WIPE_BLOCKED = 2200
+
+    /** 未授权应用「单次执行」确认请求 */
+    private const val ID_SINGLE_EXECUTION = 2500
 
     /** 守卫降级（反射失效，进入保守拦截） */
     private const val ID_GUARD_DEGRADED = 2300
@@ -141,6 +145,43 @@ object AlertNotifier {
             str(context, R.string.alert_permission_request_text, "$label 请求授权", label),
             pending
         )
+    }
+
+    /** 未授权应用请求单次执行：通知是后台启动被拦时的兜底入口 */
+    fun singleExecutionRequest(context: Context, uid: Int) {
+        val label = runCatching {
+            val pm = context.packageManager
+            val name = pm.getNameForUid(uid)
+            if (name.isNullOrBlank()) uid.toString()
+            else pm.getApplicationLabel(pm.getApplicationInfo(name, 0)).toString()
+        }.getOrNull() ?: uid.toString()
+
+        val intent = Intent(context, SingleExecutionConfirmActivity::class.java)
+            .putExtra(
+                com.rosan.dhizuku.shared.DhizukuVariables.PARAM_CLIENT_UID,
+                uid
+            )
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+            (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
+        val pending = runCatching {
+            PendingIntent.getActivity(context, ID_SINGLE_EXECUTION, intent, flags)
+        }.getOrNull()
+
+        post(
+            context,
+            ID_SINGLE_EXECUTION,
+            str(context, R.string.single_exec_notice_title, "单次执行请求"),
+            str(context, R.string.single_exec_notice_text, "$label 请求执行一次操作", label),
+            pending
+        )
+    }
+
+    fun cancelSingleExecution(context: Context) {
+        runCatching {
+            NotificationManagerCompat.from(context).cancel(ID_SINGLE_EXECUTION)
+        }
     }
 
     fun transferBlocked(context: Context, appLabel: String) {

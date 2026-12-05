@@ -831,4 +831,27 @@
     <string name="biometric_scope_wipe">確認清除資料</string>
     <string name="hide_daemon_notification">隱藏守護程式通知</string>
     <string name="hide_daemon_notification_desc">不顯示常駐通知執行。Android 可能在背景停止服務，服務重新啟動前可能無回應。</string>
+    <string name="app_detail_full_access_help">此功能為危險服務，權限等級不受除了拒絕服務以外的任何約束，搭配 Lsposed 接管效果更佳</string>
+    <string name="biometric_once_always">始終</string>
+    <string name="biometric_once_disabled">停用</string>
+    <string name="biometric_once_requires_switch">此模式需要開啟開關「允許未授權應用程式識別後單次執行」</string>
+    <string name="biometric_once_unauthorized">未授權的應用程式</string>
+    <string name="biometric_once_verify_title">單次執行進行驗證</string>
+    <string name="biometric_scope_modify">修改權限</string>
+    <string name="experimental_allow_unauthorized_once">允許未授權應用程式識別後單次執行</string>
+    <string name="experimental_allow_unauthorized_once_desc">未授權應用程式被識別後，允許其執行一次。執行前是否需要驗證由生物辨識保護頁的「單次執行進行驗證」決定。</string>
+    <string name="single_exec_confirm">確認執行</string>
+    <string name="single_exec_deny">拒絕執行</string>
+    <string name="single_exec_notice_title">單次執行請求</string>
+    <string name="single_exec_notice_text">%1$s 要求執行一次操作</string>
+    <string name="biometric_once_write_only">僅對寫入操作進行驗證</string>
+    <string name="settings_security_desc">服務與權限控制</string>
+    <string name="settings_biometric_desc">敏感操作前驗證身分</string>
+    <string name="settings_theme_desc">配色、深色模式與背景</string>
+    <string name="settings_layout_modify_desc">排序與隱藏首頁卡片</string>
+    <string name="settings_experimental_desc">未經驗證的修復，預設關閉</string>
+    <string name="settings_update_desc">更新來源與檢查方式</string>
+    <string name="settings_language_desc">選擇應用程式顯示語言</string>
+    <string name="debug_menu_update_config_desc">更新來源、逾時與請求參數</string>
+    <string name="single_exec_no_credential">裝置未設定螢幕鎖定憑證或生物特徵，無法完成驗證，已拒絕執行</string>
 </resources>

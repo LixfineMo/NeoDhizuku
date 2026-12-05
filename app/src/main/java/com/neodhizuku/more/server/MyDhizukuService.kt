@@ -23,6 +23,8 @@ import com.rosan.dhizuku.aidl.IDhizukuClient
 import com.rosan.dhizuku.aidl.IDhizukuRemoteProcess
 import com.rosan.dhizuku.aidl.IDhizukuRequestPermissionListener
 import com.rosan.dhizuku.aidl.IDhizukuUserServiceConnection
+import com.neodhizuku.more.data.common.util.BiometricAuth
+import com.neodhizuku.more.data.common.util.BiometricOnceMode
 import com.neodhizuku.more.data.common.util.getPackageInfoForUid
 import com.neodhizuku.more.data.common.util.getPackageNameForUid
 import com.neodhizuku.more.data.common.util.getSignaturesForUid
@@ -37,6 +39,7 @@ import com.neodhizuku.more.data.settings.repo.WhitelistRepo
 import com.rosan.dhizuku.server_api.DhizukuService
 import com.rosan.dhizuku.server_api.Variables
 import com.rosan.dhizuku.shared.DhizukuVariables
+import com.neodhizuku.more.ui.activity.SingleExecutionConfirmActivity
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -470,7 +473,11 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
                 "permLegacy=$permLegacy permOwn=$permOwn"
         }
 
-        if (!settingsRepo.isDhizukuEnabled) {
+        // 完全体授权不受除「拒绝服务」以外的任何约束，判定必须排在所有策略之前。
+        val callerSignature = context.packageManager.getPackageInfoForUid(callingUid)?.signature
+        val fullAccess = FullAccessStore.isFull(callingUid, callerSignature)
+
+        if (!fullAccess && !settingsRepo.isDhizukuEnabled) {
             NeoLog.w(NeoLog.PERM) { "check: 拒绝（API 已停用）uid=$callingUid pkg=$pkg" }
             return false
         }
@@ -538,8 +545,7 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
             }
         }
 
-        val callerSignature = context.packageManager.getPackageInfoForUid(callingUid)?.signature
-        if (FullAccessStore.isFull(callingUid, callerSignature)) {
+        if (fullAccess) {
             NeoLog.d(NeoLog.PERM) { "check: 完全体放行 uid=$callingUid pkg=$pkg" }
             return true
         }
@@ -551,13 +557,96 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         } else {
             runBlocking { appRepo.findByUID(callingUid) }
         }
+
+        // 验证闸门排在完全体之后、其余策略之前。模式为「始终」或「未授权的应用」
+        // 时，符合条件的调用先经确认页与生物验证，通过才继续后续判定；权限探测
+        // 与本应用自身调用不阻断。返回 null 表示无需验证，true 表示用户已确认，
+        // false 表示拒绝。闸门已确认即视为用户同意本次执行，未授权调用可直接
+        // 按单次执行放行，不再弹第二次窗。
+        var confirmedByUser = false
+        fun verifyGate(): Boolean? {
+            fun skip(reason: String): Boolean? {
+                NeoLog.d(NeoLog.PERM) {
+                    "check: 验证闸门跳过 uid=$callingUid pkg=$pkg 原因=$reason"
+                }
+                return null
+            }
+            if (func == null) return skip("权限探测")
+            if (callingUid == Process.myUid()) return skip("本应用自身")
+            val mode = BiometricOnceMode.of(
+                runCatching { settingsRepo.biometricOnceMode }
+                    .getOrDefault(BiometricOnceMode.DEFAULT)
+            )
+            if (mode == BiometricOnceMode.DISABLED) return skip("模式=禁用")
+            val writeOperation = func !in READ_ONLY_FUNCS_WHEN_STOPPED
+            val writeOnly = runCatching { settingsRepo.isBiometricOnceWriteOnly }
+                .getOrDefault(true)
+            if (writeOnly && !writeOperation) return skip("仅写入验证且本次为只读")
+            if (mode == BiometricOnceMode.UNAUTHORIZED
+                && entity != null && entity.allowApi && !entity.blocked
+            ) return skip("模式=未授权的应用且调用方已授权")
+
+            val req = SingleExecutionStore.begin(callingUid, func, writeOperation, true)
+            if (req == null) {
+                NeoLog.w(NeoLog.PERM) { "check: 验证挂起数已达上限 uid=$callingUid" }
+                return false
+            }
+            ensureCallerVisible(callingUid, pkg)
+            launchSingleExecutionUi(callingUid)
+            val allowed = SingleExecutionStore.await(req)
+            NeoLog.i(NeoLog.PERM) {
+                "check: 验证闸门结果=$allowed uid=$callingUid pkg=$pkg " +
+                    "mode=$mode writeOnly=$writeOnly write=$writeOperation " +
+                    "canProtect=${runCatching { BiometricAuth.canProtect(context) }.getOrDefault(false)}"
+            }
+            return allowed
+        }
+
+        val gate = verifyGate()
+        if (gate == false) {
+            NeoLog.w(NeoLog.PERM) { "check: 拒绝（验证未通过）uid=$callingUid pkg=$pkg" }
+            return false
+        }
+        if (gate == true) confirmedByUser = true
+
+        // 「允许未授权应用识别后单次执行」：实验开关开启时，未授权调用方的请求先登记，
+        // 拉起确认页等待用户决定；确认后本次调用继续执行。验证由上方闸门统一负责。
+        // 等待只占用当前 binder 线程，登记数量受 SingleExecutionStore 限制，
+        // 超时按拒绝处理。设备策略层的擦除、转移守卫仍然保留。
+        fun singleExecution(reason: String): Boolean {
+            if (confirmedByUser) return true
+            if (!runCatching { settingsRepo.isExperimentalAllowUnauthorizedOnce }
+                    .getOrDefault(false)) return false
+            // 权限探测不占用确认机会，保持原有拒绝并登记的路径
+            if (func == null) return false
+            val writeOperation = func !in READ_ONLY_FUNCS_WHEN_STOPPED
+            val req = SingleExecutionStore.begin(callingUid, func, writeOperation, false)
+            if (req == null) {
+                NeoLog.w(NeoLog.PERM) {
+                    "check: 单次执行挂起数已达上限 uid=$callingUid"
+                }
+                return false
+            }
+            ensureCallerVisible(callingUid, pkg)
+            launchSingleExecutionUi(callingUid)
+            val allowed = SingleExecutionStore.await(req)
+            NeoLog.i(NeoLog.PERM) {
+                "check: 单次执行结果=$allowed uid=$callingUid pkg=$pkg 原因=$reason"
+            }
+            return allowed
+        }
+
         if (entity == null) {
+            if (singleExecution("无授权记录")) return true
             NeoLog.w(NeoLog.PERM) { "check: 拒绝（无授权记录）uid=$callingUid pkg=$pkg" }
             ensureCallerVisible(callingUid, pkg)
             return false
         }
 
         if (!entity.allowApi || entity.blocked) {
+            if (singleExecution("allowApi=${entity.allowApi} blocked=${entity.blocked}")) {
+                return true
+            }
             NeoLog.w(NeoLog.PERM) {
                 "check: 拒绝（allowApi=${entity.allowApi} blocked=${entity.blocked}）pkg=$pkg"
             }
@@ -733,13 +822,31 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
                 // Maven 上的官方 API 客户端不会发起授权弹窗，
                 // 只是查一下 isPermissionGranted() 就走了 —— 既没弹窗也没入口。
                 // 首次登记时补一条通知，让用户有办法点进去授权。
-                if (NeoDhizuku.on(NeoDhizuku.HardenPermissionEntry)) {
+                // 单次执行确认还在等待时，只保留确认通知，不叠加标准授权通知
+                if (NeoDhizuku.on(NeoDhizuku.HardenPermissionEntry)
+                    && SingleExecutionStore.current(callingUid) == null
+                ) {
                     AlertNotifier.permissionRequest(context, callingUid, null)
                 }
             }.onFailure {
                 NeoLog.e(NeoLog.PERM, { "caller entry: 登记失败 uid=$callingUid" }, it)
             }
         }
+    }
+
+    /** 拉起单次执行确认页；后台启动可能静默失败，通知作为兜底入口 */
+    private fun launchSingleExecutionUi(uid: Int) {
+        val intent = Intent(context, SingleExecutionConfirmActivity::class.java)
+            .putExtra(DhizukuVariables.PARAM_CLIENT_UID, uid)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val started = runCatching {
+            context.startActivity(intent)
+            true
+        }.onFailure {
+            NeoLog.w(NeoLog.PERM) { "单次执行确认页启动失败：${it.message}" }
+        }.getOrDefault(false)
+        AlertNotifier.singleExecutionRequest(context, uid)
+        NeoLog.i(NeoLog.PERM) { "单次执行确认页 startActivity=$started uid=$uid" }
     }
 
     private fun auditRemoteTransact(

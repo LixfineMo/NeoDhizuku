@@ -1,16 +1,19 @@
 package com.neodhizuku.more.ui.page.settings.debug
 
+import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 
 import com.neodhizuku.more.data.common.util.OfficialEndpoint
+import com.neodhizuku.more.data.common.util.UpdateEndpointConfig
 import com.neodhizuku.more.data.common.util.StartupUpdateChecker
 import com.neodhizuku.more.data.settings.repo.SettingsRepo
 import com.neodhizuku.more.server.DhizukuState
 import com.neodhizuku.more.server.DpmApiCatalog
 import com.neodhizuku.more.server.RequestPermissionToken
+import com.neodhizuku.more.server.SingleExecutionStore
 import com.neodhizuku.more.server.ServiceStatus
 
 import org.koin.core.component.KoinComponent
@@ -48,6 +51,7 @@ data class ParamGroup(
 object RuntimeParamCatalog : KoinComponent {
 
     private val settingsRepo: SettingsRepo by inject()
+    private val appContext: Context by inject()
 
     private fun bool(
         name: String,
@@ -139,7 +143,13 @@ object RuntimeParamCatalog : KoinComponent {
                 str("updateCustomUrl", { settingsRepo.updateCustomUrl }, { settingsRepo.updateCustomUrl = it }, "https://.../update.json"),
                 str("debugOfficialBase", { settingsRepo.debugOfficialBase }, { settingsRepo.debugOfficialBase = it }, "http://host:9000"),
                 str("debugBuildIndex", { settingsRepo.debugBuildIndex }, { settingsRepo.debugBuildIndex = it }, "build index url"),
-                int("debugTimeoutMs", { settingsRepo.debugTimeoutMs }, { settingsRepo.debugTimeoutMs = it }, "1000..120000")
+                int("debugTimeoutMs", { settingsRepo.debugTimeoutMs }, { settingsRepo.debugTimeoutMs = it }, "1000..120000"),
+                bool("isDaemonNotificationHidden", { settingsRepo.isDaemonNotificationHidden }, { settingsRepo.isDaemonNotificationHidden = it }),
+                bool("isBiometricEnabled", { settingsRepo.isBiometricEnabled }, { settingsRepo.isBiometricEnabled = it }),
+                str("biometricScopes", { settingsRepo.biometricScopes }, { settingsRepo.biometricScopes = it }, "comma separated: open,grant,wipe,modify"),
+                str("biometricOnceMode", { settingsRepo.biometricOnceMode }, { settingsRepo.biometricOnceMode = it }, "disabled / unauthorized / always"),
+                bool("isBiometricOnceWriteOnly", { settingsRepo.isBiometricOnceWriteOnly }, { settingsRepo.isBiometricOnceWriteOnly = it }, "true = verify writes only"),
+                bool("isExperimentalAllowUnauthorizedOnce", { settingsRepo.isExperimentalAllowUnauthorizedOnce }, { settingsRepo.isExperimentalAllowUnauthorizedOnce = it })
             )
         ),
         ParamGroup(
@@ -182,6 +192,29 @@ object RuntimeParamCatalog : KoinComponent {
             )
         ),
         ParamGroup(
+            "UpdateEndpoint",
+            listOf(
+                str("builtInHost", { UpdateEndpointConfig.effectiveHost() },
+                    { UpdateEndpointConfig.setRuntimeHost(it) },
+                    "runtime override; empty = use file value"),
+                str("autoResolve", { UpdateEndpointConfig.runtimeAutoResolve() },
+                    { UpdateEndpointConfig.setRuntimeAutoResolve(it) },
+                    "true / false / auto(=use file value)"),
+                str("fileHost", { UpdateEndpointConfig.fileHost() },
+                    { UpdateEndpointConfig.setFileHost(appContext, it) },
+                    "persist to update_endpoint.json"),
+                bool("fileAutoResolve", { UpdateEndpointConfig.fileAutoResolve() },
+                    { UpdateEndpointConfig.setFileAutoResolve(appContext, it) },
+                    "true = probe candidate hosts"),
+                bool("reloadFromFile", { false },
+                    { if (it) UpdateEndpointConfig.reload(appContext) },
+                    "true = reload update_endpoint.json"),
+                bool("clearRuntime", { false },
+                    { if (it) UpdateEndpointConfig.clearRuntime() },
+                    "true = drop runtime overrides")
+            )
+        ),
+        ParamGroup(
             "UiOverrides",
             listOf(
                 bool("DebugUiOverrides.forceActivatedDisplay",
@@ -200,6 +233,7 @@ object RuntimeParamCatalog : KoinComponent {
             "ServerRuntime",
             listOf(
                 bool("RequestPermissionToken.clearAll", { false }, { if (it) RequestPermissionToken.clearAll() }, "true = purge all tokens"),
+                bool("SingleExecutionStore.clear", { false }, { if (it) SingleExecutionStore.clear() }, "true = release pending requests"),
                 bool("DpmApiCatalog.cache", { DpmApiCatalog.isCatalogLoaded() }, { if (!it) DpmApiCatalog.invalidateCache() }, "false = invalidate code map")
             )
         )

@@ -55,6 +55,11 @@ class ExperimentalViewModel : ViewModel(), KoinComponent {
                 state = state.copy(strictWhitelist = it)
             }
         }
+        viewModelScope.launch(Dispatchers.IO) {
+            settingsRepo.flowExperimentalAllowUnauthorizedOnce().collect {
+                state = state.copy(allowUnauthorizedOnce = it)
+            }
+        }
     }
 
     fun requestToggle(feature: ExperimentalFeature, enabled: Boolean) {
@@ -90,6 +95,9 @@ class ExperimentalViewModel : ViewModel(), KoinComponent {
 
                 ExperimentalFeature.StrictWhitelist ->
                     settingsRepo.isExperimentalStrictWhitelist = enabled
+
+                ExperimentalFeature.AllowUnauthorizedOnce ->
+                    settingsRepo.isExperimentalAllowUnauthorizedOnce = enabled
             }
         }
     }
@@ -107,7 +115,10 @@ enum class ExperimentalFeature {
     VerboseLog,
 
     /** 使用更严格的白名单校验 */
-    StrictWhitelist
+    StrictWhitelist,
+
+    /** 允许未授权应用识别后单次执行 */
+    AllowUnauthorizedOnce
 }
 
 data class ExperimentalViewState(
@@ -118,5 +129,7 @@ data class ExperimentalViewState(
     /** 完整运行日志，默认关闭 */
     val verboseLog: Boolean = false,
     /** 使用更严格的白名单校验，默认关闭 */
-    val strictWhitelist: Boolean = false
+    val strictWhitelist: Boolean = false,
+    /** 允许未授权应用识别后单次执行，默认关闭 */
+    val allowUnauthorizedOnce: Boolean = false
 )

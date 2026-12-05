@@ -33,6 +33,7 @@ class App : Application(), KoinComponent {
         // 把应用层开关同步给 server_api / client api 两个模块，
         // 这样只需要改 NeoDhizuku.UseNeoDhizuku 一个常量即可全局启停。
         syncNeoDhizukuSwitches()
+        com.neodhizuku.more.data.common.util.UpdateEndpointConfig.init(this)
         // 「完整运行日志」开关先挂上，否则日志会一直走精简模式
         NeoLog.bindVerboseLog()
         NeoLog.dumpSwitches()

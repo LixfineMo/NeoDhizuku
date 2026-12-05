@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.os.Build
 import androidx.core.content.edit
 import com.neodhizuku.more.NeoDhizuku
+import com.neodhizuku.more.data.common.util.BiometricOnceMode
 import com.neodhizuku.more.data.common.util.BiometricScope
 import com.neodhizuku.more.data.common.util.asFlow
 import com.neodhizuku.more.data.settings.repo.DenyMode
@@ -173,6 +174,15 @@ class SettingsRepoImpl : SettingsRepo, KoinComponent {
     override fun flowBiometricScopes(): Flow<String> =
         prefs.asFlow("biometric_scopes", BiometricScope.DEFAULT)
 
+    override fun flowBiometricOnceMode(): Flow<String> =
+        prefs.asFlow("biometric_once_mode", BiometricOnceMode.DEFAULT)
+
+    override fun flowBiometricOnceWriteOnly(): Flow<Boolean> =
+        prefs.asFlow("biometric_once_write_only", true)
+
+    override fun flowExperimentalAllowUnauthorizedOnce(): Flow<Boolean> =
+        prefs.asFlow("exp_allow_unauthorized_once", false)
+
     override fun flowUpdateAllowPreRelease(): Flow<Boolean> =
         prefs.asFlow("update_allow_pre_release", false)
 
@@ -299,6 +309,26 @@ class SettingsRepoImpl : SettingsRepo, KoinComponent {
             ?: BiometricScope.DEFAULT
         set(value) = prefs.edit(true) {
             putString("biometric_scopes", value)
+        }
+
+    override var biometricOnceMode: String
+        get() = BiometricOnceMode.of(
+            prefs.getString("biometric_once_mode", BiometricOnceMode.DEFAULT)
+        )
+        set(value) = prefs.edit(true) {
+            putString("biometric_once_mode", BiometricOnceMode.of(value))
+        }
+
+    override var isBiometricOnceWriteOnly: Boolean
+        get() = prefs.getBoolean("biometric_once_write_only", true)
+        set(value) = prefs.edit(true) {
+            putBoolean("biometric_once_write_only", value)
+        }
+
+    override var isExperimentalAllowUnauthorizedOnce: Boolean
+        get() = prefs.getBoolean("exp_allow_unauthorized_once", false)
+        set(value) = prefs.edit(true) {
+            putBoolean("exp_allow_unauthorized_once", value)
         }
 
 }

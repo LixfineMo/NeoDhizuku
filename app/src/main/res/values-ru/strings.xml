@@ -831,4 +831,27 @@
     <string name="biometric_scope_wipe">Подтверждение очистки данных</string>
     <string name="hide_daemon_notification">Скрыть уведомление службы</string>
     <string name="hide_daemon_notification_desc">Работа без постоянного уведомления. Android может остановить службу в фоне; до перезапуска она может не отвечать.</string>
+    <string name="app_detail_full_access_help">Это опасная служба. Уровень прав не ограничен ничем, кроме отказа в обслуживании. Перехват через Lsposed даёт лучший результат.</string>
+    <string name="biometric_once_always">Всегда</string>
+    <string name="biometric_once_disabled">Отключено</string>
+    <string name="biometric_once_requires_switch">Для этого режима нужно включить переключатель «Разрешить неавторизованным приложениям однократное выполнение после обнаружения»</string>
+    <string name="biometric_once_unauthorized">Неавторизованные приложения</string>
+    <string name="biometric_once_verify_title">Проверка при однократном выполнении</string>
+    <string name="biometric_scope_modify">Изменение разрешений</string>
+    <string name="experimental_allow_unauthorized_once">Разрешить неавторизованным приложениям однократное выполнение после обнаружения</string>
+    <string name="experimental_allow_unauthorized_once_desc">После обнаружения приложения без разрешения разрешить ему однократное выполнение. Необходимость проверки задаётся на странице биометрической защиты.</string>
+    <string name="single_exec_confirm">Подтвердить выполнение</string>
+    <string name="single_exec_deny">Отклонить выполнение</string>
+    <string name="single_exec_notice_title">Запрос на однократное выполнение</string>
+    <string name="single_exec_notice_text">%1$s запрашивает однократное выполнение</string>
+    <string name="biometric_once_write_only">Проверять только операции записи</string>
+    <string name="settings_security_desc">Служба и управление разрешениями</string>
+    <string name="settings_biometric_desc">Подтверждение личности перед важными действиями</string>
+    <string name="settings_theme_desc">Цвета, тёмная тема и фон</string>
+    <string name="settings_layout_modify_desc">Порядок и скрытие карточек на главной</string>
+    <string name="settings_experimental_desc">Непроверенные исправления, по умолчанию выключены</string>
+    <string name="settings_update_desc">Источник обновлений и способ проверки</string>
+    <string name="settings_language_desc">Выбор языка приложения</string>
+    <string name="debug_menu_update_config_desc">Источник обновлений, таймаут и параметры запроса</string>
+    <string name="single_exec_no_credential">Не задан пароль блокировки или биометрия. Проверка недоступна, выполнение отклонено</string>
 </resources>

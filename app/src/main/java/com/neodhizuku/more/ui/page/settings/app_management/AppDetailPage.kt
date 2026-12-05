@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
@@ -58,7 +59,9 @@ import com.neodhizuku.more.server.AppConfigStore
 import com.neodhizuku.more.server.AppTemplate
 import com.neodhizuku.more.server.DpmPolicyCatalog
 import com.neodhizuku.more.ui.component.FullAccessBadge
+import com.neodhizuku.more.ui.component.NeoAlertDialog as AlertDialog
 import com.neodhizuku.more.ui.component.NeoCard
+import com.neodhizuku.more.ui.component.rememberBiometricModifyGate
 import com.neodhizuku.more.ui.component.NeoDropdownItem
 import com.neodhizuku.more.ui.theme.AppIconCache
 import com.neodhizuku.more.ui.theme.LocalUiEngine
@@ -84,6 +87,8 @@ fun AppDetailPage(
 
     var modeMenu by remember { mutableStateOf(false) }
     var templateMenu by remember { mutableStateOf(false) }
+    var showFullAccessHelp by remember { mutableStateOf(false) }
+    val modifyGate = rememberBiometricModifyGate()
 
     val modeLabels = listOf(
         stringResource(R.string.app_detail_mode_independent),
@@ -104,6 +109,18 @@ fun AppDetailPage(
 
     fun templateLabel(t: AppTemplate): String =
         builtinNames[t.id] ?: t.name.orEmpty().ifEmpty { t.id }
+
+    if (showFullAccessHelp) {
+        AlertDialog(
+            onDismissRequest = { showFullAccessHelp = false },
+            text = { Text(stringResource(R.string.app_detail_full_access_help)) },
+            confirmButton = {
+                TextButton(onClick = { showFullAccessHelp = false }) {
+                    Text(stringResource(R.string.confirm))
+                }
+            }
+        )
+    }
 
     Scaffold(
         modifier = Modifier
@@ -187,7 +204,7 @@ fun AppDetailPage(
                         title = stringResource(R.string.allow_dhizuku_access),
                         desc = stringResource(R.string.app_detail_allow_desc),
                         checked = state.allowApi,
-                        onChange = viewModel::setAllowApi
+                        onChange = { modifyGate { viewModel.setAllowApi(it) } }
                     )
                 }
             }
@@ -198,7 +215,8 @@ fun AppDetailPage(
                         title = stringResource(R.string.app_detail_full_access),
                         desc = stringResource(R.string.app_detail_full_access_desc),
                         checked = state.fullAccess,
-                        onChange = viewModel::setFullAccess
+                        onChange = { modifyGate { viewModel.setFullAccess(it) } },
+                        onHelp = { showFullAccessHelp = true }
                     )
                 }
             }
@@ -206,14 +224,14 @@ fun AppDetailPage(
             item("block") {
                 if (state.blocked) {
                     OutlinedButton(
-                        onClick = { viewModel.setBlocked(false) },
+                        onClick = { modifyGate { viewModel.setBlocked(false) } },
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(stringResource(R.string.unblock_app))
                     }
                 } else {
                     Button(
-                        onClick = { viewModel.setBlocked(true) },
+                        onClick = { modifyGate { viewModel.setBlocked(true) } },
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(stringResource(R.string.block_app))
@@ -253,8 +271,10 @@ fun AppDetailPage(
                                     1 -> AppConfigMode.FOLLOW_GLOBAL
                                     else -> AppConfigMode.TEMPLATE
                                 }
-                                viewModel.setMode(mode)
-                                if (mode == AppConfigMode.TEMPLATE) templateMenu = true
+                                modifyGate {
+                                    viewModel.setMode(mode)
+                                    if (mode == AppConfigMode.TEMPLATE) templateMenu = true
+                                }
                             }
                         )
                         if (state.mode == AppConfigMode.TEMPLATE) {
@@ -286,7 +306,9 @@ fun AppDetailPage(
                                 selected = state.templates.indexOfFirst { it.id == state.templateId },
                                 onSelect = { index ->
                                     if (index >= 0 && index < state.templates.size) {
-                                        viewModel.selectTemplate(state.templates[index].id)
+                                        modifyGate {
+                                            viewModel.selectTemplate(state.templates[index].id)
+                                        }
                                     }
                                 }
                             )
@@ -315,7 +337,12 @@ fun AppDetailPage(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clickable {
-                                            viewModel.setRule(def.id, !(state.rules[def.id] ?: def.defaultAllowed))
+                                            modifyGate {
+                                                viewModel.setRule(
+                                                    def.id,
+                                                    !(state.rules[def.id] ?: def.defaultAllowed)
+                                                )
+                                            }
                                         }
                                         .padding(horizontal = 8.dp, vertical = 4.dp),
                                     verticalAlignment = Alignment.CenterVertically
@@ -327,7 +354,7 @@ fun AppDetailPage(
                                     )
                                     Checkbox(
                                         checked = state.rules[def.id] ?: def.defaultAllowed,
-                                        onCheckedChange = { viewModel.setRule(def.id, it) }
+                                        onCheckedChange = { modifyGate { viewModel.setRule(def.id, it) } }
                                     )
                                 }
                             }
@@ -362,7 +389,13 @@ private fun Pill(text: String) {
 }
 
 @Composable
-private fun SwitchLine(title: String, desc: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun SwitchLine(
+    title: String,
+    desc: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    onHelp: (() -> Unit)? = null
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -372,7 +405,32 @@ private fun SwitchLine(title: String, desc: String, checked: Boolean, onChange: 
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                if (onHelp != null) {
+                    Box(
+                        modifier = Modifier
+                            .padding(start = 6.dp)
+                            .size(18.dp)
+                            .clip(CircleShape)
+                            .background(
+                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.18f)
+                            )
+                            .clickable { onHelp() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            "?",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
             Text(
                 desc,
                 style = MaterialTheme.typography.bodySmall,

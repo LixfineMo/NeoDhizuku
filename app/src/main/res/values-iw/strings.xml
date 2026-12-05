@@ -260,4 +260,27 @@
     <string name="biometric_scope_wipe">Confirming data wipe</string>
     <string name="hide_daemon_notification">Hide daemon notification</string>
     <string name="hide_daemon_notification_desc">Run without the persistent notification. Android may stop the service in the background; it may become unresponsive until restarted.</string>
+    <string name="app_detail_full_access_help">This is a dangerous service. Its permission level is unrestricted except for service denial. Taking over with Lsposed works even better.</string>
+    <string name="biometric_once_always">Always</string>
+    <string name="biometric_once_disabled">Disabled</string>
+    <string name="biometric_once_requires_switch">This mode requires the switch “Allow unauthorized apps a single execution after identification” to be enabled</string>
+    <string name="biometric_once_unauthorized">Unauthorized apps</string>
+    <string name="biometric_once_verify_title">Verification for single execution</string>
+    <string name="biometric_scope_modify">Modifying permissions</string>
+    <string name="experimental_allow_unauthorized_once">Allow unauthorized apps a single execution after identification</string>
+    <string name="experimental_allow_unauthorized_once_desc">When an app without permission is identified, allow it to execute once. Whether verification is required first is set on the biometric protection page.</string>
+    <string name="single_exec_confirm">Confirm execution</string>
+    <string name="single_exec_deny">Deny execution</string>
+    <string name="single_exec_notice_title">Single execution request</string>
+    <string name="single_exec_notice_text">%1$s requested one-time execution</string>
+    <string name="biometric_once_write_only">Verify write operations only</string>
+    <string name="settings_security_desc">Service and permission controls</string>
+    <string name="settings_biometric_desc">Verify identity before sensitive actions</string>
+    <string name="settings_theme_desc">Colors, dark mode and background</string>
+    <string name="settings_layout_modify_desc">Rearrange and hide home cards</string>
+    <string name="settings_experimental_desc">Unverified fixes, off by default</string>
+    <string name="settings_update_desc">Update source and check behavior</string>
+    <string name="settings_language_desc">Choose the app language</string>
+    <string name="debug_menu_update_config_desc">Update source, timeout and request parameters</string>
+    <string name="single_exec_no_credential">No lock-screen credential or biometric is enrolled. Verification is unavailable, so execution is denied.</string>
 </resources>

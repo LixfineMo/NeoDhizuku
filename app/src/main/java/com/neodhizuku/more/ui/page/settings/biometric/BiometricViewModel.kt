@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.neodhizuku.more.data.common.util.BiometricAuth
+import com.neodhizuku.more.data.common.util.BiometricOnceMode
 import com.neodhizuku.more.data.common.util.BiometricScope
 import com.neodhizuku.more.data.settings.repo.SettingsRepo
 
@@ -20,6 +21,9 @@ import org.koin.core.component.inject
 data class BiometricState(
     val enabled: Boolean = false,
     val scopes: Set<String> = BiometricScope.ALL.toSet(),
+    val onceMode: String = BiometricOnceMode.DEFAULT,
+    val writeOnly: Boolean = true,
+    val allowUnauthorizedOnce: Boolean = false,
     val unavailable: Boolean = false
 )
 
@@ -47,6 +51,21 @@ class BiometricViewModel : ViewModel(), KoinComponent {
         viewModelScope.launch(Dispatchers.IO) {
             settingsRepo.flowBiometricScopes().collect { raw ->
                 state = state.copy(scopes = BiometricScope.parse(raw))
+            }
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            settingsRepo.flowBiometricOnceMode().collect { raw ->
+                state = state.copy(onceMode = BiometricOnceMode.of(raw))
+            }
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            settingsRepo.flowBiometricOnceWriteOnly().collect { enabled ->
+                state = state.copy(writeOnly = enabled)
+            }
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            settingsRepo.flowExperimentalAllowUnauthorizedOnce().collect { enabled ->
+                state = state.copy(allowUnauthorizedOnce = enabled)
             }
         }
     }
@@ -83,6 +102,21 @@ class BiometricViewModel : ViewModel(), KoinComponent {
         state = state.copy(scopes = next)
         viewModelScope.launch(Dispatchers.IO) {
             settingsRepo.biometricScopes = BiometricScope.flatten(next)
+        }
+    }
+
+    fun setWriteOnly(value: Boolean) {
+        state = state.copy(writeOnly = value)
+        viewModelScope.launch(Dispatchers.IO) {
+            settingsRepo.isBiometricOnceWriteOnly = value
+        }
+    }
+
+    fun setOnceMode(mode: String) {
+        val value = BiometricOnceMode.of(mode)
+        state = state.copy(onceMode = value)
+        viewModelScope.launch(Dispatchers.IO) {
+            settingsRepo.biometricOnceMode = value
         }
     }
 

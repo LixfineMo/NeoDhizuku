@@ -49,6 +49,7 @@ import com.neodhizuku.more.server.ClientApiVersion
 import com.neodhizuku.more.ui.component.ClientApiBadge
 import com.neodhizuku.more.ui.component.ClientApiVersionBadge
 import com.neodhizuku.more.ui.component.FullAccessBadge
+import com.neodhizuku.more.ui.component.rememberBiometricModifyGate
 import com.neodhizuku.more.ui.theme.AppIconCache
 import com.neodhizuku.more.ui.theme.exclude
 import com.neodhizuku.more.ui.theme.combine
@@ -119,6 +120,7 @@ private fun ItemsWidget(
     contentPadding: PaddingValues,
     onOpenDetail: (Int, String) -> Unit
 ) {
+    val modifyGate = rememberBiometricModifyGate()
     LazyColumn(
         contentPadding = PaddingValues(16.dp).combine(contentPadding),
         modifier = Modifier.fillMaxSize(),
@@ -128,7 +130,9 @@ private fun ItemsWidget(
             ItemWidget(
                 data = it,
                 onOpenDetail = onOpenDetail,
-                onToggle = { enabled -> viewModel.setEnabled(it.applicationInfo.uid, enabled) }
+                onToggle = { enabled ->
+                    modifyGate { viewModel.setEnabled(it.applicationInfo.uid, enabled) }
+                }
             )
         }
     }

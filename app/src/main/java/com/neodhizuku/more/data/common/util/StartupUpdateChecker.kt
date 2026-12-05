@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * 每次打开应用都跑一次，来源、自定义地址、明文放行与超时都跟随用户在
  * "更新设置"里的选择；选 GitHub 就走 Releases API，选自定义就拉用户填的清单。
  * 官方源是明文 HTTP，读取版本清单时固定放行，不受"允许不安全的链接"开关影响。
- * 也不做 v4 / v6 能力判断 —— 域名逐个探测，能连上哪个用哪个。
+ * 也不做 v4 / v6 能力判断 —— 官方源内置域名默认固定，是否逐个探测由调试配置决定。
  * 结果只是"提示"，不弹窗、不打断操作：有更新就在首页顶部挂一张卡片，
  * 没有就什么都不显示。进程内只查一次，页面反复重组不会重复请求。
  */
@@ -129,7 +129,9 @@ object StartupUpdateChecker {
                 allowInsecure = if (source == UpdateSource.Official) true
                 else repo.isUpdateAllowInsecure,
                 customUrl = customUrl,
-                officialBase = base.ifBlank { UpdateConfig().officialBase },
+                officialBase = base.ifBlank {
+                  UrlUtil.baseOf(UpdateEndpointConfig.effectiveHost())
+              },
                 officialHost = "",
                 timeoutMs = if (t > 0) t else UpdateConfig.DEFAULT_TIMEOUT_MS
             )

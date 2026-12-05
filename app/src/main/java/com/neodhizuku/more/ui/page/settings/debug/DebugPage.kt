@@ -31,6 +31,7 @@ import androidx.navigation.NavController
 
 import com.neodhizuku.more.BuildConfig
 import com.neodhizuku.more.R
+import com.neodhizuku.more.data.common.util.UpdateEndpointConfig
 import com.neodhizuku.more.server.DhizukuState
 import com.neodhizuku.more.server.RequestPermissionToken
 import com.neodhizuku.more.server.ServiceStatus
@@ -101,7 +102,7 @@ fun DebugPage(
             item("debug_entry_update") {
                 DebugMenuCard(
                     title = stringResource(R.string.debug_menu_update_config),
-                    desc = "",
+                    desc = stringResource(R.string.debug_menu_update_config_desc),
                     onClick = { navController.navigate(SettingsRoute.DebugUpdateConfig.route) }
                 )
             }
@@ -124,14 +125,6 @@ fun DebugPage(
                     title = stringResource(R.string.debug_menu_service_files),
                     desc = stringResource(R.string.debug_menu_service_files_desc),
                     onClick = { navController.navigate(SettingsRoute.DebugServiceFiles.route) }
-                )
-            }
-            // 设置-服务里已有同一入口；调试页保留一个直达入口便于排障。
-            item("debug_entry_hook") {
-                DebugMenuCard(
-                    title = stringResource(R.string.hook_config_title),
-                    desc = stringResource(R.string.hook_config_entry_desc),
-                    onClick = { navController.navigate(SettingsRoute.HookConfig.route) }
                 )
             }
             item("debug_entry_reset") {
@@ -205,6 +198,9 @@ private fun buildOverview(context: Context): List<Pair<String, String>> {
             "${ServiceStatus.isRunning()} / ${ServiceStatus.authorizedCount}",
         "ServiceStatus.formatUptime" to ServiceStatus.formatUptime(ServiceStatus.uptimeMillis()),
         "RequestPermissionToken.size" to RequestPermissionToken.snapshot().size.toString(),
-        "PrivateFileStore.list.size" to fileCount.toString()
+        "PrivateFileStore.list.size" to fileCount.toString(),
+        "UpdateEndpoint.effectiveHost" to UpdateEndpointConfig.effectiveHost(),
+        "UpdateEndpoint.autoResolve" to UpdateEndpointConfig.effectiveAutoResolve().toString(),
+        "UpdateEndpoint.configPath" to UpdateEndpointConfig.configPath(context)
     )
 }

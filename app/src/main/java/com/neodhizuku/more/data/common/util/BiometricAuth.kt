@@ -21,10 +21,11 @@ object BiometricScope {
     const val OPEN = "open"
     const val GRANT = "grant"
     const val WIPE = "wipe"
+    const val MODIFY = "modify"
 
-    val ALL = listOf(OPEN, GRANT, WIPE)
+    val ALL = listOf(OPEN, GRANT, WIPE, MODIFY)
 
-    const val DEFAULT = "$OPEN,$GRANT,$WIPE"
+    const val DEFAULT = "$OPEN,$GRANT,$WIPE,$MODIFY"
 
     fun parse(raw: String?): Set<String> {
         if (raw.isNullOrBlank()) return ALL.toSet()
@@ -38,8 +39,26 @@ object BiometricScope {
 }
 
 /**
+ * 单次执行确认后的验证模式。
+ * 「禁用」不验证；「未授权的应用」与「始终」在确认页要求生物验证，
+ * 是否只覆盖写入操作由设置项 isBiometricOnceWriteOnly 决定。
+ */
+object BiometricOnceMode {
+    const val DISABLED = "disabled"
+    const val UNAUTHORIZED = "unauthorized"
+    const val ALWAYS = "always"
+
+    val ALL = listOf(DISABLED, UNAUTHORIZED, ALWAYS)
+
+    const val DEFAULT = DISABLED
+
+    fun of(raw: String?): String =
+        ALL.firstOrNull { it.equals(raw, ignoreCase = true) } ?: DEFAULT
+}
+
+/**
  * 生物识别与设备凭据验证。
- * 验证不可用时返回 [RESULT_UNAVAILABLE]，调用方据此放行，避免把用户锁在应用外。
+ * 验证不可用时返回 [RESULT_UNAVAILABLE]，由调用方按场景决定放行或拒绝。
  */
 object BiometricAuth {
     private const val TAG = "BiometricAuth"

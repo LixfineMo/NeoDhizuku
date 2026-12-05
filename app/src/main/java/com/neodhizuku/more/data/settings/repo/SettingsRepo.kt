@@ -25,6 +25,12 @@ interface SettingsRepo {
 
     fun flowBiometricScopes(): Flow<String>
 
+    fun flowBiometricOnceMode(): Flow<String>
+
+    fun flowBiometricOnceWriteOnly(): Flow<Boolean>
+
+    fun flowExperimentalAllowUnauthorizedOnce(): Flow<Boolean>
+
     fun flowUpdateAllowPreRelease(): Flow<Boolean>
 
     fun flowStartupUpdateCheck(): Flow<Boolean>
@@ -112,4 +118,13 @@ interface SettingsRepo {
 
     /** 需要验证的操作，逗号分隔。见 [com.neodhizuku.more.data.common.util.BiometricScope] */
     var biometricScopes: String
+
+    /** 单次执行的验证模式，见 [com.neodhizuku.more.data.common.util.BiometricOnceMode] */
+    var biometricOnceMode: String
+
+    /** 单次执行时仅对写入操作验证，默认开启 */
+    var isBiometricOnceWriteOnly: Boolean
+
+    /** 实验性：允许未授权应用识别后单次执行，默认关闭 */
+    var isExperimentalAllowUnauthorizedOnce: Boolean
 }

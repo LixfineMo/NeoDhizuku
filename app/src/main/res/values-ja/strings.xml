@@ -831,4 +831,27 @@
     <string name="biometric_scope_wipe">データ消去の確認</string>
     <string name="hide_daemon_notification">常駐通知を隠す</string>
     <string name="hide_daemon_notification_desc">常駐通知を表示せずに動作します。Android がバックグラウンドでサービスを停止する場合があり、再起動まで応答しないことがあります。</string>
+    <string name="app_detail_full_access_help">この機能は危険なサービスです。サービス拒否以外の制約を受けません。Lsposed で引き継ぐとさらに効果的です。</string>
+    <string name="biometric_once_always">常に</string>
+    <string name="biometric_once_disabled">無効</string>
+    <string name="biometric_once_requires_switch">このモードでは「未承認アプリの識別後に 1 回だけ実行を許可」をオンにする必要があります</string>
+    <string name="biometric_once_unauthorized">未承認のアプリ</string>
+    <string name="biometric_once_verify_title">1 回だけの実行時の認証</string>
+    <string name="biometric_scope_modify">権限の変更</string>
+    <string name="experimental_allow_unauthorized_once">未承認アプリの識別後に 1 回だけ実行を許可</string>
+    <string name="experimental_allow_unauthorized_once_desc">権限のないアプリが識別された後、1 回だけ実行を許可します。実行前に認証が必要かどうかは生体認証保護ページで設定します。</string>
+    <string name="single_exec_confirm">実行を確認</string>
+    <string name="single_exec_deny">実行を拒否</string>
+    <string name="single_exec_notice_title">1 回だけの実行リクエスト</string>
+    <string name="single_exec_notice_text">%1$s が 1 回だけの実行を要求しています</string>
+    <string name="biometric_once_write_only">書き込み操作のみ認証する</string>
+    <string name="settings_security_desc">サービスと権限の制御</string>
+    <string name="settings_biometric_desc">機密操作の前に本人確認</string>
+    <string name="settings_theme_desc">配色、ダークモードと背景</string>
+    <string name="settings_layout_modify_desc">ホームカードの並べ替えと非表示</string>
+    <string name="settings_experimental_desc">未検証の修正、既定でオフ</string>
+    <string name="settings_update_desc">更新元と確認方法</string>
+    <string name="settings_language_desc">アプリの表示言語を選択</string>
+    <string name="debug_menu_update_config_desc">更新元、タイムアウトとリクエストパラメータ</string>
+    <string name="single_exec_no_credential">画面ロックの認証情報または生体認証が未登録です。検証できないため実行を拒否します</string>
 </resources>
