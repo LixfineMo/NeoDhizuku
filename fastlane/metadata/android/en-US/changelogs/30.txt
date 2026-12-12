@@ -1,0 +1,9 @@
+- 0.11.4 (30).
+- Dhizuku 2.13.1: Android 8.x fix; failures report why.
+- Biometrics: launch, granting, wipe, perm edits.
+- One-time execution option (experimental).
+- Full access: only "Deny Service" applies; ? for scope.
+- Editable app templates; quick allow switch on cards.
+- Blocked-API notice, hide daemon notice, Notifications section.
+- Gaussian blur; About waves tweaks; MIUIx no red bg.
+- Fixed: full-access text; minor UI fixes.
