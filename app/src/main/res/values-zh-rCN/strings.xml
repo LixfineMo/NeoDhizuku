@@ -936,8 +936,14 @@
     <string name="debug_menu_update_config_desc">更新来源、超时与请求参数</string>
     <string name="single_exec_no_credential">设备未设置锁屏凭据或生物特征，无法完成验证，已拒绝执行</string>
     <string name="theme_gaussian_blur">高斯模糊</string>
-    <string name="theme_gaussian_blur_desc">背景、卡片与底栏统一使用真高斯模糊</string>
+    <string name="theme_gaussian_blur_desc">切换模糊算法：关闭为常规模糊，开启为高斯模糊</string>
     <string name="security_notification_section">通知</string>
     <string name="api_denied_notification">接口拦截通知</string>
     <string name="api_denied_notification_desc">应用调用不允许的接口时发送通知</string>
+    <string name="oss_licenses">开源许可证</string>
+    <string name="oss_licenses_desc">本应用及所用开源组件的许可信息</string>
+    <string name="oss_licenses_search">搜索</string>
+    <string name="oss_licenses_used_by">被以下依赖使用：%1$s</string>
+    <string name="oss_licenses_count">共 %1$d 项</string>
+    <string name="oss_licenses_empty">没有匹配的组件</string>
 </resources>

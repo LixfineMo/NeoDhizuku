@@ -35,7 +35,6 @@ fun GlassNavBar(
     onSettleTab: ((Int) -> Unit)? = null,
     backgroundTranslucency: Float = 1f,
     backdrop: Backdrop? = null,
-    gaussianBlur: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     if (tabs.isEmpty()) return
@@ -52,7 +51,8 @@ fun GlassNavBar(
         drawContent()
     }
     val effectiveBackdrop = backdrop ?: fallbackBackdrop
-    val blurEnabled = gaussianBlur && backdrop != null &&
+    // 采样与折射由液态玻璃底栏的 backdrop 决定；调用方只在液态玻璃模式开启时提供它。
+    val blurEnabled = backdrop != null &&
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
     val currentIndex = selectedIndex().coerceIn(0, tabs.size - 1)

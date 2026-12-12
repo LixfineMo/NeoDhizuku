@@ -855,8 +855,14 @@
     <string name="debug_menu_update_config_desc">更新元、タイムアウトとリクエストパラメータ</string>
     <string name="single_exec_no_credential">画面ロックの認証情報または生体認証が未登録です。検証できないため実行を拒否します</string>
     <string name="theme_gaussian_blur">ガウスぼかし</string>
-    <string name="theme_gaussian_blur_desc">背景・カード・ボトムバーにガウスぼかしを適用</string>
+    <string name="theme_gaussian_blur_desc">ぼかし方式を切り替え：オフは通常ぼかし、オンはガウスぼかし</string>
     <string name="security_notification_section">通知</string>
     <string name="api_denied_notification">インターフェース拒否の通知</string>
     <string name="api_denied_notification_desc">アプリが許可されていないインターフェースを呼び出した際に通知</string>
+    <string name="oss_licenses">オープンソースライセンス</string>
+    <string name="oss_licenses_desc">本アプリと利用するオープンソースコンポーネントのライセンス</string>
+    <string name="oss_licenses_search">検索</string>
+    <string name="oss_licenses_used_by">使用元：%1$s</string>
+    <string name="oss_licenses_count">%1$d 件</string>
+    <string name="oss_licenses_empty">一致するコンポーネントがありません</string>
 </resources>

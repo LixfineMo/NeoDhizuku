@@ -855,8 +855,14 @@
     <string name="debug_menu_update_config_desc">Источник обновлений, таймаут и параметры запроса</string>
     <string name="single_exec_no_credential">Не задан пароль блокировки или биометрия. Проверка недоступна, выполнение отклонено</string>
     <string name="theme_gaussian_blur">Размытие по Гауссу</string>
-    <string name="theme_gaussian_blur_desc">Применять гауссово размытие к фону, карточкам и нижней панели</string>
+    <string name="theme_gaussian_blur_desc">Выбор алгоритма размытия: выкл — обычное размытие, вкл — гауссово</string>
     <string name="security_notification_section">Уведомления</string>
     <string name="api_denied_notification">Уведомление о запрете интерфейса</string>
     <string name="api_denied_notification_desc">Уведомлять, когда приложение вызывает запрещённый интерфейс</string>
+    <string name="oss_licenses">Лицензии с открытым исходным кодом</string>
+    <string name="oss_licenses_desc">Лицензии приложения и используемых компонентов с открытым кодом</string>
+    <string name="oss_licenses_search">Поиск</string>
+    <string name="oss_licenses_used_by">Используется: %1$s</string>
+    <string name="oss_licenses_count">Компонентов: %1$d</string>
+    <string name="oss_licenses_empty">Соответствующие компоненты не найдены</string>
 </resources>

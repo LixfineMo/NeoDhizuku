@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- LSPosed 推荐作用域：系统框架走独立通道，其余应用由使用者自行勾选。 -->
+    <!-- LSPosed 推荐作用域：本身不支持 Dhizuku、需要模块接管的应用。 -->
     <string-array name="xposedscope">
-        <item>android</item>
+        <item>com.afwsamples.testdpc</item>
+        <item>com.aurora.store</item>
     </string-array>
 </resources>

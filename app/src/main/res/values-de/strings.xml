@@ -831,8 +831,14 @@
     <string name="debug_menu_update_config_desc">Update source, timeout and request parameters</string>
     <string name="single_exec_no_credential">No lock-screen credential or biometric is enrolled. Verification is unavailable, so execution is denied.</string>
     <string name="theme_gaussian_blur">Gauß-Unschärfe</string>
-    <string name="theme_gaussian_blur_desc">Echte Gauß-Unschärfe für Hintergrund, Karten und untere Leiste</string>
+    <string name="theme_gaussian_blur_desc">Weichzeichnungsalgorithmus wechseln: aus = normal, an = Gauß</string>
     <string name="security_notification_section">Benachrichtigungen</string>
     <string name="api_denied_notification">Interface blocked notification</string>
     <string name="api_denied_notification_desc">Notify when an app calls a disallowed interface</string>
+    <string name="oss_licenses">Open-Source-Lizenzen</string>
+    <string name="oss_licenses_desc">Lizenzen dieser App und der verwendeten Komponenten</string>
+    <string name="oss_licenses_search">Suchen</string>
+    <string name="oss_licenses_used_by">Verwendet von: %1$s</string>
+    <string name="oss_licenses_count">%1$d Komponenten</string>
+    <string name="oss_licenses_empty">Keine passenden Komponenten</string>
 </resources>

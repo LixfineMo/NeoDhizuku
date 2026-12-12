@@ -831,8 +831,14 @@
     <string name="debug_menu_update_config_desc">Update source, timeout and request parameters</string>
     <string name="single_exec_no_credential">No lock-screen credential or biometric is enrolled. Verification is unavailable, so execution is denied.</string>
     <string name="theme_gaussian_blur">가우시안 블러</string>
-    <string name="theme_gaussian_blur_desc">배경, 카드, 하단 바에 가우시안 블러 적용</string>
+    <string name="theme_gaussian_blur_desc">흐림 알고리즘 전환: 끔 = 일반 흐림, 켬 = 가우시안</string>
     <string name="security_notification_section">알림</string>
     <string name="api_denied_notification">Interface blocked notification</string>
     <string name="api_denied_notification_desc">Notify when an app calls a disallowed interface</string>
+    <string name="oss_licenses">오픈소스 라이선스</string>
+    <string name="oss_licenses_desc">이 앱과 사용된 오픈소스 구성 요소의 라이선스</string>
+    <string name="oss_licenses_search">찾다</string>
+    <string name="oss_licenses_used_by">사용자: %1$s</string>
+    <string name="oss_licenses_count">%1$d개 구성 요소</string>
+    <string name="oss_licenses_empty">일치하는 구성 요소가 없습니다</string>
 </resources>

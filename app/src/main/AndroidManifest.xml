@@ -79,8 +79,8 @@
                勾选作用域后由 assets/xposed_init 加载 HookInit。
              · 没有它们的用户：这几行只是 manifest 里的普通 meta-data，
                系统不会加载 xposed_init，Java 侧 Xposed 类也不会被实例化。
-             · xposedscope 是推荐作用域：勾选「系统框架」走独立通道，
-               勾选单个应用走原有的应用接管通道，两条链路互不引用。
+             · xposedscope 是推荐作用域：列出本身不支持 Dhizuku、
+               需要由模块接管后才能使用设备所有者接口的应用。
              ================================================================ -->
         <meta-data android:name="xposedmodule" android:value="true" />
         <meta-data android:name="xposeddescription" android:value="@string/xposed_module_description" />

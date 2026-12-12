@@ -876,8 +876,14 @@
     <string name="debug_menu_update_config_desc">Update source, timeout and request parameters</string>
     <string name="single_exec_no_credential">No lock-screen credential or biometric is enrolled. Verification is unavailable, so execution is denied.</string>
     <string name="theme_gaussian_blur">Blur Gaussian</string>
-    <string name="theme_gaussian_blur_desc">Terapkan blur Gaussian pada latar, kartu dan bilah bawah</string>
+    <string name="theme_gaussian_blur_desc">Pilih algoritma blur: nonaktif = normal, aktif = Gaussian</string>
     <string name="security_notification_section">Notifikasi</string>
     <string name="api_denied_notification">Interface blocked notification</string>
     <string name="api_denied_notification_desc">Notify when an app calls a disallowed interface</string>
+    <string name="oss_licenses">Lisensi sumber terbuka</string>
+    <string name="oss_licenses_desc">Lisensi aplikasi ini dan komponen yang digunakannya</string>
+    <string name="oss_licenses_search">Mencari</string>
+    <string name="oss_licenses_used_by">Digunakan oleh: %1$s</string>
+    <string name="oss_licenses_count">%1$d komponen</string>
+    <string name="oss_licenses_empty">Tidak ada komponen yang cocok</string>
 </resources>

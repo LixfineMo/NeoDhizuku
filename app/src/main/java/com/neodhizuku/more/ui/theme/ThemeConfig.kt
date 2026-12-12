@@ -63,7 +63,7 @@ data class ThemeSettings(
     val backgroundDim: Float = DEFAULT_BACKGROUND_DIM,
     /** 卡片背后的磨砂玻璃模糊半径（dp） */
     val cardBlur: Float = DEFAULT_CARD_BLUR,
-    /** 全局高斯模糊总闸；关闭时各玻璃层只保留实色与几何高光 */
+    /** 模糊算法选择；关闭走常规模糊，开启走真高斯 */
     val gaussianBlur: Boolean = DEFAULT_GAUSSIAN_BLUR,
     /** 平板（宽屏）下是否仍显示选中胶囊药丸；默认关闭，导航栏贴边 */
     val tabletShowPill: Boolean = false,
@@ -85,7 +85,7 @@ const val DEFAULT_BACKGROUND_DIM = 0.35f
 /** 卡片模糊默认半径与上限（dp）。 */
 const val DEFAULT_CARD_BLUR = 18f
 
-/** 高斯模糊总闸默认值：默认关闭，开启后各玻璃层才渲染真高斯。 */
+/** 高斯模糊默认值：默认关闭，使用常规模糊。 */
 const val DEFAULT_GAUSSIAN_BLUR = false
 
 /** 背景图显示变换的默认与边界。 */

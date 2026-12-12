@@ -596,7 +596,7 @@ private fun LazyItemScope.ActivationStatusRow(navController: NavController) {
     }
 
     // 行高由右侧两张固定高度的数值卡决定，左卡补满剩余空间，底端与运行时间卡对齐。
-    val statCardHeight = 96.dp
+    val statCardHeight = 104.dp
     val statGap = 12.dp
     Row(
         modifier = Modifier
@@ -677,7 +677,7 @@ private fun LazyItemScope.MiuixStatusRow(navController: NavController) {
 
     // 激活卡占满整行，下方两张数值卡横向并排一行，不再做左右分栏。
     val statusCardHeight = 160.dp
-    val statCardHeight = 88.dp
+    val statCardHeight = 96.dp
     val statGap = 12.dp
     Column(
         modifier = Modifier

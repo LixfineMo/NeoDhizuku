@@ -855,8 +855,14 @@
     <string name="debug_menu_update_config_desc">更新來源、逾時與請求參數</string>
     <string name="single_exec_no_credential">裝置未設定螢幕鎖定憑證或生物特徵，無法完成驗證，已拒絕執行</string>
     <string name="theme_gaussian_blur">高斯模糊</string>
-    <string name="theme_gaussian_blur_desc">背景、卡片與底欄統一使用真高斯模糊</string>
+    <string name="theme_gaussian_blur_desc">切換模糊演算法：關閉為常規模糊，開啟為高斯模糊</string>
     <string name="security_notification_section">通知</string>
     <string name="api_denied_notification">介面攔截通知</string>
     <string name="api_denied_notification_desc">應用呼叫不允許的介面時傳送通知</string>
+    <string name="oss_licenses">開源授權條款</string>
+    <string name="oss_licenses_desc">本應用程式與所用開源元件的授權資訊</string>
+    <string name="oss_licenses_search">搜尋</string>
+    <string name="oss_licenses_used_by">被以下依賴使用：%1$s</string>
+    <string name="oss_licenses_count">共 %1$d 項</string>
+    <string name="oss_licenses_empty">沒有符合的元件</string>
 </resources>

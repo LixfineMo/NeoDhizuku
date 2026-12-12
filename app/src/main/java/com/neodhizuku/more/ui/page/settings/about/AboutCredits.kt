@@ -25,8 +25,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import com.neodhizuku.more.R
 import com.neodhizuku.more.data.common.util.openUrlInBrowser
+import com.neodhizuku.more.ui.page.settings.SettingsRoute
 
 /** 引用项目：名称、说明、仓库地址。 */
 data class Credit(
@@ -98,6 +100,22 @@ fun CreditsCard() {
 
     if (showDialog) {
         CreditsDialog(onDismiss = { showDialog = false })
+    }
+}
+
+@Composable
+fun OssLicensesCard(navController: NavController) {
+    NeoCard(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = { navController.navigate(SettingsRoute.OssLicenses.route) }
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                stringResource(R.string.oss_licenses),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
     }
 }
 

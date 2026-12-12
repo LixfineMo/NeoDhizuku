@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -48,6 +49,7 @@ import com.neodhizuku.more.ui.page.settings.debug.DebugUiOverrides
 import com.neodhizuku.more.ui.component.AppBackground
 import com.neodhizuku.more.ui.component.LocalCardBlurDp
 import com.neodhizuku.more.ui.component.LocalCardGlassBackdrop
+import com.neodhizuku.more.ui.component.LocalGaussianBlur
 import com.neodhizuku.more.ui.component.LocalCardSolidFallback
 import com.neodhizuku.more.ui.component.FloatingNavBar
 import com.neodhizuku.more.ui.component.NavDestination
@@ -64,6 +66,7 @@ import com.neodhizuku.more.ui.page.settings.debug.RuntimeInfoPage
 import com.neodhizuku.more.ui.page.settings.debug.RuntimeParamPage
 import com.neodhizuku.more.ui.page.settings.debug.ServiceConfigPage
 import com.neodhizuku.more.ui.page.settings.debug.ServiceFileEditPage
+import com.neodhizuku.more.ui.page.settings.oss.OssLicensesPage
 import com.neodhizuku.more.ui.page.settings.updatesettings.UpdateSettingsPage
 
 import com.neodhizuku.more.ui.page.settings.app_management.AppManagementPage
@@ -224,10 +227,14 @@ fun SettingsPage(windowInsets: WindowInsets) {
         drawRect(backdropBase)
         drawContent()
     }
-    val cardGlassSupported = themeSettings.backgroundImageSet &&
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    // 采样源由 AppBackground 提供：有背景图时用图片层，无背景图且开启高斯模糊时用合成底色层。
     val gaussianBlur = themeSettings.gaussianBlur
-    val cardGlassActive = cardGlassSupported && gaussianBlur && themeSettings.cardBlur > 0f
+    // 开关只选择模糊算法；Android 13 以下没有组件库的常规模糊，统一退回 RenderEffect。
+    val useGaussian = gaussianBlur ||
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+    val cardGlassSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        (themeSettings.backgroundImageSet || gaussianBlur)
+    val cardGlassActive = cardGlassSupported && themeSettings.cardBlur > 0f
     val cardSolidFallback = themeSettings.backgroundImageSet && !cardGlassSupported
 
     Scaffold(
@@ -247,7 +254,6 @@ fun SettingsPage(windowInsets: WindowInsets) {
                             selectedIndex = { pagerState.currentPage },
                             onNavigate = onSelectTab,
                             backdrop = glassBackdrop,
-                            gaussianBlur = gaussianBlur,
                         )
                     } else {
                         FloatingNavBar(
@@ -275,8 +281,9 @@ fun SettingsPage(windowInsets: WindowInsets) {
 
         CompositionLocalProvider(
             LocalCardGlassBackdrop provides if (cardGlassActive) cardBackdrop else null,
-            LocalCardBlurDp provides if (gaussianBlur) themeSettings.cardBlur else 0f,
-            LocalCardSolidFallback provides cardSolidFallback
+            LocalCardBlurDp provides themeSettings.cardBlur,
+            LocalCardSolidFallback provides cardSolidFallback,
+            LocalGaussianBlur provides useGaussian
         ) {
         Box(
             modifier = Modifier
@@ -288,17 +295,20 @@ fun SettingsPage(windowInsets: WindowInsets) {
             // 容器不裁高度——裁了底栏背后就永远采不到内容，只剩一块纯色。
             val tabContentPadding = if (showNavBar) PaddingValues(bottom = bottomSpace) else PaddingValues(0.dp)
 
-            if (themeSettings.backgroundImageSet) {
+            if (themeSettings.backgroundImageSet || gaussianBlur) {
                 AppBackground(
                     // 采样源只登记图片层，遮罩在其后绘制：
                     // 四周被压暗、卡片采到的是原图，两者同模糊但深浅不同。
                     imageLayer = if (cardGlassActive) Modifier.layerBackdrop(cardBackdrop)
                     else Modifier,
-                    blurRadiusDp = if (gaussianBlur) themeSettings.backgroundBlur else 0f,
+                    blurRadiusDp = themeSettings.backgroundBlur,
+                    gaussianBlur = useGaussian,
                     dimAmount = themeSettings.backgroundDim,
                     imageScale = themeSettings.backgroundScale,
                     imageOffsetX = themeSettings.backgroundOffsetX,
-                    imageOffsetY = themeSettings.backgroundOffsetY
+                    imageOffsetY = themeSettings.backgroundOffsetY,
+                    fallbackColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 1f),
+                    fallbackAccent = MaterialTheme.colorScheme.primary
                 )
             }
 
@@ -448,6 +458,12 @@ fun SettingsPage(windowInsets: WindowInsets) {
             }
             composable(route = SettingsRoute.About.route) {
                 AboutPage(
+                    windowInsets = windowInsets,
+                    navController = navController
+                )
+            }
+            composable(route = SettingsRoute.OssLicenses.route) {
+                OssLicensesPage(
                     windowInsets = windowInsets,
                     navController = navController
                 )

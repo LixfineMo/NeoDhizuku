@@ -237,7 +237,7 @@ object RuntimeParamCatalog : KoinComponent {
                 bool("gaussianBlur",
                     { ThemeConfig.getGaussianBlur(appContext) },
                     { ThemeConfig.setGaussianBlur(appContext, it) },
-                    "true = 背景/卡片/侧栏/底栏启用真高斯模糊")
+                    "true = 背景/卡片/侧栏启用真高斯模糊")
             )
         ),
         ParamGroup(

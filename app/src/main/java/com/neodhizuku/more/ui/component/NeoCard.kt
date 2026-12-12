@@ -1,5 +1,8 @@
 package com.neodhizuku.more.ui.component
 
+import android.graphics.RenderEffect as PlatformRenderEffect
+import android.graphics.Shader
+import android.os.Build
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,11 +15,14 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.blur.Backdrop
@@ -42,6 +48,9 @@ val LocalCardBlurDp = staticCompositionLocalOf { 0f }
 /** 不支持真模糊时，用接近实色的卡片兜底，避免背景图直接透进文字。 */
 val LocalCardSolidFallback = staticCompositionLocalOf { false }
 
+/** 模糊算法：true 用 RenderEffect 真高斯，false 用组件库的常规模糊。 */
+val LocalGaussianBlur = staticCompositionLocalOf { false }
+
 @Composable
 fun MiuixGlassLayer(
     backdrop: Backdrop,
@@ -50,19 +59,36 @@ fun MiuixGlassLayer(
     tint: Color = Color.Transparent,
     modifier: Modifier = Modifier
 ) {
+    val gaussian = LocalGaussianBlur.current
+    val gaussianEffect = remember(radiusPx, gaussian) {
+        if (gaussian && radiusPx > 0f &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        ) {
+            PlatformRenderEffect.createBlurEffect(
+                radiusPx, radiusPx, Shader.TileMode.CLAMP
+            ).asComposeRenderEffect()
+        } else null
+    }
     Box(
-        modifier.drawBackdrop(
-            backdrop = backdrop,
-            shape = { shape },
-            // 采样图经缩放/平移后，边缘 CLAMP 色带会被饱和度放大，故只用模糊。
-            effects = {
-                blur(radiusPx, radiusPx)
-            },
-            onDrawSurface = {
-                drawRect(Color.Black.copy(alpha = 0.04f))
-                if (tint.alpha > 0f) drawRect(tint)
-            }
-        )
+        modifier
+            .then(
+                if (gaussianEffect != null) Modifier.graphicsLayer {
+                    renderEffect = gaussianEffect
+                    clip = true
+                } else Modifier
+            )
+            .drawBackdrop(
+                backdrop = backdrop,
+                shape = { shape },
+                // 采样图经缩放/平移后，边缘 CLAMP 色带会被饱和度放大，故只用模糊。
+                effects = {
+                    if (gaussianEffect == null) blur(radiusPx, radiusPx)
+                },
+                onDrawSurface = {
+                    drawRect(Color.Black.copy(alpha = 0.04f))
+                    if (tint.alpha > 0f) drawRect(tint)
+                }
+            )
     )
 }
 

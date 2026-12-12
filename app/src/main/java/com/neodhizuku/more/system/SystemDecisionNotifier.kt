@@ -65,11 +65,14 @@ object SystemDecisionNotifier {
                 @Suppress("DEPRECATION")
                 Notification.Builder(context)
             }
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+                @Suppress("DEPRECATION")
+                builder.setPriority(Notification.PRIORITY_MAX)
+            }
             val n = builder
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
                 .setContentTitle(context.getString(R.string.system_owner_request_title))
                 .setContentText("$pkg\n$op")
-                .setPriority(Notification.PRIORITY_MAX)
                 .setCategory(Notification.CATEGORY_CALL)
                 .setAutoCancel(true)
                 .setFullScreenIntent(pi, true)

@@ -876,8 +876,14 @@
     <string name="debug_menu_update_config_desc">Update source, timeout and request parameters</string>
     <string name="single_exec_no_credential">No lock-screen credential or biometric is enrolled. Verification is unavailable, so execution is denied.</string>
     <string name="theme_gaussian_blur">Gauss bulanıklığı</string>
-    <string name="theme_gaussian_blur_desc">Arka plan, kartlar ve alt çubuğa Gauss bulanıklığı uygula</string>
+    <string name="theme_gaussian_blur_desc">Bulanıklık algoritmasını değiştir: kapalı = normal, açık = Gauss</string>
     <string name="security_notification_section">Bildirimler</string>
     <string name="api_denied_notification">Interface blocked notification</string>
     <string name="api_denied_notification_desc">Notify when an app calls a disallowed interface</string>
+    <string name="oss_licenses">Açık kaynak lisansları</string>
+    <string name="oss_licenses_desc">Bu uygulamanın ve kullanılan bileşenlerin lisansları</string>
+    <string name="oss_licenses_search">Aramak</string>
+    <string name="oss_licenses_used_by">Kullanan: %1$s</string>
+    <string name="oss_licenses_count">%1$d bileşen</string>
+    <string name="oss_licenses_empty">Eşleşen bileşen yok</string>
 </resources>

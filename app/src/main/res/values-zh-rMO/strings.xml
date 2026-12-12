@@ -932,8 +932,14 @@
     <string name="debug_menu_update_config_desc">更新来源喵、超时与请求参数喵</string>
     <string name="single_exec_no_credential">设备未设置锁屏凭据或生物特征喵，无法完成验证喵，已拒绝执行喵</string>
     <string name="theme_gaussian_blur">高斯模糊喵</string>
-    <string name="theme_gaussian_blur_desc">背景、卡片同底欄都用真高斯模糊喵</string>
+    <string name="theme_gaussian_blur_desc">切換模糊算法喵：關掉用普通模糊喵，開了用高斯模糊喵</string>
     <string name="security_notification_section">通知喵</string>
     <string name="api_denied_notification">接口拦截通知喵</string>
     <string name="api_denied_notification_desc">应用调用不允许的接口时发通知喵</string>
+    <string name="oss_licenses">开源许可喵</string>
+    <string name="oss_licenses_desc">本喵和用过的罐罐们的许可喵</string>
+    <string name="oss_licenses_search">搜一搜喵</string>
+    <string name="oss_licenses_used_by">被以下依赖使用喵：%1$s</string>
+    <string name="oss_licenses_count">一共 %1$d 个罐罐喵</string>
+    <string name="oss_licenses_empty">没找到罐罐喵</string>
 </resources>

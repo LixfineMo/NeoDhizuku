@@ -140,6 +140,10 @@ fun AboutPage(
                 CreditsCard()
             }
 
+            item("about_oss_licenses") {
+                OssLicensesCard(navController)
+            }
+
             item("about_update") {
                 UpdateCard()
             }

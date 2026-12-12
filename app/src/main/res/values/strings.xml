@@ -939,8 +939,14 @@
     <string name="debug_menu_update_config_desc">Update source, timeout and request parameters</string>
     <string name="single_exec_no_credential">No lock-screen credential or biometric is enrolled. Verification is unavailable, so execution is denied.</string>
     <string name="theme_gaussian_blur">Gaussian blur</string>
-    <string name="theme_gaussian_blur_desc">Apply true Gaussian blur to the background, cards and bottom bar</string>
+    <string name="theme_gaussian_blur_desc">Switch the blur algorithm: standard blur when off, Gaussian blur when on</string>
     <string name="security_notification_section">Notifications</string>
     <string name="api_denied_notification">Interface blocked notification</string>
     <string name="api_denied_notification_desc">Notify when an app calls a disallowed interface</string>
+    <string name="oss_licenses">Open source licenses</string>
+    <string name="oss_licenses_desc">Licenses for this app and the components it uses</string>
+    <string name="oss_licenses_search">Search</string>
+    <string name="oss_licenses_used_by">Used by: %1$s</string>
+    <string name="oss_licenses_count">%1$d components</string>
+    <string name="oss_licenses_empty">No matching components</string>
 </resources>

@@ -876,8 +876,14 @@
     <string name="debug_menu_update_config_desc">Update source, timeout and request parameters</string>
     <string name="single_exec_no_credential">No lock-screen credential or biometric is enrolled. Verification is unavailable, so execution is denied.</string>
     <string name="theme_gaussian_blur">Làm mờ Gaussian</string>
-    <string name="theme_gaussian_blur_desc">Áp dụng làm mờ Gaussian cho nền, thẻ và thanh dưới</string>
+    <string name="theme_gaussian_blur_desc">Chọn thuật toán làm mờ: tắt = thường, bật = Gaussian</string>
     <string name="security_notification_section">Thông báo</string>
     <string name="api_denied_notification">Interface blocked notification</string>
     <string name="api_denied_notification_desc">Notify when an app calls a disallowed interface</string>
+    <string name="oss_licenses">Giấy phép nguồn mở</string>
+    <string name="oss_licenses_desc">Giấy phép của ứng dụng này và các thành phần sử dụng</string>
+    <string name="oss_licenses_search">Tìm kiếm</string>
+    <string name="oss_licenses_used_by">Được sử dụng bởi: %1$s</string>
+    <string name="oss_licenses_count">%1$d thành phần</string>
+    <string name="oss_licenses_empty">Không có thành phần phù hợp</string>
 </resources>

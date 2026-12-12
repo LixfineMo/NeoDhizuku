@@ -35,6 +35,8 @@ sealed class SettingsRoute(val route: String) {
     /** 首页卡片编排：显示、顺序与大小 */
     data object LayoutModify : SettingsRoute("layout_modify")
     data object About : SettingsRoute("about")
+    /** 本应用与所用开源组件的许可清单 */
+    data object OssLicenses : SettingsRoute("oss_licenses")
     /** 设备身份：动态包名的移除 / 转移 */
     data object OwnerIdentity : SettingsRoute("owner_identity")
     data object UpdateSettings : SettingsRoute("update_settings")
