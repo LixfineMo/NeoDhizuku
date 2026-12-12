@@ -89,6 +89,11 @@ class SecurityViewModel : ViewModel(), KoinComponent {
             }
         }
         viewModelScope.launch(Dispatchers.IO) {
+            settingsRepo.flowApiDeniedNotificationEnabled().collect { enabled ->
+                state = state.copy(apiDeniedNotificationEnabled = enabled)
+            }
+        }
+        viewModelScope.launch(Dispatchers.IO) {
             appRepo.flowAll().collect { loadFullAccessApps() }
         }
         viewModelScope.launch(Dispatchers.IO) {
@@ -231,6 +236,12 @@ class SecurityViewModel : ViewModel(), KoinComponent {
             DaemonService.refresh(context)
         }
     }
+
+    fun setApiDeniedNotificationEnabled(enabled: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            settingsRepo.isApiDeniedNotificationEnabled = enabled
+        }
+    }
 }
 
 data class SecurityViewState(
@@ -249,5 +260,7 @@ data class SecurityViewState(
     val strictServiceCheck: Boolean = false,
     /** 共享服务页内可勾选的应用，接入框架的应用排在前面 */
     val fullAccessApps: List<FullAccessAppItem> = emptyList(),
-    val daemonNotificationHidden: Boolean = false
+    val daemonNotificationHidden: Boolean = false,
+    /** 单项接口被拒绝时发送提示通知，默认开启 */
+    val apiDeniedNotificationEnabled: Boolean = true
 )

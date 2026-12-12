@@ -427,8 +427,8 @@
     <string name="about_admin_residue_state">기기 소유자=%1$s 프로필 소유자=%2$s 기기 관리자=%3$s</string>
     <string name="about_admin_residue_clean">남은 기록 지우기</string>
     <string name="about_admin_residue_failed">지우기 실패</string>
-    <string name="alert_api_denied_title">호출이 차단되었습니다</string>
-    <string name="alert_api_denied_text">%1$s이(가)「%2$s」을(를) 호출하지 못하도록 막았습니다</string>
+    <string name="alert_api_denied_title">Disallowed operation</string>
+    <string name="alert_api_denied_text">%1$s used a disallowed operation: %2$s</string>
     <string name="dpm_addUserRestriction">사용자 제한 추가</string>
     <string name="dpm_addUserRestriction_d">사용자 제한을 추가합니다.</string>
     <string name="dpm_clearApplicationUserData">앱 데이터 지우기</string>
@@ -770,7 +770,7 @@
     <string name="app_detail_title">App configuration</string>
     <string name="app_detail_allow_desc">Allow this app to call NeoDhizuku APIs</string>
     <string name="app_detail_full_access">Full access</string>
-    <string name="app_detail_full_access_desc">기기 소유자와 동일한 권한을 이 앱에 부여 (서비스 설정에 따름)</string>
+    <string name="app_detail_full_access_desc">기기 소유자와 동일한 권한을 이 앱에 부여 (서비스 설정의 제한을 받지 않음)</string>
     <string name="app_detail_mode_section">Configuration source</string>
     <string name="app_detail_mode_independent">Per-app API rules</string>
     <string name="app_detail_mode_global">Follow global</string>
@@ -830,4 +830,9 @@
     <string name="settings_language_desc">Choose the app language</string>
     <string name="debug_menu_update_config_desc">Update source, timeout and request parameters</string>
     <string name="single_exec_no_credential">No lock-screen credential or biometric is enrolled. Verification is unavailable, so execution is denied.</string>
+    <string name="theme_gaussian_blur">가우시안 블러</string>
+    <string name="theme_gaussian_blur_desc">배경, 카드, 하단 바에 가우시안 블러 적용</string>
+    <string name="security_notification_section">알림</string>
+    <string name="api_denied_notification">Interface blocked notification</string>
+    <string name="api_denied_notification_desc">Notify when an app calls a disallowed interface</string>
 </resources>

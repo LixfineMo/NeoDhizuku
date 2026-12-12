@@ -119,6 +119,16 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         NeoLog.w(NeoLog.PERM) {
             "单项策略: 拒绝 pkg=$pkg 接口=$readable 依据=$from 处理=$mode"
         }
+        // 停服或 API 总开关关闭时，第三方调用在入口已被拦截，单项接口无需重复提示。
+        val serviceUnavailable = runCatching {
+            settingsRepo.isServiceStoppedByUser || !settingsRepo.isDhizukuEnabled
+        }.getOrDefault(false)
+        if (!serviceUnavailable &&
+            runCatching { settingsRepo.isApiDeniedNotificationEnabled }.getOrDefault(true)
+        ) {
+            runCatching { AlertNotifier.apiDenied(context, pkg, shown) }
+                .onFailure { NeoLog.w(NeoLog.PERM) { "单项策略通知发送失败：${it.message}" } }
+        }
         return when (mode) {
             DenyMode.DENY_ALL_SUCCESS, DenyMode.DENY_DANGEROUS_SUCCESS -> {
                 // 不真正执行，只回一个成功结果，客户端看不出这一项被拒。
@@ -129,13 +139,9 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
                 // 不回写也不抛异常，调用停在这里等待。
                 false
             }
-            else -> {
-                runCatching { AlertNotifier.apiDenied(context, pkg, shown) }
-                    .onFailure { NeoLog.w(NeoLog.PERM) { "单项策略通知发送失败：${it.message}" } }
-                throw SecurityException(
-                    "Device policy denied by user: $readable uid=$uid"
-                )
-            }
+            else -> throw SecurityException(
+                "Device policy denied by user: $readable uid=$uid"
+            )
         }
     }
 

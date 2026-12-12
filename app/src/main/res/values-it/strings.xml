@@ -280,8 +280,8 @@
     <string name="about_admin_residue_state">proprietario=%1$s proprietarioProfilo=%2$s amministratore=%3$s</string>
     <string name="about_admin_residue_clean">Pulisci il vecchio record</string>
     <string name="about_admin_residue_failed">Pulizia non riuscita</string>
-    <string name="alert_api_denied_title">Chiamata bloccata</string>
-    <string name="alert_api_denied_text">%1$s è stato bloccato alla chiamata di «%2$s»</string>
+    <string name="alert_api_denied_title">Disallowed operation</string>
+    <string name="alert_api_denied_text">%1$s used a disallowed operation: %2$s</string>
     <string name="dpm_addUserRestriction">Aggiungi una restrizione</string>
     <string name="dpm_addUserRestriction_d">Aggiunge una restrizione utente.</string>
     <string name="dpm_clearApplicationUserData">Cancella i dati di un\'app</string>
@@ -769,7 +769,7 @@
     <string name="app_detail_title">App configuration</string>
     <string name="app_detail_allow_desc">Allow this app to call NeoDhizuku APIs</string>
     <string name="app_detail_full_access">Full access</string>
-    <string name="app_detail_full_access_desc">Concedere a questa app le stesse autorizzazioni del proprietario del dispositivo (in base alle impostazioni del servizio)</string>
+    <string name="app_detail_full_access_desc">Concedere a questa app le stesse autorizzazioni del proprietario del dispositivo (senza limitazioni dalle impostazioni del servizio)</string>
     <string name="app_detail_mode_section">Configuration source</string>
     <string name="app_detail_mode_independent">Per-app API rules</string>
     <string name="app_detail_mode_global">Follow global</string>
@@ -829,4 +829,9 @@
     <string name="settings_language_desc">Choose the app language</string>
     <string name="debug_menu_update_config_desc">Update source, timeout and request parameters</string>
     <string name="single_exec_no_credential">No lock-screen credential or biometric is enrolled. Verification is unavailable, so execution is denied.</string>
+    <string name="theme_gaussian_blur">Sfocatura gaussiana</string>
+    <string name="theme_gaussian_blur_desc">Applica la sfocatura gaussiana a sfondo, schede e barra inferiore</string>
+    <string name="security_notification_section">Notifiche</string>
+    <string name="api_denied_notification">Interface blocked notification</string>
+    <string name="api_denied_notification_desc">Notify when an app calls a disallowed interface</string>
 </resources>

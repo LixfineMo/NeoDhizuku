@@ -292,6 +292,37 @@ fun ThemePage(
                             current = uiEngine,
                             onSelect = { UiEngineStore.set(context, it) }
                         )
+
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    stringResource(R.string.theme_gaussian_blur),
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Text(
+                                    stringResource(R.string.theme_gaussian_blur_desc),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Switch(
+                                checked = settings.gaussianBlur,
+                                onCheckedChange = { enabled ->
+                                    NeoLog.d(NeoLog.THEME) { "gaussianBlur -> $enabled" }
+                                    ThemeConfig.setGaussianBlur(context, enabled)
+                                }
+                            )
+                        }
                     }
                 }
             }

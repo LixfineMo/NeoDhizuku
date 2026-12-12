@@ -122,6 +122,27 @@ fun SecurityPage(
                             checked = viewModel.state.strictServiceCheck,
                             onCheckedChange = viewModel::setStrictServiceCheck
                         )
+                    }
+                }
+            }
+
+            item("notification_title") {
+                Text(
+                    stringResource(R.string.security_notification_section),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            item("notification_card") {
+                NeoCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SwitchEntry(
+                            title = stringResource(R.string.api_denied_notification),
+                            desc = stringResource(R.string.api_denied_notification_desc),
+                            checked = viewModel.state.apiDeniedNotificationEnabled,
+                            onCheckedChange = viewModel::setApiDeniedNotificationEnabled
+                        )
                         androidx.compose.material3.HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
                         SwitchEntry(
                             title = stringResource(R.string.hide_daemon_notification),

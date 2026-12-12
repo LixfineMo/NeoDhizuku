@@ -247,22 +247,25 @@ object AlertNotifier {
 
     /**
      * 某个接口被单项策略拒绝。
-     * 与其它拦截不同，这条**不带** PendingIntent —— 被拒的是第三方的一次调用，
-      * 被拒的是第三方的一次调用，通知不带 PendingIntent；
-      * 通知仅用于告知该次调用已被拦截。
+     * 不携带 PendingIntent：被拒的是第三方的一次调用，通知仅用于告知结果。
      * @param pkg 调用方包名，取不到时传 null
      * @param apiLabel 被拒接口的人话名称
      */
     fun apiDenied(context: Context, pkg: String?, apiLabel: String) {
-        val who = pkg?.takeIf { it.isNotBlank() }
-            ?: runCatching { context.packageName }.getOrDefault("未知应用")
+        val who = pkg?.takeIf { it.isNotBlank() }?.let { name ->
+            runCatching {
+                @Suppress("DEPRECATION")
+                val info = context.packageManager.getApplicationInfo(name, 0)
+                context.packageManager.getApplicationLabel(info).toString()
+            }.getOrDefault(name)
+        } ?: "未知应用"
         post(
             context,
             ID_API_DENIED,
-            str(context, R.string.alert_api_denied_title, "已阻止一次接口调用"),
+            str(context, R.string.alert_api_denied_title, "不被允许的操作"),
             str(
                 context, R.string.alert_api_denied_text,
-                "已阻止 %1\$s 调用「%2\$s」", who, apiLabel
+                "%1\$s使用了不被允许的操作：%2\$s", who, apiLabel
             )
         )
     }

@@ -427,8 +427,8 @@
     <string name="about_admin_residue_state">Geräteinhaber=%1$s Profilinhaber=%2$s Geräteadmin=%3$s</string>
     <string name="about_admin_residue_clean">Alten Eintrag löschen</string>
     <string name="about_admin_residue_failed">Löschen fehlgeschlagen</string>
-    <string name="alert_api_denied_title">Aufruf blockiert</string>
-    <string name="alert_api_denied_text">%1$s am Aufruf von „%2$s“ gehindert</string>
+    <string name="alert_api_denied_title">Disallowed operation</string>
+    <string name="alert_api_denied_text">%1$s used a disallowed operation: %2$s</string>
     <string name="dpm_addUserRestriction">Nutzereinschränkung hinzufügen</string>
     <string name="dpm_addUserRestriction_d">Fügt eine Nutzereinschränkung hinzu.</string>
     <string name="dpm_clearApplicationUserData">App-Daten löschen</string>
@@ -770,7 +770,7 @@
     <string name="app_detail_title">App configuration</string>
     <string name="app_detail_allow_desc">Allow this app to call NeoDhizuku APIs</string>
     <string name="app_detail_full_access">Full access</string>
-    <string name="app_detail_full_access_desc">Dieser App dieselben Berechtigungen wie dem Gerätebesitzer geben (vorbehaltlich der Diensteinstellungen)</string>
+    <string name="app_detail_full_access_desc">Dieser App dieselben Berechtigungen wie dem Gerätebesitzer geben (nicht durch Diensteinstellungen eingeschränkt)</string>
     <string name="app_detail_mode_section">Configuration source</string>
     <string name="app_detail_mode_independent">Per-app API rules</string>
     <string name="app_detail_mode_global">Follow global</string>
@@ -830,4 +830,9 @@
     <string name="settings_language_desc">Choose the app language</string>
     <string name="debug_menu_update_config_desc">Update source, timeout and request parameters</string>
     <string name="single_exec_no_credential">No lock-screen credential or biometric is enrolled. Verification is unavailable, so execution is denied.</string>
+    <string name="theme_gaussian_blur">Gauß-Unschärfe</string>
+    <string name="theme_gaussian_blur_desc">Echte Gauß-Unschärfe für Hintergrund, Karten und untere Leiste</string>
+    <string name="security_notification_section">Benachrichtigungen</string>
+    <string name="api_denied_notification">Interface blocked notification</string>
+    <string name="api_denied_notification_desc">Notify when an app calls a disallowed interface</string>
 </resources>

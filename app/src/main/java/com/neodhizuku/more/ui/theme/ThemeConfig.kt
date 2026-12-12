@@ -63,6 +63,8 @@ data class ThemeSettings(
     val backgroundDim: Float = DEFAULT_BACKGROUND_DIM,
     /** 卡片背后的磨砂玻璃模糊半径（dp） */
     val cardBlur: Float = DEFAULT_CARD_BLUR,
+    /** 全局高斯模糊总闸；关闭时各玻璃层只保留实色与几何高光 */
+    val gaussianBlur: Boolean = DEFAULT_GAUSSIAN_BLUR,
     /** 平板（宽屏）下是否仍显示选中胶囊药丸；默认关闭，导航栏贴边 */
     val tabletShowPill: Boolean = false,
     /** 背景图显示缩放（1~3） */
@@ -82,6 +84,9 @@ const val DEFAULT_BACKGROUND_DIM = 0.35f
 
 /** 卡片模糊默认半径与上限（dp）。 */
 const val DEFAULT_CARD_BLUR = 18f
+
+/** 高斯模糊总闸默认值：默认关闭，开启后各玻璃层才渲染真高斯。 */
+const val DEFAULT_GAUSSIAN_BLUR = false
 
 /** 背景图显示变换的默认与边界。 */
 const val DEFAULT_BACKGROUND_SCALE = 1f
@@ -106,6 +111,7 @@ object ThemeConfig {
     private const val KEY_BACKGROUND_BLUR = "background_blur"
     private const val KEY_BACKGROUND_DIM = "background_dim"
     private const val KEY_CARD_BLUR = "card_blur"
+    private const val KEY_GAUSSIAN_BLUR = "gaussian_blur"
     private const val KEY_TABLET_SHOW_PILL = "tablet_show_pill"
     private const val KEY_BACKGROUND_SCALE = "background_scale"
     private const val KEY_BACKGROUND_OFFSET_X = "background_offset_x"
@@ -142,6 +148,9 @@ object ThemeConfig {
 
     fun getCardBlur(context: Context): Float =
         prefs(context).getFloat(KEY_CARD_BLUR, DEFAULT_CARD_BLUR)
+
+    fun getGaussianBlur(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_GAUSSIAN_BLUR, DEFAULT_GAUSSIAN_BLUR)
 
     fun getTabletShowPill(context: Context): Boolean =
         prefs(context).getBoolean(KEY_TABLET_SHOW_PILL, false)
@@ -200,6 +209,11 @@ object ThemeConfig {
         prefs(context).edit().putFloat(KEY_CARD_BLUR, value).apply()
     }
 
+    fun setGaussianBlur(context: Context, enabled: Boolean) {
+        NeoLog.d(NeoLog.THEME) { "gaussianBlur -> $enabled" }
+        prefs(context).edit().putBoolean(KEY_GAUSSIAN_BLUR, enabled).apply()
+    }
+
     fun getBackgroundScale(context: Context): Float =
         prefs(context).getFloat(KEY_BACKGROUND_SCALE, DEFAULT_BACKGROUND_SCALE)
 
@@ -243,6 +257,10 @@ object ThemeConfig {
         val hideFlow = p.asFlow(KEY_HIDE_FROM_RECENTS, false)
 
         val cardFlow = p.asFlow(KEY_CARD_BLUR, DEFAULT_CARD_BLUR)
+        val gaussianFlow = p.asFlow(KEY_GAUSSIAN_BLUR, DEFAULT_GAUSSIAN_BLUR)
+        val cardAndGaussianFlow = combine(cardFlow, gaussianFlow) { card, gaussian ->
+            card to gaussian
+        }
         val pillFlow = p.asFlow(KEY_TABLET_SHOW_PILL, false)
         val scaleFlow = p.asFlow(KEY_BACKGROUND_SCALE, DEFAULT_BACKGROUND_SCALE)
         val offsetXFlow = p.asFlow(KEY_BACKGROUND_OFFSET_X, 0f)
@@ -259,13 +277,14 @@ object ThemeConfig {
                     hideFromRecents = hide
                 )
             },
-            cardFlow,
+            cardAndGaussianFlow,
             pillFlow,
             transformFlow
-        ) { settings, cardBlur, tabletShowPill, transform ->
+        ) { settings, cardAndGaussian, tabletShowPill, transform ->
             val final = settings.copy(
-                cardBlur = cardBlur,
+                cardBlur = cardAndGaussian.first,
                 tabletShowPill = tabletShowPill,
+                gaussianBlur = cardAndGaussian.second,
                 backgroundScale = transform.first,
                 backgroundOffsetX = transform.second,
                 backgroundOffsetY = transform.third

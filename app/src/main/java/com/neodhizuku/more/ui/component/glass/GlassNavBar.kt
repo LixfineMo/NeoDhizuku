@@ -35,6 +35,7 @@ fun GlassNavBar(
     onSettleTab: ((Int) -> Unit)? = null,
     backgroundTranslucency: Float = 1f,
     backdrop: Backdrop? = null,
+    gaussianBlur: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     if (tabs.isEmpty()) return
@@ -51,7 +52,7 @@ fun GlassNavBar(
         drawContent()
     }
     val effectiveBackdrop = backdrop ?: fallbackBackdrop
-    val blurEnabled = backdrop != null &&
+    val blurEnabled = gaussianBlur && backdrop != null &&
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
     val currentIndex = selectedIndex().coerceIn(0, tabs.size - 1)

@@ -432,8 +432,8 @@
     <string name="about_admin_residue_state">владелец=%1$s владелецПрофиля=%2$s администратор=%3$s</string>
     <string name="about_admin_residue_clean">Очистить старую запись</string>
     <string name="about_admin_residue_failed">Не удалось очистить</string>
-    <string name="alert_api_denied_title">Вызов заблокирован</string>
-    <string name="alert_api_denied_text">%1$s не дано вызвать «%2$s»</string>
+    <string name="alert_api_denied_title">Недопустимая операция</string>
+    <string name="alert_api_denied_text">%1$s использовал недопустимую операцию: %2$s</string>
     <string name="dpm_addUserRestriction">Добавить ограничение</string>
     <string name="dpm_addUserRestriction_d">Добавляет ограничение пользователя.</string>
     <string name="dpm_clearApplicationUserData">Стереть данные приложения</string>
@@ -776,7 +776,7 @@
     <string name="app_detail_title">App configuration</string>
     <string name="app_detail_allow_desc">Allow this app to call NeoDhizuku APIs</string>
     <string name="app_detail_full_access">Full access</string>
-    <string name="app_detail_full_access_desc">Дать этому приложению те же права, что и у владельца устройства (с учётом настроек службы)</string>
+    <string name="app_detail_full_access_desc">Дать этому приложению те же права, что и у владельца устройства (без ограничений настроек службы)</string>
     <string name="app_detail_mode_section">Configuration source</string>
     <string name="app_detail_mode_independent">Per-app API rules</string>
     <string name="app_detail_mode_global">Follow global</string>
@@ -854,4 +854,9 @@
     <string name="settings_language_desc">Выбор языка приложения</string>
     <string name="debug_menu_update_config_desc">Источник обновлений, таймаут и параметры запроса</string>
     <string name="single_exec_no_credential">Не задан пароль блокировки или биометрия. Проверка недоступна, выполнение отклонено</string>
+    <string name="theme_gaussian_blur">Размытие по Гауссу</string>
+    <string name="theme_gaussian_blur_desc">Применять гауссово размытие к фону, карточкам и нижней панели</string>
+    <string name="security_notification_section">Уведомления</string>
+    <string name="api_denied_notification">Уведомление о запрете интерфейса</string>
+    <string name="api_denied_notification_desc">Уведомлять, когда приложение вызывает запрещённый интерфейс</string>
 </resources>

@@ -497,8 +497,8 @@
     <string name="api_policy_collapse">收起</string>
     <string name="api_policy_close">关闭</string>
     <string name="api_policy_clear_all">全部重置</string>
-    <string name="alert_api_denied_title">已阻止接口调用</string>
-    <string name="alert_api_denied_text">已阻止 %1$s 调用「%2$s」喵～</string>
+    <string name="alert_api_denied_title">不被允许的操作喵</string>
+    <string name="alert_api_denied_text">%1$s使用了不被允许的操作：%2$s喵</string>
     <string name="dpm_lockNow">立即锁定屏幕</string>
     <string name="dpm_lockNow_d">立刻锁屏，需要输入密码才能再次进入。</string>
     <string name="dpm_lockNowWithOptions">立即锁定屏幕（带选项）</string>
@@ -853,7 +853,7 @@
     <string name="app_detail_title">应用配置喵</string>
     <string name="app_detail_allow_desc">允许这个罐罐调用 NeoDhizuku 接口喵</string>
     <string name="app_detail_full_access">完全体授权喵</string>
-    <string name="app_detail_full_access_desc">授予这个罐罐和设备所有者完全一样的权限喵（受到服务配置限制）</string>
+    <string name="app_detail_full_access_desc">授予这个罐罐和设备所有者完全一样的权限喵（不受到服务配置限制）</string>
     <string name="app_detail_mode_section">配置来源喵</string>
     <string name="app_detail_mode_independent">独立单项接口配置喵</string>
     <string name="app_detail_mode_global">跟随全局喵</string>
@@ -931,4 +931,9 @@
     <string name="settings_language_desc">选择应用显示语言喵</string>
     <string name="debug_menu_update_config_desc">更新来源喵、超时与请求参数喵</string>
     <string name="single_exec_no_credential">设备未设置锁屏凭据或生物特征喵，无法完成验证喵，已拒绝执行喵</string>
+    <string name="theme_gaussian_blur">高斯模糊喵</string>
+    <string name="theme_gaussian_blur_desc">背景、卡片同底欄都用真高斯模糊喵</string>
+    <string name="security_notification_section">通知喵</string>
+    <string name="api_denied_notification">接口拦截通知喵</string>
+    <string name="api_denied_notification_desc">应用调用不允许的接口时发通知喵</string>
 </resources>

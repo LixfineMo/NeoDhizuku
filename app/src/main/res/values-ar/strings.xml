@@ -327,8 +327,8 @@
     <string name="about_admin_residue_state">مالك=%1$s مالك الملف=%2$s مدير=%3$s</string>
     <string name="about_admin_residue_clean">تنظيف الهوية القديمة</string>
     <string name="about_admin_residue_failed">فشل التنظيف</string>
-    <string name="alert_api_denied_title">تم حظر الاستدعاء</string>
-    <string name="alert_api_denied_text">تم منع %1$s من استدعاء &quot;%2$s&quot;</string>
+    <string name="alert_api_denied_title">Disallowed operation</string>
+    <string name="alert_api_denied_text">%1$s used a disallowed operation: %2$s</string>
     <string name="dpm_addUserRestriction">إضافة قيد مستخدم</string>
     <string name="dpm_addUserRestriction_d">يضيف قيدًا للمستخدم.</string>
     <string name="dpm_clearApplicationUserData">مسح بيانات تطبيق</string>
@@ -815,7 +815,7 @@
     <string name="app_detail_title">App configuration</string>
     <string name="app_detail_allow_desc">Allow this app to call NeoDhizuku APIs</string>
     <string name="app_detail_full_access">Full access</string>
-    <string name="app_detail_full_access_desc">Grant this app the same permissions as the device owner (subject to service settings)</string>
+    <string name="app_detail_full_access_desc">Grant this app the same permissions as the device owner (not subject to service settings)</string>
     <string name="app_detail_mode_section">Configuration source</string>
     <string name="app_detail_mode_independent">Per-app API rules</string>
     <string name="app_detail_mode_global">Follow global</string>
@@ -875,4 +875,9 @@
     <string name="settings_language_desc">Choose the app language</string>
     <string name="debug_menu_update_config_desc">Update source, timeout and request parameters</string>
     <string name="single_exec_no_credential">No lock-screen credential or biometric is enrolled. Verification is unavailable, so execution is denied.</string>
+    <string name="theme_gaussian_blur">Gaussian blur</string>
+    <string name="theme_gaussian_blur_desc">Apply true Gaussian blur to the background, cards and bottom bar</string>
+    <string name="security_notification_section">Notifications</string>
+    <string name="api_denied_notification">Interface blocked notification</string>
+    <string name="api_denied_notification_desc">Notify when an app calls a disallowed interface</string>
 </resources>

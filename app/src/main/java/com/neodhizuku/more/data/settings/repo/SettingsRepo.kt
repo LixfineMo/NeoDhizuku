@@ -21,6 +21,8 @@ interface SettingsRepo {
 
     fun flowDaemonNotificationHidden(): Flow<Boolean>
 
+    fun flowApiDeniedNotificationEnabled(): Flow<Boolean>
+
     fun flowBiometricEnabled(): Flow<Boolean>
 
     fun flowBiometricScopes(): Flow<String>
@@ -112,6 +114,9 @@ interface SettingsRepo {
 
     /** 隐藏守护进程的常驻通知，默认关闭 */
     var isDaemonNotificationHidden: Boolean
+
+    /** 单项接口被拒绝时发送提示通知，默认开启 */
+    var isApiDeniedNotificationEnabled: Boolean
 
     /** 生物识别保护总开关，默认关闭 */
     var isBiometricEnabled: Boolean

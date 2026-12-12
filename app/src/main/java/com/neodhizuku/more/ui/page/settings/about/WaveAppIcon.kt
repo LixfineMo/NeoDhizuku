@@ -93,9 +93,16 @@ private const val TILT_SAMPLE_WINDOW_MS = 1_200L
 private const val AUTO_PERIOD_MS = 11_000f
 
 /**
+ * 折算相位推进用的基准波长比例。
+ * 波峰的像素速度同时受相位推进率与波长影响，直接用倍率推进相位会让长波长层
+ * 跑得更快，恰好抵消按层设置的倍率。按此基准折算后，倍率即对应像素速度。
+ */
+private const val WAVE_REF_RATIO = 0.38f
+
+/**
  * 波浪的一层：振幅、基线高度、波长、速度倍率、相位偏移、配色。
- * 速度倍率全部为正，按绘制顺序递增：所有层随倾斜同向流动，后绘制的层更快，
- * 且整体推进方向与渐变平移、图标漂移一致。
+ * 倍率全部为正，按 alpha 反向排列：颜色越浅、视觉上越靠后的层移动越快，
+ * 所有层与渐变平移、图标漂移保持同向。
  */
 private class WaveLayer(
     val ampRatio: Float,
@@ -108,8 +115,8 @@ private class WaveLayer(
 )
 
 private fun buildBackLayers(c1: Color, c2: Color, c3: Color): List<WaveLayer> = listOf(
-    WaveLayer(0.075f, 0.96f, 0.62f, 0.80f, 0.0f, listOf(c1, c2, c1), 1.00f),
-    WaveLayer(0.085f, 0.74f, 0.47f, 1.00f, 1.1f, listOf(c2, c3, c2), 0.92f)
+    WaveLayer(0.075f, 0.96f, 0.62f, 0.50f, 0.0f, listOf(c1, c2, c1), 1.00f),
+    WaveLayer(0.085f, 0.74f, 0.47f, 0.70f, 1.1f, listOf(c2, c3, c2), 0.92f)
 )
 
 private fun buildFrontLayers(c1: Color, c2: Color): List<WaveLayer> {
@@ -121,8 +128,8 @@ private fun buildFrontLayers(c1: Color, c2: Color): List<WaveLayer> {
         Color(0xFF82E9FF), Color(0xFFB388FF), Color(0xFFFF9EC4), Color(0xFF82E9FF)
     )
     return listOf(
-        WaveLayer(0.065f, 0.58f, 0.38f, 1.30f, 2.4f, rainbow, 0.28f),
-        WaveLayer(0.050f, 0.36f, 0.30f, 1.65f, 3.7f, bright, 0.18f),
+        WaveLayer(0.065f, 0.58f, 0.38f, 1.00f, 2.4f, rainbow, 0.28f),
+        WaveLayer(0.050f, 0.36f, 0.30f, 1.45f, 3.7f, bright, 0.18f),
         WaveLayer(0.038f, 0.17f, 0.24f, 2.00f, 5.0f, listOf(c1, c2, c1), 0.11f)
     )
 }
@@ -138,9 +145,12 @@ private fun DrawScope.drawWaves(phase: Float, layers: List<WaveLayer>) {
         val amp = layer.ampRatio * h
         val baseY = layer.baseRatio * h
         val wavelength = (w * layer.waveRatio).coerceAtLeast(1f)
+        // 长波长层用同样倍率推进相位时波峰反而跑得更快，按基准折算后
+        // 波峰像素速度正比于 speedMul，与渐变平移口径一致。
         // 相位取负：phase 增大时波峰向右推进，与渐变平移、图标漂移同向。
         // phaseOffset 保持加性，只负责各层初始错开。
-        val ph = -phase * layer.speedMul + layer.phaseOffset
+        val rate = layer.speedMul * (WAVE_REF_RATIO / layer.waveRatio)
+        val ph = -phase * rate + layer.phaseOffset
 
         val path = Path()
         path.moveTo(0f, h)

@@ -226,7 +226,8 @@ fun SettingsPage(windowInsets: WindowInsets) {
     }
     val cardGlassSupported = themeSettings.backgroundImageSet &&
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-    val cardGlassActive = cardGlassSupported && themeSettings.cardBlur > 0f
+    val gaussianBlur = themeSettings.gaussianBlur
+    val cardGlassActive = cardGlassSupported && gaussianBlur && themeSettings.cardBlur > 0f
     val cardSolidFallback = themeSettings.backgroundImageSet && !cardGlassSupported
 
     Scaffold(
@@ -246,6 +247,7 @@ fun SettingsPage(windowInsets: WindowInsets) {
                             selectedIndex = { pagerState.currentPage },
                             onNavigate = onSelectTab,
                             backdrop = glassBackdrop,
+                            gaussianBlur = gaussianBlur,
                         )
                     } else {
                         FloatingNavBar(
@@ -273,7 +275,7 @@ fun SettingsPage(windowInsets: WindowInsets) {
 
         CompositionLocalProvider(
             LocalCardGlassBackdrop provides if (cardGlassActive) cardBackdrop else null,
-            LocalCardBlurDp provides themeSettings.cardBlur,
+            LocalCardBlurDp provides if (gaussianBlur) themeSettings.cardBlur else 0f,
             LocalCardSolidFallback provides cardSolidFallback
         ) {
         Box(
@@ -292,7 +294,7 @@ fun SettingsPage(windowInsets: WindowInsets) {
                     // 四周被压暗、卡片采到的是原图，两者同模糊但深浅不同。
                     imageLayer = if (cardGlassActive) Modifier.layerBackdrop(cardBackdrop)
                     else Modifier,
-                    blurRadiusDp = themeSettings.backgroundBlur,
+                    blurRadiusDp = if (gaussianBlur) themeSettings.backgroundBlur else 0f,
                     dimAmount = themeSettings.backgroundDim,
                     imageScale = themeSettings.backgroundScale,
                     imageOffsetX = themeSettings.backgroundOffsetX,

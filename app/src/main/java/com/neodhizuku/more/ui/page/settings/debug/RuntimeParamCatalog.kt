@@ -15,6 +15,7 @@ import com.neodhizuku.more.server.DpmApiCatalog
 import com.neodhizuku.more.server.RequestPermissionToken
 import com.neodhizuku.more.server.SingleExecutionStore
 import com.neodhizuku.more.server.ServiceStatus
+import com.neodhizuku.more.ui.theme.ThemeConfig
 
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -145,6 +146,7 @@ object RuntimeParamCatalog : KoinComponent {
                 str("debugBuildIndex", { settingsRepo.debugBuildIndex }, { settingsRepo.debugBuildIndex = it }, "build index url"),
                 int("debugTimeoutMs", { settingsRepo.debugTimeoutMs }, { settingsRepo.debugTimeoutMs = it }, "1000..120000"),
                 bool("isDaemonNotificationHidden", { settingsRepo.isDaemonNotificationHidden }, { settingsRepo.isDaemonNotificationHidden = it }),
+                bool("isApiDeniedNotificationEnabled", { settingsRepo.isApiDeniedNotificationEnabled }, { settingsRepo.isApiDeniedNotificationEnabled = it }, "true = notify on denied single-interface calls"),
                 bool("isBiometricEnabled", { settingsRepo.isBiometricEnabled }, { settingsRepo.isBiometricEnabled = it }),
                 str("biometricScopes", { settingsRepo.biometricScopes }, { settingsRepo.biometricScopes = it }, "comma separated: open,grant,wipe,modify"),
                 str("biometricOnceMode", { settingsRepo.biometricOnceMode }, { settingsRepo.biometricOnceMode = it }, "disabled / unauthorized / always"),
@@ -227,6 +229,15 @@ object RuntimeParamCatalog : KoinComponent {
                     "device_owner / profile_owner / device_admin"),
                 bool("DebugUiOverrides.reset", { false }, { if (it) DebugUiOverrides.reset() },
                     "true = 全部复位")
+            )
+        ),
+        ParamGroup(
+            "ThemeConfig",
+            listOf(
+                bool("gaussianBlur",
+                    { ThemeConfig.getGaussianBlur(appContext) },
+                    { ThemeConfig.setGaussianBlur(appContext, it) },
+                    "true = 背景/卡片/侧栏/底栏启用真高斯模糊")
             )
         ),
         ParamGroup(

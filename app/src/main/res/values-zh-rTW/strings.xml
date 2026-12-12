@@ -518,8 +518,8 @@
     <string name="about_admin_residue_state">裝置擁有者=%1$s 設定檔擁有者=%2$s 裝置管理員=%3$s</string>
     <string name="about_admin_residue_clean">清除殘留身分</string>
     <string name="about_admin_residue_failed">清除失敗</string>
-    <string name="alert_api_denied_title">已攔截介面呼叫</string>
-    <string name="alert_api_denied_text">已攔截 %1$s 呼叫「%2$s」</string>
+    <string name="alert_api_denied_title">不被允許的操作</string>
+    <string name="alert_api_denied_text">%1$s使用了不被允許的操作：%2$s</string>
     <string name="dpm_addUserRestriction_d">新增使用者限制。</string>
     <string name="dpm_clearApplicationUserData_d">清除應用程式的資料。</string>
     <string name="dpm_clearDeviceOwnerApp_d">解除目前的裝置擁有者。</string>
@@ -776,7 +776,7 @@
     <string name="app_detail_title">App configuration</string>
     <string name="app_detail_allow_desc">Allow this app to call NeoDhizuku APIs</string>
     <string name="app_detail_full_access">Full access</string>
-    <string name="app_detail_full_access_desc">授予此應用程式與裝置擁有者完全相同的權限（受服務設定限制）</string>
+    <string name="app_detail_full_access_desc">授予此應用程式與裝置擁有者完全相同的權限（不受服務設定限制）</string>
     <string name="app_detail_mode_section">Configuration source</string>
     <string name="app_detail_mode_independent">Per-app API rules</string>
     <string name="app_detail_mode_global">Follow global</string>
@@ -854,4 +854,9 @@
     <string name="settings_language_desc">選擇應用程式顯示語言</string>
     <string name="debug_menu_update_config_desc">更新來源、逾時與請求參數</string>
     <string name="single_exec_no_credential">裝置未設定螢幕鎖定憑證或生物特徵，無法完成驗證，已拒絕執行</string>
+    <string name="theme_gaussian_blur">高斯模糊</string>
+    <string name="theme_gaussian_blur_desc">背景、卡片與底欄統一使用真高斯模糊</string>
+    <string name="security_notification_section">通知</string>
+    <string name="api_denied_notification">介面攔截通知</string>
+    <string name="api_denied_notification_desc">應用呼叫不允許的介面時傳送通知</string>
 </resources>

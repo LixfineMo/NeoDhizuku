@@ -168,6 +168,9 @@ class SettingsRepoImpl : SettingsRepo, KoinComponent {
     override fun flowDaemonNotificationHidden(): Flow<Boolean> =
         prefs.asFlow("daemon_notification_hidden", false)
 
+    override fun flowApiDeniedNotificationEnabled(): Flow<Boolean> =
+        prefs.asFlow("api_denied_notification_enabled", true)
+
     override fun flowBiometricEnabled(): Flow<Boolean> =
         prefs.asFlow("biometric_enabled", false)
 
@@ -296,6 +299,12 @@ class SettingsRepoImpl : SettingsRepo, KoinComponent {
         get() = prefs.getBoolean("daemon_notification_hidden", false)
         set(value) = prefs.edit(true) {
             putBoolean("daemon_notification_hidden", value)
+        }
+
+    override var isApiDeniedNotificationEnabled: Boolean
+        get() = prefs.getBoolean("api_denied_notification_enabled", true)
+        set(value) = prefs.edit(true) {
+            putBoolean("api_denied_notification_enabled", value)
         }
 
     override var isBiometricEnabled: Boolean

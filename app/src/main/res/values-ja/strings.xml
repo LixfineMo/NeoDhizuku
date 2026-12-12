@@ -518,8 +518,8 @@
     <string name="about_admin_residue_state">デバイスオーナー=%1$s プロファイルオーナー=%2$s デバイス管理者=%3$s</string>
     <string name="about_admin_residue_clean">古い権限を消去</string>
     <string name="about_admin_residue_failed">消去に失敗しました</string>
-    <string name="alert_api_denied_title">API 呼び出しを遮断しました</string>
-    <string name="alert_api_denied_text">%1$s による「%2$s」の呼び出しを遮断しました</string>
+    <string name="alert_api_denied_title">許可されていない操作</string>
+    <string name="alert_api_denied_text">%1$sが許可されていない操作を使用しました：%2$s</string>
     <string name="dpm_addUserRestriction_d">ユーザー制限を追加します。</string>
     <string name="dpm_clearApplicationUserData_d">アプリのデータを消去します。</string>
     <string name="dpm_clearDeviceOwnerApp_d">現在のデバイスオーナーを解除します。</string>
@@ -776,7 +776,7 @@
     <string name="app_detail_title">App configuration</string>
     <string name="app_detail_allow_desc">Allow this app to call NeoDhizuku APIs</string>
     <string name="app_detail_full_access">Full access</string>
-    <string name="app_detail_full_access_desc">デバイスオーナーと完全に同じ権限をこのアプリに付与（サービスの設定による制限を受けます）</string>
+    <string name="app_detail_full_access_desc">デバイスオーナーと完全に同じ権限をこのアプリに付与（サービスの設定による制限を受けません）</string>
     <string name="app_detail_mode_section">Configuration source</string>
     <string name="app_detail_mode_independent">Per-app API rules</string>
     <string name="app_detail_mode_global">Follow global</string>
@@ -854,4 +854,9 @@
     <string name="settings_language_desc">アプリの表示言語を選択</string>
     <string name="debug_menu_update_config_desc">更新元、タイムアウトとリクエストパラメータ</string>
     <string name="single_exec_no_credential">画面ロックの認証情報または生体認証が未登録です。検証できないため実行を拒否します</string>
+    <string name="theme_gaussian_blur">ガウスぼかし</string>
+    <string name="theme_gaussian_blur_desc">背景・カード・ボトムバーにガウスぼかしを適用</string>
+    <string name="security_notification_section">通知</string>
+    <string name="api_denied_notification">インターフェース拒否の通知</string>
+    <string name="api_denied_notification_desc">アプリが許可されていないインターフェースを呼び出した際に通知</string>
 </resources>
