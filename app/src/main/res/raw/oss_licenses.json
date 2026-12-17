@@ -1,0 +1,236 @@
+{
+  "libraries": [
+    {
+      "uniqueId": "com.neodhizuku.more",
+      "name": "NeoDhizuku",
+      "artifactVersion": "",
+      "website": "https://github.com/LixfineMo/NeoDhizuku",
+      "licenses": [{"name": "GPL-3.0-or-later", "url": "https://www.gnu.org/licenses/gpl-3.0.html"}]
+    },
+    {
+      "uniqueId": "com.rosan.dhizuku:app",
+      "name": "Dhizuku",
+      "artifactVersion": "2.13.1",
+      "website": "https://github.com/iamr0s/Dhizuku",
+      "licenses": [{"name": "GPL-3.0-or-later", "url": "https://www.gnu.org/licenses/gpl-3.0.html"}]
+    },
+    {
+      "uniqueId": "io.github.iamr0s:Dhizuku-SERVER_API",
+      "name": "Dhizuku-API",
+      "artifactVersion": "0.3.0",
+      "website": "https://github.com/iamr0s/Dhizuku-API",
+      "licenses": [{"name": "MIT", "url": "https://opensource.org/licenses/MIT"}]
+    },
+    {
+      "uniqueId": "androidx.annotation:annotation",
+      "name": "AndroidX Annotation",
+      "artifactVersion": "1.11.0",
+      "website": "https://github.com/androidx/androidx",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "androidx.core:core",
+      "name": "AndroidX Core",
+      "artifactVersion": "1.19.1",
+      "website": "https://github.com/androidx/androidx",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "androidx.core:core-ktx",
+      "name": "AndroidX Core KTX",
+      "artifactVersion": "1.19.1",
+      "website": "https://github.com/androidx/androidx",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "androidx.lifecycle:lifecycle-runtime-ktx",
+      "name": "AndroidX Lifecycle Runtime KTX",
+      "artifactVersion": "2.11.0",
+      "website": "https://github.com/androidx/androidx",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "androidx.activity:activity-compose",
+      "name": "AndroidX Activity Compose",
+      "artifactVersion": "1.13.0",
+      "website": "https://github.com/androidx/androidx",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "androidx.biometric:biometric",
+      "name": "AndroidX Biometric",
+      "artifactVersion": "1.1.0",
+      "website": "https://github.com/androidx/androidx",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "androidx.compose.ui:ui",
+      "name": "Jetpack Compose UI",
+      "artifactVersion": "1.12.1",
+      "website": "https://github.com/androidx/androidx",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "androidx.compose.foundation:foundation",
+      "name": "Jetpack Compose Foundation",
+      "artifactVersion": "1.12.1",
+      "website": "https://github.com/androidx/androidx",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "androidx.compose.material3:material3",
+      "name": "Jetpack Compose Material3",
+      "artifactVersion": "1.4.0",
+      "website": "https://github.com/androidx/androidx",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "androidx.compose.material:material-icons-extended",
+      "name": "Compose Material Icons Extended",
+      "artifactVersion": "1.7.8",
+      "website": "https://github.com/androidx/androidx",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "androidx.navigation:navigation-compose",
+      "name": "AndroidX Navigation Compose",
+      "artifactVersion": "2.10.2",
+      "website": "https://github.com/androidx/androidx",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "androidx.room:room-runtime",
+      "name": "AndroidX Room Runtime",
+      "artifactVersion": "2.8.5",
+      "website": "https://github.com/androidx/androidx",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "androidx.room:room-ktx",
+      "name": "AndroidX Room KTX",
+      "artifactVersion": "2.8.5",
+      "website": "https://github.com/androidx/androidx",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "com.google.android.material:material",
+      "name": "Material Components for Android",
+      "artifactVersion": "1.14.0",
+      "website": "https://github.com/material-components/material-components-android",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "com.google.accompanist:accompanist-drawablepainter",
+      "name": "Accompanist Drawable Painter",
+      "artifactVersion": "0.37.3",
+      "website": "https://github.com/google/accompanist",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "io.insert-koin:koin-core",
+      "name": "Koin Core",
+      "artifactVersion": "4.2.2",
+      "website": "https://github.com/InsertKoinIO/koin",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "io.insert-koin:koin-android",
+      "name": "Koin Android",
+      "artifactVersion": "4.2.2",
+      "website": "https://github.com/InsertKoinIO/koin",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "io.insert-koin:koin-androidx-compose",
+      "name": "Koin AndroidX Compose",
+      "artifactVersion": "4.2.2",
+      "website": "https://github.com/InsertKoinIO/koin",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "top.yukonga.miuix.kmp:miuix-blur",
+      "name": "miuix Blur",
+      "artifactVersion": "0.9.3",
+      "website": "https://github.com/compose-miuix-ui/miuix",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "top.yukonga.miuix.kmp:miuix-ui",
+      "name": "miuix UI",
+      "artifactVersion": "0.9.3",
+      "website": "https://github.com/compose-miuix-ui/miuix",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "org.lsposed.hiddenapibypass:hiddenapibypass",
+      "name": "AndroidHiddenApiBypass",
+      "artifactVersion": "6.1",
+      "website": "https://github.com/LSPosed/AndroidHiddenApiBypass",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "dev.rikka.shizuku:api",
+      "name": "Shizuku-API",
+      "artifactVersion": "13.1.5",
+      "website": "https://github.com/RikkaApps/Shizuku-API",
+      "licenses": [{"name": "MIT", "url": "https://opensource.org/licenses/MIT"}]
+    },
+    {
+      "uniqueId": "dev.rikka.shizuku:provider",
+      "name": "Shizuku Provider",
+      "artifactVersion": "13.1.5",
+      "website": "https://github.com/RikkaApps/Shizuku-API",
+      "licenses": [{"name": "MIT", "url": "https://opensource.org/licenses/MIT"}]
+    },
+    {
+      "uniqueId": "de.robv.android.xposed:api",
+      "name": "Xposed Bridge API",
+      "artifactVersion": "82",
+      "website": "https://github.com/rovo89/XposedBridge",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    },
+    {
+      "uniqueId": "io.github.iamr0s:AndroidAppProcess",
+      "name": "Android AppProcess",
+      "artifactVersion": "1.4.3",
+      "website": "https://github.com/iamr0s/AndroidAppProcess",
+      "licenses": [{"name": "LGPL-3.0", "url": "https://www.gnu.org/licenses/lgpl-3.0.html"}]
+    },
+    {
+      "uniqueId": "org.jetbrains.kotlin:kotlin-stdlib",
+      "name": "Kotlin Standard Library",
+      "artifactVersion": "2.4.20",
+      "website": "https://github.com/JetBrains/kotlin",
+      "licenses": [{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"}]
+    }
+  ],
+  "parents": {
+    "io.github.iamr0s:Dhizuku-SERVER_API": ["__app__"],
+    "androidx.annotation:annotation": ["__app__", "io.github.iamr0s:Dhizuku-SERVER_API"],
+    "androidx.core:core": ["io.github.iamr0s:Dhizuku-SERVER_API"],
+    "androidx.core:core-ktx": ["__app__"],
+    "androidx.lifecycle:lifecycle-runtime-ktx": ["__app__"],
+    "androidx.activity:activity-compose": ["__app__"],
+    "androidx.biometric:biometric": ["__app__"],
+    "androidx.compose.ui:ui": ["__app__"],
+    "androidx.compose.foundation:foundation": ["__app__"],
+    "androidx.compose.material3:material3": ["__app__"],
+    "androidx.compose.material:material-icons-extended": ["__app__"],
+    "androidx.navigation:navigation-compose": ["__app__"],
+    "androidx.room:room-runtime": ["__app__"],
+    "androidx.room:room-ktx": ["__app__"],
+    "com.google.android.material:material": ["__app__"],
+    "com.google.accompanist:accompanist-drawablepainter": ["__app__"],
+    "io.insert-koin:koin-core": ["__app__"],
+    "io.insert-koin:koin-android": ["__app__"],
+    "io.insert-koin:koin-androidx-compose": ["__app__"],
+    "top.yukonga.miuix.kmp:miuix-blur": ["__app__"],
+    "top.yukonga.miuix.kmp:miuix-ui": ["__app__"],
+    "org.lsposed.hiddenapibypass:hiddenapibypass": ["__app__"],
+    "dev.rikka.shizuku:api": ["__app__"],
+    "dev.rikka.shizuku:provider": ["__app__"],
+    "de.robv.android.xposed:api": ["__app__"],
+    "io.github.iamr0s:AndroidAppProcess": ["io.github.iamr0s:Dhizuku-SERVER_API"],
+    "org.jetbrains.kotlin:kotlin-stdlib": ["__app__"]
+  }
+}
