@@ -20,6 +20,6 @@
 # 服务端
 /Update/
 # 附加项目
-/Dhizuku-API/
+# /Dhizuku-API/
 # CMake
 /app/.*
