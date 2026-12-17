@@ -17,7 +17,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Dhizuku"
+rootProject.name = "NeoDhizuku"
 include(":app")
 include(":hidden-api")
 include(":Dhizuku-API")
