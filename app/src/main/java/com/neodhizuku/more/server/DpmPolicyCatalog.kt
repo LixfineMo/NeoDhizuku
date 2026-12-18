@@ -6,14 +6,9 @@ import android.content.Context
  * 可被第三方调用的系统接口（设备策略接口）清单。
  * 与 [ApiPolicyCatalog] 的分工：
  * - [ApiPolicyCatalog] 是 Dhizuku 自身的 17 个 AIDL 事务（读版本、执行命令…），
- *   这些一律放行、不暴露给用户配置，只由授权与拒绝服务管；
- * - 这里是被远程调用的系统接口本身 —— 也就是第三方拿到授权后**实际能做的事**
  *   （禁用摄像头、锁屏、隐藏应用、清除数据、擦除设备…）。
  * 清单来源：设备策略接口的 AIDL 定义，方法名与运行时反射出的
- * [DpmApiCatalog] 事务码对照表**同名**，因此服务端在
  * `onRemoteTransact` 里解析出方法名后可直接命中这里的配置项。
- * 名称与说明走 strings（key 为 `dpm_<方法名>` / `dpm_<方法名>_d`），
- * 由 [DpmPolicyStrings] 静态直引；取不到时回退方法名，绝不会把资源键显示给用户。
  */
 object DpmPolicyCatalog {
 
@@ -47,7 +42,6 @@ object DpmPolicyCatalog {
     }
 
     val ALL: List<DpmDef> = listOf(
-        // —— 锁屏与密码 ——
         DpmDef("lockNow", Group.LOCK),
         DpmDef("lockNowWithOptions", Group.LOCK),
         DpmDef("resetPassword", Group.LOCK, dangerous = true),
@@ -70,7 +64,6 @@ object DpmPolicyCatalog {
         DpmDef("setRequiredStrongAuthTimeout", Group.LOCK),
         DpmDef("requestKeyguardDismiss", Group.LOCK),
 
-        // —— 应用管理 ——
         DpmDef("setApplicationHidden", Group.APP),
         DpmDef("isApplicationHidden", Group.APP),
         DpmDef("setApplicationRestrictions", Group.APP),
@@ -86,7 +79,6 @@ object DpmPolicyCatalog {
         DpmDef("setKeepUninstalledPackages", Group.APP),
         DpmDef("getKeepUninstalledPackages", Group.APP),
 
-        // —— 权限与账户 ——
         DpmDef("setPermissionGrantState", Group.PERM),
         DpmDef("getPermissionGrantState", Group.PERM),
         DpmDef("setPermissionPolicy", Group.PERM),
@@ -96,7 +88,6 @@ object DpmPolicyCatalog {
         DpmDef("setAccountManagementDisabled", Group.PERM),
         DpmDef("getAccountTypesWithManagementDisabled", Group.PERM),
 
-        // —— 设备限制 ——
         DpmDef("setCameraDisabled", Group.RESTRICT),
         DpmDef("getCameraDisabled", Group.RESTRICT),
         DpmDef("setScreenCaptureDisabled", Group.RESTRICT),
@@ -110,7 +101,6 @@ object DpmPolicyCatalog {
         DpmDef("setNetworkLoggingEnabled", Group.RESTRICT),
         DpmDef("retrieveNetworkLogs", Group.RESTRICT),
 
-        // —— 存储与加密 ——
         DpmDef("setStorageEncryption", Group.STORAGE, dangerous = true),
         DpmDef("getStorageEncryption", Group.STORAGE),
         DpmDef("getStorageEncryptionStatus", Group.STORAGE),
@@ -118,7 +108,6 @@ object DpmPolicyCatalog {
         DpmDef("uninstallCaCert", Group.STORAGE, dangerous = true),
         DpmDef("getInstalledCaCerts", Group.STORAGE),
 
-        // —— 用户与资料 ——
         DpmDef("createAndManageUser", Group.USER, dangerous = true),
         DpmDef("removeUser", Group.USER, dangerous = true),
         DpmDef("switchUser", Group.USER, dangerous = true),
@@ -131,7 +120,6 @@ object DpmPolicyCatalog {
         DpmDef("setActiveAdmin", Group.USER, dangerous = true),
         DpmDef("removeActiveAdmin", Group.USER, dangerous = true),
 
-        // —— 系统操作 ——
         DpmDef("reboot", Group.SYSTEM, dangerous = true),
         DpmDef("wipeData", Group.SYSTEM, dangerous = true),
         DpmDef("wipeDataWithReason", Group.SYSTEM, dangerous = true),

@@ -886,4 +886,10 @@
     <string name="oss_licenses_used_by">Được sử dụng bởi: %1$s</string>
     <string name="oss_licenses_count">%1$d thành phần</string>
     <string name="oss_licenses_empty">Không có thành phần phù hợp</string>
+    <string name="experimental_transparent_permission_sheet">Trang cấp quyền trong suốt</string>
+    <string name="experimental_transparent_permission_sheet_desc">Bật thì nền trang cấp quyền và thực thi một lần mờ một phần; tắt dùng màu chủ đề đặc</string>
+    <string name="app_management_more_options">Tùy chọn khác</string>
+    <string name="app_management_show_declared">Hiện mọi ứng dụng khai báo dùng API</string>
+    <string name="app_detail_delete_authorization">Xóa ủy quyền</string>
+    <string name="app_detail_delete_authorization_confirm">Xóa bản ghi ủy quyền của ứng dụng này? Không ảnh hưởng đến «Luôn hiển thị đã kích hoạt».</string>
 </resources>

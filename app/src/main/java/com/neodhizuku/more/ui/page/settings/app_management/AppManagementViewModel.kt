@@ -49,10 +49,28 @@ class AppManagementViewModel : ViewModel(), KoinComponent {
         collectRepo()
     }
 
+    fun setShowDeclared(value: Boolean) {
+        state = state.copy(showDeclared = value)
+        collectRepo()
+    }
+
     private var collectRepoJob: Job? = null
 
     private fun hookedPackages(): Set<String> =
         (HookConfigStore.snapshot().map { it.pkg } + HookConfigStore.scope).toHashSet()
+
+    private fun declaredPackages(): Set<String> {
+        val flags = PackageManager.GET_META_DATA or PackageManager.GET_PERMISSIONS
+        val result = HashSet<String>()
+        runCatching {
+            packageManager.getInstalledPackages(flags).forEach { pkg ->
+                if (pkg.requestedPermissions?.contains(DhizukuVariables.PERMISSION_API) == true &&
+                    pkg.applicationInfo != null
+                ) result.add(pkg.packageName)
+            }
+        }
+        return result
+    }
 
     private fun sortApps(
         data: List<AppManagementViewData>,
@@ -70,6 +88,8 @@ class AppManagementViewModel : ViewModel(), KoinComponent {
         state = state.copy(loading = true)
         collectRepoJob?.cancel()
         collectRepoJob = viewModelScope.launch(Dispatchers.IO) {
+            val showDeclared = state.showDeclared
+            val declared = if (showDeclared) declaredPackages() else emptySet()
             repo.flowAll().collect {
                 val hooked = hookedPackages()
                 val flags = PackageManager.GET_META_DATA or PackageManager.GET_PERMISSIONS
@@ -81,15 +101,15 @@ class AppManagementViewModel : ViewModel(), KoinComponent {
                     val data = buildList<AppManagementViewData> {
                         // 只扫描"声明了 Dhizuku API 权限"的包，避免全量遍历。
                         // getPackagesHoldingPermissions 是 API 33+，低版本回退全量扫描。
-                        val candidates = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        val candidates = if (showDeclared || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                            packageManager.getInstalledPackages(flags)
+                        } else {
                             runCatching {
                                 packageManager.getPackagesHoldingPermissions(
                                     arrayOf(DhizukuVariables.PERMISSION_API),
                                     flags
                                 )
                             }.getOrNull() ?: packageManager.getInstalledPackages(flags)
-                        } else {
-                            packageManager.getInstalledPackages(flags)
                         }
 
                         // getPackagesHoldingPermissions 只返回「在清单里声明了该权限」的应用。
@@ -98,6 +118,14 @@ class AppManagementViewModel : ViewModel(), KoinComponent {
                         // 因此把数据库里有记录的 uid 反查成包名后合并进候选集。
                         val merged = LinkedHashMap<String, PackageInfo>()
                         candidates.forEach { pkg -> merged[pkg.packageName] = pkg }
+                        declared.forEach { name ->
+                            if (merged.containsKey(name)) return@forEach
+                            val pkgInfo: PackageInfo? = runCatching {
+                                @Suppress("DEPRECATION")
+                                packageManager.getPackageInfo(name, flags)
+                            }.getOrNull()
+                            if (pkgInfo != null) merged[name] = pkgInfo
+                        }
                         val knownUids = HashSet<Int>()
                         candidates.forEach { pkg ->
                             pkg.applicationInfo?.let { knownUids.add(it.uid) }
@@ -132,7 +160,8 @@ class AppManagementViewModel : ViewModel(), KoinComponent {
                             val allowApi = entity?.allowApi ?: false
                             val blocked = entity?.blocked ?: false
 
-                            if (!requested && entity == null) return@forEach
+                            if (!requested && entity == null && !declared.contains(packageInfo.packageName))
+                                return@forEach
 
                             add(
                                 AppManagementViewData(
@@ -169,7 +198,7 @@ class AppManagementViewModel : ViewModel(), KoinComponent {
                         val allowApi = entity?.allowApi ?: false
                         val blocked = entity?.blocked ?: false
 
-                        if (!requested && entity == null)
+                        if (!requested && entity == null && !declared.contains(packageInfo.packageName))
                             return@mapNotNull null
 
                         AppManagementViewData(

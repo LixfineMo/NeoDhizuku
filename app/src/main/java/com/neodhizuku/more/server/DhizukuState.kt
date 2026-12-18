@@ -62,7 +62,6 @@ data object DhizukuState : KoinComponent {
     val admin = ComponentName(BuildConfig.APPLICATION_ID, DhizukuDAReceiver::class.java.name)
 
     /**
-     * 副作用（IPC、权限授予、启停服务）统一放到这个串行 IO scope，
      * 避免在 Application.onCreate / BroadcastReceiver.onReceive 的主线程上执行。
      */
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -123,10 +122,8 @@ data object DhizukuState : KoinComponent {
 
     /**
      * 无条件尝试清除本应用残留的设备身份，逐项返回成败。
-     * 背景：通过 `transferOwnership` 把设备所有者转给别的应用后，部分机型
      * 不会同时卸掉本应用的设备管理员身份，导致「设置里显示未激活、卸载却被阻止」。
      * 卸载却报设备管理器阻止"的错位状态（DELETE_FAILED_DEVICE_POLICY_MANAGER）。
-     * 这里**不依赖状态检测**：转移之后 [State.isDeviceAdmin] 往往已经回到
      * false（`isAdminActive` 读不到），但系统卸载检查读的是另一份记录，
      * 按状态判断会得出"没有可清理的东西"而什么都不做。因此直接调用三个
      * 清理接口，用于卸载受阻时恢复。

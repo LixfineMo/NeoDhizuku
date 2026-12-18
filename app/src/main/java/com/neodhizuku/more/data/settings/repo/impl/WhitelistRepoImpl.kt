@@ -23,7 +23,6 @@ import java.io.File
 
 /**
  * 白名单：存放在应用私有目录的 [FILE_NAME] 里。
- * 选择文件而不是 SharedPreferences / Room，理由见 [WhitelistRepo] 的说明 ——
  * 这份数据要独立于授权库，且便于整体导出。
  * 读写策略：
  * - 读取走内存镜像（[state]），服务端在 binder 线程上同步调用 [snapshot] 不会阻塞；

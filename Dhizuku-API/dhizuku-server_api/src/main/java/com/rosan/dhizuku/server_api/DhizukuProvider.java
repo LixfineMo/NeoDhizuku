@@ -60,7 +60,6 @@ public abstract class DhizukuProvider extends ContentProvider {
                 || extras == null)
             return null;
         if (Variables.on(Variables.HardenProviderAuth)) {
-            // D-02 加固：原先任意 App 都能 call() 拿到 IDhizuku，从而探测
             // Dhizuku 是否安装、当前 App 是否已被授权。这里记录调用方并做简单限流。
             int callingUid = Binder.getCallingUid();
             Log.i("Dhizuku", "provider call from uid=" + callingUid);
@@ -77,7 +76,6 @@ public abstract class DhizukuProvider extends ContentProvider {
         return bundle;
     }
 
-    // ---- D-02：极简限流（每个 uid 每秒最多 20 次 call） ----
     private static final Map<Integer, long[]> QUOTA = new java.util.concurrent.ConcurrentHashMap<>();
 
     private static boolean acquireQuota(int uid) {

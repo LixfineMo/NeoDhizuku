@@ -159,7 +159,6 @@ fun SettingsPage(
                             }
                         )
                         // DAX 化 Xposed 模块：服务板块常驻入口。
-                        // 不管模块是否被框架激活，都能先进来配置作用域与行为；
                         // 未激活时页内显示「未检测到框架」。
                         HorizontalDividerSafe()
                         ManageEntry(

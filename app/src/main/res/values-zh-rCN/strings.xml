@@ -946,4 +946,10 @@
     <string name="oss_licenses_used_by">被以下依赖使用：%1$s</string>
     <string name="oss_licenses_count">共 %1$d 项</string>
     <string name="oss_licenses_empty">没有匹配的组件</string>
+    <string name="experimental_transparent_permission_sheet">授权弹窗透明</string>
+    <string name="experimental_transparent_permission_sheet_desc">开启后授权与单次执行弹窗底色半透明；关闭时为不透明的主题色</string>
+    <string name="app_management_more_options">更多选项</string>
+    <string name="app_management_show_declared">显示所有声明使用API的应用</string>
+    <string name="app_detail_delete_authorization">删除授权</string>
+    <string name="app_detail_delete_authorization_confirm">删除该应用的授权记录？不影响「始终显示已激活」。</string>
 </resources>

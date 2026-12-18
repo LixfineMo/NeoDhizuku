@@ -88,6 +88,7 @@ fun AppDetailPage(
     var modeMenu by remember { mutableStateOf(false) }
     var templateMenu by remember { mutableStateOf(false) }
     var showFullAccessHelp by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
     val modifyGate = rememberBiometricModifyGate()
 
     val modeLabels = listOf(
@@ -109,6 +110,27 @@ fun AppDetailPage(
 
     fun templateLabel(t: AppTemplate): String =
         builtinNames[t.id] ?: t.name.orEmpty().ifEmpty { t.id }
+
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            text = { Text(stringResource(R.string.app_detail_delete_authorization_confirm)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDeleteConfirm = false
+                    viewModel.deleteRecord()
+                    navController.navigateUp()
+                }) {
+                    Text(stringResource(R.string.confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
+    }
 
     if (showFullAccessHelp) {
         AlertDialog(
@@ -360,6 +382,15 @@ fun AppDetailPage(
                             }
                         }
                     }
+                }
+            }
+
+            item("delete_authorization") {
+                OutlinedButton(
+                    onClick = { showDeleteConfirm = true },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.app_detail_delete_authorization))
                 }
             }
 

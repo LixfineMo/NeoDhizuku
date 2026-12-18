@@ -80,7 +80,6 @@ object HomeLayoutStore : KoinComponent {
         return _flow.value
     }
 
-    /** 显式落盘；拖拽过程中传 persist=false，结束时调一次即可。 */
     fun persist() {
         ensureLoaded()
         synchronized(lock) { write(_flow.value) }

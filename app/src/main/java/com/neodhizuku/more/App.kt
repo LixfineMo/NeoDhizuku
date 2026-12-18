@@ -30,8 +30,6 @@ class App : Application(), KoinComponent {
             modules(appModules)
             modules(module { single { this@App } })
         }
-        // 把应用层开关同步给 server_api / client api 两个模块，
-        // 这样只需要改 NeoDhizuku.UseNeoDhizuku 一个常量即可全局启停。
         syncNeoDhizukuSwitches()
         com.neodhizuku.more.data.common.util.UpdateEndpointConfig.init(this)
         // 「完整运行日志」开关先挂上，否则日志会一直走精简模式
@@ -91,13 +89,8 @@ class App : Application(), KoinComponent {
 
     /**
      * 把总开关与分项开关同步到 server_api（Variables）与 client api（DhizukuVariables）。
-     * 这里**刻意使用反射**而不是直接赋值：
      * app 可能编译/运行在两种模式下：
-     *   1) 使用本地 Dhizuku-API 源码（composite build）—— 这些字段存在，同步生效；
-     *   2) 使用 Maven 上的官方包 —— 这些字段不存在，直接赋值会导致
      *      "Unresolved reference" 编译失败。反射在字段缺失时静默跳过。
-     * 在模式 2 下，API 侧的改动本来就不存在（settings.gradle.kts 会打印警告），
-     * 因此跳过同步是正确的行为。
      */
     private fun syncNeoDhizukuSwitches() {
         val values = mapOf(

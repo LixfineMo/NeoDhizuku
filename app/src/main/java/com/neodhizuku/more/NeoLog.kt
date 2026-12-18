@@ -22,7 +22,6 @@ import java.util.ArrayDeque
 
 /**
  * 统一调试日志。
- * 设计要点：
  * - 单一 TAG `NeoDhizuku`，用 `adb logcat -s NeoDhizuku:V` 可以只看本项目输出；
  * - 每个分类有独立子标签（如 `Nav`、`Perm`），便于过滤；
  * - 消息用 lambda 传入，关闭日志时不产生字符串拼接开销；

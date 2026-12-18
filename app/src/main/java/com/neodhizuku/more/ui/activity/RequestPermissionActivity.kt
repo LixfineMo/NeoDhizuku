@@ -50,7 +50,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
@@ -145,6 +144,7 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
     private val coroutineScope = CoroutineScope(Dispatchers.IO)
     private val appRepo by inject<AppRepo>()
     private val settingsRepo by inject<SettingsRepo>()
+    private var transparentSheet = false
     /** 「超时未处理」连击计数，用于判断是否升级为黑名单倒计时 */
     private val strikes by lazy { PermissionStrikes(filesDir) }
     private var state by mutableStateOf(ViewState())
@@ -170,6 +170,9 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        transparentSheet = runCatching {
+            settingsRepo.isExperimentalTransparentPermissionSheet
+        }.getOrDefault(false)
 
         // 重建（旋转 / 深色模式 / 语言切换）时恢复倒计时与身份，避免 state 归零
         if (NeoDhizuku.on(NeoDhizuku.FixPermissionSavedState) && savedInstanceState != null) {
@@ -259,7 +262,6 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
                             state = state.copy(timeLeft = AUTO_DENY_SECONDS - second - 1)
                         }
                         if (!state.timedOut) {
-                            // 黑名单倒计时：结束时不是「拒绝」，而是直接拉黑
                             if (state.blacklistCountdown) blockCaller = true
                             state = state.copy(allowApi = false, timedOut = true)
                             finish()
@@ -268,7 +270,6 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
                 }
 
                 if (neoFinishInCompose) {
-                    // 不在组合阶段直接 finish()，改为副作用
                     LaunchedEffect(state.shouldShowDialog, state.uid) {
                         if (!state.shouldShowDialog) finish()
                         else if (packageManager.getPackageInfoForUid(state.uid) == null) finish()
@@ -345,7 +346,6 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
         super.onPause()
         if (authenticating.get()) return
         if (neoOnPause) {
-            // 切后台 / 来电 / 通知栏下拉 / 其它弹窗覆盖都不应当被判为"拒绝"。
             // 只有真正结束（用户取消、超时、已做出选择）时才在 finish() 中处理。
             return
         }
@@ -419,8 +419,6 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
         // 连击计数：只有「弹了但没人管」才累加；用户明确表态或已拉黑就清零。
         // 【只在可信路径累加】授权 Activity 是 exported 的，第三方可以不经服务端
         // 直接 startActivity 并带一个伪造的 uid。若这种请求也计入连击，
-        // 攻击者就能靠反复拉起弹窗把受害者应用刷进黑名单（DoS）。
-        // 可信的判据是服务端签发的一次性 token —— 它由 Binder.getCallingUid()
         // 签发，伪造不了。兼容路径（老版本客户端）没有 token，一律不计数。
         runCatching {
             val pkg = packageManager.getPackageInfoForUid(uid)?.packageName
@@ -578,9 +576,7 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
     // 顶部的小横条既是"可拖动"的暗示，也是真正的把手：向下拖过阈值松手即收起，
     // 收起按「拒绝」处理。
     // 布局自上而下：图标 → 应用名 → 包名（灰）→ 倒计时进度条 → 两个等宽按钮。
-    // 「加入黑名单」降级为右上角灰色文字入口 —— 低频且后果重，
     // 与日常两个按钮平级摆在一起误触代价太高。
-    // 包名单独列出是刻意的安全设计：图标和应用名都能伪造，包名不能，
     // 它是判断"到底是谁在申请"的唯一可靠信息。
     @Composable
     private fun showDialog(): Boolean {
@@ -614,16 +610,11 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
             if (raw.isNullOrEmpty()) "-" else raw.take(16)
         }
 
-        // 灰阶随日/夜切换：深色背景用浅灰，浅色背景用深灰。
-        // 用 surface 的感知亮度判断，不依赖具体主题实现。
-        val surface = MaterialTheme.colorScheme.surfaceContainerHigh
-        val darkBackground =
-            surface.red * 0.299f + surface.green * 0.587f + surface.blue * 0.114f < 0.5f
-        val gray = if (darkBackground) Color(0xFFB5B5B5) else Color(0xFF6E6E6E)
-        val handleColor = if (darkBackground) Color(0xFF8A8A8A) else Color(0xFFBDBDBD)
+        val sheetColors = permissionSheetColors(transparentSheet)
+        val gray = sheetColors.muted
+        val handleColor = sheetColors.handle
 
         // 拖动位移用普通状态存：拖动中直接跟随手指，松手后交给 animateFloatAsState 回弹。
-        // 刻意不用 Animatable —— 它需要额外的类型转换器参数，且此处没必要在协程里驱动。
         val density = LocalDensity.current
         var dragDp by remember { mutableStateOf(0f) }
         var settling by remember { mutableStateOf(false) }
@@ -679,7 +670,7 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
                         }
                     )
                     .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                    .background(MaterialTheme.colorScheme.surface)
+                    .background(sheetColors.sheet)
                     .padding(horizontal = 20.dp)
                     .navigationBarsPadding()
             ) {
@@ -802,7 +793,7 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+                        .background(sheetColors.panel)
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -850,8 +841,8 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
                             .height(48.dp),
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.Transparent,
-                            contentColor = MaterialTheme.colorScheme.primary
+                            containerColor = sheetColors.lightButton,
+                            contentColor = sheetColors.onLightButton
                         )
                     ) {
                         Text(text = stringResource(R.string.agree))
@@ -868,8 +859,8 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
                             .height(48.dp),
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFD32F2F),
-                            contentColor = Color.White
+                            containerColor = sheetColors.deepButton,
+                            contentColor = sheetColors.onDeepButton
                         )
                     ) {
                         Text(text = stringResource(R.string.refuse))

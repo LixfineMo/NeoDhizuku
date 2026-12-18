@@ -42,9 +42,7 @@ data class WhitelistViewState(
 
 /**
  * 白名单管理。
- * 候选列表不是全量已安装应用，而是「与本服务有关」的那些：
  * 声明了任一 Dhizuku 权限名、已有授权记录、或已经在白名单里。
- * 全量扫描在此处没有意义 —— 用户不会给一个从不调用本服务的应用加白名单。
  */
 class WhitelistViewModel : ViewModel(), KoinComponent {
     val context by lazy { get<Context>() }

@@ -23,9 +23,7 @@ import rikka.shizuku.ShizukuBinderWrapper
   * 复用上游 Dhizuku 的 `activateAsDeviceOwnerByShizuku` 通道：把
  * `DevicePolicyManager.mService` 临时替换为经 `ShizukuBinderWrapper` 包装的
  * `IDevicePolicyManager`，使 `forceUpdateUserSetupComplete` / `setActiveAdmin` /
- * `setDeviceOwner` 全部以 shell uid 发往 system_server，而不是应用自身 uid。
  *
- * 这是「免删账号」在部分 ROM 上能否成功的关键：DPMS 对 app uid 发起的隐藏接口
  * 调用会做额外的身份与权限校验（MANAGE_DEVICE_ADMINS / Role 等在部分厂商实现上
  * 并不随 `cmd role` 落到应用进程），shell uid 则不受这层限制。
   * 该通道不依赖 `DEVICE_POLICY_MANAGEMENT` Role，避开了

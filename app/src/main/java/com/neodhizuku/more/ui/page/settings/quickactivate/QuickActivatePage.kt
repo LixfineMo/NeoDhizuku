@@ -434,7 +434,6 @@ private fun CommandDialog(onDismiss: () -> Unit) {
 
 /**
  * 把 [android.os.Build.VERSION.SDK_INT] 转成人类可读的版本名。
- * 形如 `Android 12（API 31）`。用于提示文案——只报 API 数字（31）对用户没有意义，
  * 且与同一段文案里的「Android 13」不是一个口径。
  * 未收录的版本（含未来的新版本）降级为 `API xx`，避免给出错误的版本号。
  */

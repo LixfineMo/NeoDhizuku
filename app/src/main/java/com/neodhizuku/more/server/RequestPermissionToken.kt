@@ -8,8 +8,6 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * 授权请求的一次性令牌（**本类位于 app 模块**）。
- * 放在 app 模块可以保证两种编译模式下都能生效，加固逻辑也不受依赖来源影响。
  * 授权入口的 uid 不信任客户端传入，改由 MyDhizukuService.onTransact() 拦截
  * requestPermission 事务，用 Binder.getCallingUid() 取真实 uid 并签发 token；
  * Activity 校验 token 通过后才认可该 uid。无 token 或 token 无效（例如第三方
@@ -18,7 +16,6 @@ import java.util.concurrent.ConcurrentHashMap
 object RequestPermissionToken {
     /**
      * token 有效期。
-     * 取值较长是刻意的：授权弹窗改由通知拉起后，用户可能过几分钟才点开，
      * 60 秒会大量过期。10 分钟兼顾安全性与可用性（进程被回收即失效）。
      */
     private const val TTL_MILLIS = 10 * 60 * 1000L
@@ -47,7 +44,6 @@ object RequestPermissionToken {
 
         /**
          * 是否已被弹窗取用。
-         * 取用**不等于**移除：token 必须先留在表里，等 [dispatchResult] 拿到
          * listener 回调完成后再移除，否则二次取用会拿到 null。
          */
         @Volatile

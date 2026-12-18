@@ -151,9 +151,6 @@ class DelegationViewModel : ViewModel(), KoinComponent {
     /**
      * 扫描全部已安装包，按是否持有委派分成两组。
      * 委派不要求目标应用事先声明什么，所有者可以把范围派给任意一个包，
-     * 所以这里扫的是全部已安装应用，而不是只扫声明过 Dhizuku API 权限的那批。
-     * 每个包都要查一次委派，属于逐包调用；包多时耗时在几百毫秒量级，
-     * 因此整个扫描放在 IO 线程，界面用 loading 态过渡。
      */
     private fun scan(): Pair<List<DelegationEntry>, List<DelegationEntry>> {
         if (!DhizukuState.state.isOwner) return emptyList<DelegationEntry>() to emptyList()

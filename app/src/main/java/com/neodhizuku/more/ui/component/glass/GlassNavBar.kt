@@ -40,8 +40,6 @@ fun GlassNavBar(
     if (tabs.isEmpty()) return
 
     // 三键导航会在屏幕底部占一整条，手势导航下这个 inset 为 0。
-    // 用真实 inset 动态决定底栏离屏幕底的距离，避免底栏与三大金刚键重合；
-    // Scaffold 会把这段高度计入内容区底部留白，列表不会被压住。
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val bottomPadding = if (navBarBottom != 0.dp) 8.dp + navBarBottom else 28.dp
 

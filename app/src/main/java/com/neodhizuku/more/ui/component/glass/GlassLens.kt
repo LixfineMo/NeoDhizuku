@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
  * 调用方式走 Android 自带的 [AndroidRenderEffect.createRuntimeShaderEffect]：
  * 它把该层已绘制的内容绑到着色器的 `content` 上，不需要任何第三方库。
  * 注意这里用的是 android.graphics 下的 RuntimeShader / RenderEffect，
- * 而不是 androidx.compose.ui.graphics 下的同名类：Compose 侧的 RenderEffect
  * 只是包装类型，其 companion 没有 createRuntimeShaderEffect，需要先在平台侧
  * 构造好再用 asComposeRenderEffect() 转成 Compose 可赋给 graphicsLayer 的类型。
  * 折射强度在圆角附近最大、往中心衰减到 0，仅边缘弯曲产生厚度感。
@@ -28,7 +27,6 @@ import androidx.compose.ui.unit.dp
 /**
  * 真 AGSL 折射的总开关。
  * 默认关闭：`graphicsLayer { renderEffect }` 一旦工作异常，表现不是"效果差"
- * 而是**整层内容变透明**（着色器采样失败时返回空色），底栏会整块消失。
  * 关闭时由 [glassPanel] 的几何折射兜底，视觉损失有限但不会丢内容。
  * 置为 true 可开启调试效果。
  */
@@ -55,7 +53,6 @@ internal fun Modifier.glassLens(
 
     return this.graphicsLayer {
         // 尺寸还没测出来就挂上 renderEffect，着色器里 halfSize 是 (0,0)，
-        // normalize(零向量) 会得到 NaN，采样坐标变成 NaN —— 表现为整层透明。
         // 未测量前一律不挂。
         if (size.width <= 0f || size.height <= 0f) {
             renderEffect = null

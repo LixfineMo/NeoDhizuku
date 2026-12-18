@@ -865,4 +865,10 @@
     <string name="oss_licenses_used_by">被以下依賴使用：%1$s</string>
     <string name="oss_licenses_count">共 %1$d 項</string>
     <string name="oss_licenses_empty">沒有符合的元件</string>
+    <string name="experimental_transparent_permission_sheet">授權彈窗透明</string>
+    <string name="experimental_transparent_permission_sheet_desc">開啟後授權與單次執行彈窗底色半透明；關閉時為不透明的主題色</string>
+    <string name="app_management_more_options">更多選項</string>
+    <string name="app_management_show_declared">顯示所有宣告使用API的應用程式</string>
+    <string name="app_detail_delete_authorization">刪除授權</string>
+    <string name="app_detail_delete_authorization_confirm">刪除此應用程式的授權紀錄？不影響「永遠顯示已啟用」。</string>
 </resources>

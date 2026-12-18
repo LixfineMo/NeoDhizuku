@@ -27,12 +27,6 @@ object AlertNotifier {
 
     const val CHANNEL_ID = "neo_security_alert"
 
-    /**
-     * CHANNEL_NAME_RES
-     * ()
-     * 安全警示通知的渠道名资源
-     * 运行期读取；不用 const val，避免资源 ID 编译期内联后与 res 不同步
-     */
     private val CHANNEL_NAME_RES = R.string.notifier_channel_security
 
     /** 资源缺失时的兜底渠道名，保证通知渠道一定能建起来。 */
@@ -248,7 +242,6 @@ object AlertNotifier {
     /**
      * 某个接口被单项策略拒绝。
      * 不携带 PendingIntent：被拒的是第三方的一次调用，通知仅用于告知结果。
-     * @param pkg 调用方包名，取不到时传 null
      * @param apiLabel 被拒接口的人话名称
      */
     fun apiDenied(context: Context, pkg: String?, apiLabel: String) {

@@ -65,8 +65,6 @@ class ActivateViewModel : ViewModel(), KoinComponent {
 
     fun collect() {
         // 进入激活页先同步一次真实所有者状态。
-        // 若上次激活成功但状态未刷新（例如 Shizuku 路径漏了 sync），
-        // 重新进页面即可看到"已激活"，不必再走一遍激活流程。
         DhizukuState.sync(context)
         collectData()
     }
@@ -479,7 +477,6 @@ class ActivateViewModel : ViewModel(), KoinComponent {
 
     /**
      * 以兼容方式调用 IDevicePolicyManager 上的隐藏方法。
-     * 直接按编译期签名调用在方法签名变更的系统上会抛 NoSuchMethodError ——
      * 编译期链接的是 SDK 里的 stub，运行期解析的是设备上的真实 framework，
      * 两者不一致时调用点在运行期才崩，且是 Error 而非 Exception。
      * 策略：先按编译期签名试；仅在"签名不匹配"（NoSuchMethodError /

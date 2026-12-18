@@ -886,4 +886,10 @@
     <string name="oss_licenses_used_by">يستخدم بواسطة: %1$s</string>
     <string name="oss_licenses_count">%1$d components</string>
     <string name="oss_licenses_empty">No matching components</string>
+    <string name="experimental_transparent_permission_sheet">Transparent permission sheet</string>
+    <string name="experimental_transparent_permission_sheet_desc">Make the permission and one-time execution sheets translucent; when off, they use an opaque theme color</string>
+    <string name="app_management_more_options">More options</string>
+    <string name="app_management_show_declared">Show all apps declaring API use</string>
+    <string name="app_detail_delete_authorization">Delete authorization</string>
+    <string name="app_detail_delete_authorization_confirm">Delete the authorization record for this app? It does not affect Always show as activated.</string>
 </resources>

@@ -92,7 +92,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
      * 届时返回本项目自身的版本名。
      * `FixVersionName` 关闭时回退到上游行为（用版本码凑数），不读本开关。
      */
-    // Dhizuku 自身的 AIDL 接口一律放行，不参与单项配置：
     // 能单独配置的是系统接口本身（见 DpmPolicyCatalog / enforceDpmPolicy）。
     override fun getVersionCode(): Int = super.getVersionCode()
 
@@ -159,7 +158,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
 
     // 「静默拒绝并返回成功」：全接口不执行
     // 该模式下第三方能正常拿到 binder（init() 成功、isPermissionGranted() 为 true），
-    // 但除版本号之外的所有接口都不真正执行，只回一个成功结果 ——
     // 与「拒绝危险服务并返回成功」的区别是：后者只拦危险操作，只读查询仍返回真实值。
     // 判定口径与 checkCallingPermission 里的拒绝分支保持一致：
     // 用户已停止服务，且调用方不是本应用自身。
@@ -172,7 +170,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
 
     /**
      * 查询调用方对某个权限的持有情况，仅用于诊断日志。
-     * 返回 PERMISSION_GRANTED / PERMISSION_DENIED 的数值，取不到时返回 -1。
      * 要指定 pid/uid 只能用 Context#checkPermission（checkCallingPermission
      * 只有单参数版本，取的是当前调用方）。
      */
@@ -285,11 +282,9 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
     }
 
     // 拦截 requestPermission 事务（事务码 17）
-    // 之所以用 onTransact 而不是 override requestPermission()：
     // app 可能运行在「本地 API 源码」或「Maven 官方包」两种模式下，
     // Maven 的 IDhizuku 没有该方法，直接 override 会导致编译失败。
     // 事务码 17 在两种模式下都是空闲的（官方接口最高只用到 16），
-    // 因此这里拦截既能兼容两种模式，又能在两种模式下都提供"服务端校验身份"的加固。
     // 该事务码对应关系仅适用于本项目的接口布局
     // requestPermission，参数里也未必有 listener，强行解析只会读出垃圾。
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
@@ -311,7 +306,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
                 return dispatchOrRecover(code, data, reply, flags)
             }
 
-            // 读取位置必须在读取**之前**记录，否则还原后 super 会读到一个错位的
             // 接口头，抛出 SecurityException，直接把客户端打崩。
             val start = data.dataPosition()
             val ok = runCatching { handleRequestPermission(data, reply) }
@@ -319,7 +313,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
                 .getOrDefault(false)
             if (ok) return true
 
-            // 加固路径没能处理时，必须**真正**把事务交回 AIDL 生成的 Stub 派发。
             // 必须交回 Stub 派发：直接 return false 会被 Proxy 视为事务失败，
             // 授权结果既没回调也不弹窗。
             if (start >= 0 && start <= data.dataSize()) {
@@ -352,11 +345,7 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         // 客户端未必真的写了 listener：API 版本不一致 / 事务码语义不同时，
         // readStrongBinder() 读不到 binder，会打出
         // "Attempt to read object from Parcel ... not in the object list"，
-        // 并返回一个永远回调不出去的代理。授权结果就此丢失 ——
         // 服务端这边的记录明明已经是 allowApi=true，客户端却始终提示无权限。
-        // 因此读不到 listener 时直接返回 false，由 onTransact 还原读取位置并
-        // 交回 AIDL 默认派发（会落到下面的 requestPermission(listener) 兜底），
-        // 而不是签发一个 listener 为空的 token 然后假装成功。
         if (data.dataAvail() <= 0) {
             NeoLog.w(NeoLog.PERM) {
                 "requestPermission: 事务无 payload（avail=${data.dataAvail()}）"
@@ -379,9 +368,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         }
 
         // 「不做任何处理」模式：既不拉起授权页，也不回调结果。
-        // 客户端的 listener 收不到回调，会一直等待 ——
-        // 表现为获取授权时一直转圈。这里刻意**不阻塞**当前线程：
-        // 挂起靠"不回调"实现，而不是 sleep，因此不会影响服务处理其他调用。
         if (DenyMode.from(settingsRepo.denyMode) == DenyMode.NO_ACTION) {
             NeoLog.i(NeoLog.PERM) {
                 "requestPermission: 挂起（不做任何处理）uid=$uid pkg=$pkg"
@@ -417,8 +403,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
 
         // 失败时不立刻回调"拒绝"。
         // 后台启动 Activity 限制（Android 10+）下，从后台 startActivity 可能
-        // **静默失败**：既不弹窗也不抛异常。此时若回调 DENIED，客户端会认为
-        // 用户拒绝了，之后不再重试 —— 表现为"永远无法授权"。
         // 保留 token，延迟确认弹窗是否真的起来；没起来就发通知，
         // 由用户点击拉起（用户点击属于用户发起，不受后台启动限制）。
         if (!started) {
@@ -493,8 +477,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         // 并不会让第三方断开，必须在这里显式拦截。
         // 【必须排除本应用自身】激活流程（ActivateViewModel#activateByDhizuku）
         // 会用 DhizukuBinderWrapper 包装 DevicePolicyManager 调 transferOwnership，
-        // 走的正是 remote_transact —— 若不排除自身 uid，服务处于停止状态时
-        // 本应用自己激活会被自己拦掉，表现为 NOT_DEVICE_ADMIN。
         // 用户停服 / 恢复服务时同步清理擦除放行标记。
         // 放行标记是一次性且有 5 分钟时效的"敞口"，服务既然已经停了，
         // 就不该继续留着。恢复服务时重置标记，下次停服仍会清一次。
@@ -517,7 +499,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
                     return false
                 }
                 DenyMode.DENY_ALL_SUCCESS -> {
-                    // 一律放行，但成功结果由各接口 / onRemoteTransact 直接回写，不真正执行
                     NeoLog.w(NeoLog.PERM) { "check: 放行（静默·返回成功）接口=${ApiPolicyCatalog.labelOf(func)} pkg=$pkg" }
                     return true
                 }
@@ -660,18 +641,12 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         }
 
         // 单项接口策略：逐个接口决定这个应用能用到哪一步。
-        // 与拒绝服务相互独立 —— 拒绝服务是整体开关，这里是细项。
-        // 但拒绝服务优先：首页停服时上面已按拒绝模式统一处理并返回，
         // 这里只在服务正常运行时生效，避免两套规则叠加出互相矛盾的结果。
         // 排除本应用自身：激活流程走 remote_transact 调 transferOwnership，
         // 若把自身也纳入单项策略，用户关闭「调用系统接口」后自己无法激活。
-        // 说明：Dhizuku 自身的 AIDL 接口（读版本、执行命令、绑定用户服务…）
-        // 一律放行、不参与单项配置 —— 它们由授权记录与拒绝服务管。
-        // 可单独配置的是**被远程调用的系统接口本身**（禁用摄像头、锁屏…），
         // 判定在 onRemoteTransact 里做，见 enforceDpmPolicy。
 
         // 白名单模式：名单由用户在「共享服务 → 白名单」里手工维护。
-        // 旧实现拿 entity.allowApi 当白名单 —— 那份名单完全由代码决定，
         // 用户无从干预。这里换成用户维护的名单；严格程度由实验性开关决定：
         // 关闭时只比对包名，开启时连加入时记录的签名一并比对。
         // 排除本应用自身：激活流程会用 DhizukuBinderWrapper 走 remote_transact
@@ -707,7 +682,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         }
 
         // 「更严格的服务校验」：默认关闭。
-        // 关闭时只按包名（授权记录）放行 —— 只认上游权限名
         // （com.rosan.dhizuku.permission.API）的硬编码客户端同样可用；
         // 开启后额外要求调用方持有本应用自身声明的权限，
         // 仅持有上游权限名的调用方会被拒绝。
@@ -789,7 +763,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         return true
         } catch (t: Throwable) {
             // isPermissionGranted() 只捕获 SecurityException；服务端若抛出其它异常，
-            // 会穿透成 RemoteException，客户端直接崩在调用处（表现为"无权限" toast、
             // 且不会弹出授权窗，用户无从修复）。这里统一兜底为拒绝，
             // 让它回落成正常的 SecurityException -> false -> 走授权流程。
             NeoLog.w(NeoLog.PERM) {
@@ -826,7 +799,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
                 NeoLog.i(NeoLog.PERM) { "caller entry: 已登记未授权应用 uid=$callingUid ($pkg)" }
 
                 // Maven 上的官方 API 客户端不会发起授权弹窗，
-                // 只是查一下 isPermissionGranted() 就走了 —— 既没弹窗也没入口。
                 // 首次登记时补一条通知，让用户有办法点进去授权。
                 // 单次执行确认还在等待时，只保留确认通知，不叠加标准授权通知
                 if (NeoDhizuku.on(NeoDhizuku.HardenPermissionEntry)
@@ -932,7 +904,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
     ): Boolean {
         val descriptor = runCatching { binder?.interfaceDescriptor }.getOrNull()
         // 双保险：即便调用方绕过了 checkCallingPermission，这里再拦一次。
-        // 同样排除本应用自身 uid —— 激活流程要用这条路把所有者转移给自己。
         if (settingsRepo.isServiceStoppedByUser) {
             val uid = Binder.getCallingUid()
             if (uid != Process.myUid()) {
@@ -991,9 +962,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
                 "接口=${DpmApiCatalog.interfaceLabel(context, descriptor, code)} 描述=$human"
         )
 
-        // 单项系统接口策略：用户在「设置 - 服务 - 单项接口配置」里的选择；完全体不参与。
-        // 只对设备策略接口生效（descriptor 命中才判），且排在守卫之前 ——
-        // 用户显式关掉某项时应当立即拦下，不必再走后面的守卫流程。
         if (descriptor == DpmApiCatalog.DPM_DESCRIPTOR) {
             val pkg = runCatching {
                 context.packageManager.getPackagesForUid(callerUid)?.firstOrNull()
@@ -1009,9 +977,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         }
 
         // 守卫降级提示（只提示一次）。
-        // 反射失效时 isWipe / isOwnerTransfer 都会 fail-closed，表现为
-        // 设备策略调用**全部**被拦。这个行为是对的，但如果不说明原因，
-        // 用户只会以为应用坏了，最后往往是关掉加固 —— 反而退回无保护状态。
         if (descriptor == DpmApiCatalog.DPM_DESCRIPTOR
             && (NeoDhizuku.on(NeoDhizuku.HardenWipeGuard)
                 || NeoDhizuku.on(NeoDhizuku.HardenOwnerTransferGuard))
@@ -1028,7 +993,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
             && !fullAccess
         ) {
             // 擦除设备数据：不可逆操作，默认一律拦截，需用户多级确认后才放行。
-            // 即便当前是设备所有者也拦截 —— 这条规则保护的是"被第三方借身份擦除"。
             val granted = WipeGuard.isGranted(callerUid)
             note("W", NeoLog.SERVER,
                 "wipe guard: uid=$callerUid ($callerLabel) granted=$granted")
@@ -1136,7 +1100,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         // 正常放行同样要入账。
         // 「擦除拦截」和「能力不足」之外，正常调用同样要入账：
         // 它是最高频、也最该被看到的路径（第三方以本应用身份调用 DevicePolicyManager）。
-        // 复用上面已解析好的 human：它带实参（例如"把密码最小长度改为 6"），
         // 重新解析会丢参数。
         auditRemoteTransact(
             callerUid, callerLabel, descriptor, code,
@@ -1171,7 +1134,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
 
 /**
  * 静默模式下返回给调用方的空进程句柄。
- * 表现为"命令执行成功、没有任何输出、已正常退出"：
  * - 输入流 / 错误流的写端在构造时即关闭，客户端读到 EOF（空输出）
  * - 输出流的读端由后台线程丢弃，避免客户端大量写入时管道写满而阻塞
  * - exitValue / waitFor 一律返回 0，alive 为 false
@@ -1227,7 +1189,6 @@ private class NoOpRemoteProcess : IDhizukuRemoteProcess.Stub() {
         /**
          * 同时存在的空句柄上限。
          * 客户端不调用 destroy() 时句柄不会释放（每个 3 对管道 + 1 个读线程），
-         * 未授权的调用方反复请求就能耗尽本应用的 fd。这里设上限：
          * 达到上限时拒绝新建，宁可让这一次调用失败，也不让整个进程被拖垮。
          */
         private const val MAX_ACTIVE = 64

@@ -25,8 +25,6 @@ class MyDhizukuProvider : DhizukuProvider(), KoinComponent {
                 "serviceStopped=$stopped admin=${DhizukuState.admin.flattenToString()}"
         }
         // 客户端 API 的 init() 只认可设备所有者 / 资料管理员。
-        // 仅设备管理员身份时能走到这里，但 init() 在此之前已经返回 false，
-        // 因此第三方会报"初始化失败"，而不是本服务的故障。
         if (!state.isOwner) {
             NeoLog.i(NeoLog.SERVER) {
                 "provider: 当前不是所有者身份，标准客户端的 init() 会先失败，无法走到这一步"
@@ -36,14 +34,11 @@ class MyDhizukuProvider : DhizukuProvider(), KoinComponent {
     }
 
     /**
-     * 两种「静默拒绝」模式**刻意不在此处拦截**：照常返回 binder。
      * 早先的实现在此处直接返回 null / 空 Bundle（都不含 binder），
      * 结果客户端的 Dhizuku.init() 一律判为"服务不可用"，两种模式完全等价，
      * "返回成功"这一次级差异根本传不到第三方手里。
      * 放行 binder：第三方能正常初始化、能查到"已授权"，
      * 失败还是成功由 MyDhizukuService 在接口层面决定（见 DenyMode 的说明）。
-     * ContentProvider 的 `call(authority, ...)`（API 30+）默认转发到本三参版本，
-     * 因此只覆写这一个就够覆盖全部系统版本。
      */
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
         // 客户端 API 在 init() 的 extras 里带上版本号，

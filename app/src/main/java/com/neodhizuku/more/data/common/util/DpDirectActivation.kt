@@ -25,9 +25,6 @@ import org.koin.core.component.inject
  * `ShizukuBinderWrapper` 包装的 `IDevicePolicyManager`，让所有隐藏接口
  * （forceUpdateUserSetupComplete / setActiveAdmin / setDeviceOwner）
  * 以 shell uid 发往 system_server。DPMS 判定「设备是否已有账户」读缓存，
- * 配合 1.5 秒等待与 `user_setup_complete` 临时置 0，即可在不删账号的前提下
- * 完成设置；收尾恢复该值。这条路径**不依赖 DEVICE_POLICY_MANAGEMENT Role**，
- * 因此绕开了部分 ROM 上 `cmd role set-bypassing-role-qualification` 不可用、
  * 或角色权限没同步到应用进程导致的激活失败。
  *
  * 失败时自动回退到原有的应用自身 uid 反射路径（V1 / V2，由 [isFixEnabled]
@@ -398,7 +395,6 @@ echo "RC=${'$'}RC OUT=${'$'}OUT"
             "DP Role 回读：isHolder=$isHolder out=${holders.output}"
         }
 
-        // 权限 grant 与角色授予之间可能有延迟，轮询等待而不是一次性判定
         val hasPerm = waitForPermissionV1(context)
         NeoLog.i(NeoLog.ACTIVATE) { "DP Role 权限：granted=$hasPerm" }
 
@@ -794,7 +790,6 @@ echo "RC=${'$'}RC OUT=${'$'}OUT"
             markTemporary(context, true)
             return StepResult(true, "已激活设备所有者", log.joinToString("\n"))
         }
-        // 把"被系统拒绝"与"接口不存在"分开报，
         return if (ownerResult.status == InvokeStatus.METHOD_UNAVAILABLE) {
             StepResult(
                 false,

@@ -3,10 +3,8 @@ package com.neodhizuku.more.server
 /**
  * 第三方能调用的全部接口清单。
  * 清单来源是 IDhizuku.aidl（事务码 0/1/2/11/12/13/14/15/16/17）与
- * DhizukuService 里 `enforceCallingPermission(...)` 实际传入的 func 字符串 ——
  * 后者才是服务端真正能看见的东西，两者并不一一对应：
  * - `getVersionCode` / `getVersionName` / `requestPermission` 三个方法
- *   上游**没有**调用 enforceCallingPermission，因此不会走到权限判定；
  *   要纳管必须在各自的 override 里单独判一次。
  * - `unbindUserService`（13）与 `unbindUserServiceByConnection`（14）
  *   传的是同一个 func 字符串，服务端无从区分，只能作为一项处理。

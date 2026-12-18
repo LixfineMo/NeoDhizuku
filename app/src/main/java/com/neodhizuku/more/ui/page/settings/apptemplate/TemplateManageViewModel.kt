@@ -37,7 +37,6 @@ class TemplateManageViewModel : ViewModel(), KoinComponent {
         }
     }
 
-    /** 新建模板以全局默认规则为种子，之后在应用详情页选它即可展开。 */
     fun add(name: String) {
         viewModelScope.launch(Dispatchers.IO) {
             val seed = AppTemplate(

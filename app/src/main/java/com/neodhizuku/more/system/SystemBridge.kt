@@ -37,7 +37,6 @@ object SystemBridge {
     @Volatile private var attached = false
     /** 最近一次身份同步结果，用于重挂与管理页打开时补挂。 */
     @Volatile private var ownerActive = false
-    /** 最近一次 getService 失败原因，仅用于诊断，不参与逻辑。 */
     @Volatile private var lastServiceError: String? = null
 
     private val executor = object : android.os.Binder() {

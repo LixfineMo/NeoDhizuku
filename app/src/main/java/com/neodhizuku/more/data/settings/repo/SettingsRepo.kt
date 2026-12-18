@@ -33,6 +33,8 @@ interface SettingsRepo {
 
     fun flowExperimentalAllowUnauthorizedOnce(): Flow<Boolean>
 
+    fun flowExperimentalTransparentPermissionSheet(): Flow<Boolean>
+
     fun flowUpdateAllowPreRelease(): Flow<Boolean>
 
     fun flowStartupUpdateCheck(): Flow<Boolean>
@@ -132,4 +134,7 @@ interface SettingsRepo {
 
     /** 实验性：允许未授权应用识别后单次执行，默认关闭 */
     var isExperimentalAllowUnauthorizedOnce: Boolean
+
+    /** 实验性：授权弹窗底色半透明，默认关闭 */
+    var isExperimentalTransparentPermissionSheet: Boolean
 }

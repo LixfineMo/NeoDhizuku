@@ -71,7 +71,12 @@ class AppDetailViewModel : ViewModel(), KoinComponent {
                 packageManager.getApplicationInfo(pkg, 0)
             }.getOrNull()
             val label = info?.loadLabel(packageManager)?.toString().orEmpty()
-            val entity = appRepo.findByUID(uid)
+            var entity = appRepo.findByUID(uid)
+            if (entity == null) {
+                val signature = packageManager.getPackageInfoForUid(uid)?.signature.orEmpty()
+                appRepo.insert(AppEntity(uid = uid, signature = signature, allowApi = false))
+                entity = appRepo.findByUID(uid)
+            }
             val profile = AppConfigStore.profile(pkg)
             val mode = profile.mode
             val templateId = profile.templateId
@@ -96,6 +101,17 @@ class AppDetailViewModel : ViewModel(), KoinComponent {
                 global = apiPolicy.globalSnapshot(),
                 templates = AppConfigStore.templates()
             )
+        }
+    }
+
+    fun deleteRecord() {
+        val uid = state.uid
+        if (uid < 0) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val entity = appRepo.findByUID(uid) ?: return@launch
+            appRepo.delete(entity)
+            state = state.copy(allowApi = false, blocked = false)
+            refreshCounts(uid)
         }
     }
 

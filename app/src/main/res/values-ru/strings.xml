@@ -865,4 +865,10 @@
     <string name="oss_licenses_used_by">Используется: %1$s</string>
     <string name="oss_licenses_count">Компонентов: %1$d</string>
     <string name="oss_licenses_empty">Соответствующие компоненты не найдены</string>
+    <string name="experimental_transparent_permission_sheet">Прозрачный диалог авторизации</string>
+    <string name="experimental_transparent_permission_sheet_desc">При включении фон листов авторизации и однократного выполнения полупрозрачный; при выключении — непрозрачный цвет темы</string>
+    <string name="app_management_more_options">Другие параметры</string>
+    <string name="app_management_show_declared">Показать все приложения, объявившие использование API</string>
+    <string name="app_detail_delete_authorization">Удалить авторизацию</string>
+    <string name="app_detail_delete_authorization_confirm">Удалить запись авторизации этого приложения? Настройка «Всегда показывать активированным» не изменится.</string>
 </resources>

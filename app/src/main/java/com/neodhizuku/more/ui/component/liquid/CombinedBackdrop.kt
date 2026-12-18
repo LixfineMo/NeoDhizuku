@@ -12,7 +12,6 @@ import top.yukonga.miuix.kmp.blur.Backdrop
 /**
  * 把两个背景层按顺序叠成一个：先画的在下，后画的在上。
  * 与 KernelSU / NPatch 的 FloatingBottomBar 一致，药丸从
- * 「页面层 + 不可见页签层」一起采样，边缘折射才会倒转底栏及其上下背景。
  * 药丸内部不再单独渲染可见内容，因此不会出现两份图标并存的重影。
  */
 @Stable

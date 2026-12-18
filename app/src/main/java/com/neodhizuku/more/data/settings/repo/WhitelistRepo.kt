@@ -15,10 +15,6 @@ data class WhitelistEntry(
 
 /**
  * 白名单存储。
- * 与授权记录（[AppRepo]，存放在 Room）分开，两者的性质不同：
- * - 授权记录是**调用发生后**自动产生的，可被用户撤销、可被清理逻辑回收；
- * - 白名单是**用户手工维护**的名单，写进去就该一直在，不该被授权表的变动波及。
- * 因此白名单统一存放在应用私有目录的独立文件里。
  */
 interface WhitelistRepo {
     fun flowAll(): Flow<List<WhitelistEntry>>

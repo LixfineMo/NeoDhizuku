@@ -185,6 +185,20 @@ fun ExperimentalPage(
                                 )
                             }
                         )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+                        SwitchEntry(
+                            title = stringResource(R.string.experimental_transparent_permission_sheet),
+                            desc = stringResource(R.string.experimental_transparent_permission_sheet_desc),
+                            checked = viewModel.state.transparentPermissionSheet,
+                            onCheckedChange = { enabled ->
+                                viewModel.requestToggle(
+                                    ExperimentalFeature.TransparentPermissionSheet, enabled
+                                )
+                            }
+                        )
                     }
                 }
             }
@@ -201,6 +215,8 @@ private fun featureTitle(feature: ExperimentalFeature): String = stringResource(
         ExperimentalFeature.StrictWhitelist -> R.string.experimental_strict_whitelist
         ExperimentalFeature.AllowUnauthorizedOnce ->
             R.string.experimental_allow_unauthorized_once
+        ExperimentalFeature.TransparentPermissionSheet ->
+            R.string.experimental_transparent_permission_sheet
     }
 )
 

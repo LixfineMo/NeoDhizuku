@@ -11,8 +11,6 @@ import com.neodhizuku.more.server.DhizukuState
 
 /**
  * 权限委派（delegated scopes）的读写与还原。
- * 委派是一条独立的能力通道：所有者把**自己能做的有限几类操作**授权给某个普通应用，
- * 那个应用就能以所有者身份调用对应的 DPM 方法。它与本应用的授权开关是两回事 ——
  * 取消本应用里的授权不会自动撤销已经委派出去的能力。
  */
 object DelegationManager {
@@ -70,7 +68,6 @@ object DelegationManager {
 
     /**
      * 清除某个包的委派。
-     * @param restore 是否先把**已经生效的状态**还原 —— 委派记录只是一张"允许调用"的表，
      *                隐藏、挂起、权限固定这些效果存在包状态与运行时权限状态里，
      *                不还原的话即使清了委派，设置里仍是坏的。
      */
@@ -115,10 +112,7 @@ object DelegationManager {
 
     /**
      * 把被策略固定的权限改回 DEFAULT。
-     * 两点必须说明清楚，否则会造成误解：
-     *  1. 只对**已被策略固定**的权限生效 —— 没有策略时 `getPermissionGrantState`
      *     返回 DEFAULT，用户自己授予的权限不受影响。
-     *  2. 改回 DEFAULT **不会撤销**已授予的权限，只把控制权还给用户。
      *     程序化撤销做不到，这是 Android 的设计。
      */
     private fun restorePermissionPolicy(

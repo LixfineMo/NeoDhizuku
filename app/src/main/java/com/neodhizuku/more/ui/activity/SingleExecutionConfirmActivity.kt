@@ -44,7 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -54,6 +53,7 @@ import androidx.core.content.pm.PackageInfoCompat
 import androidx.fragment.app.FragmentActivity
 import com.google.accompanist.drawablepainter.rememberDrawablePainter
 import com.neodhizuku.more.R
+import com.neodhizuku.more.data.settings.repo.SettingsRepo
 import com.neodhizuku.more.data.common.util.BiometricAuth
 import com.neodhizuku.more.data.common.util.getPackageInfoForUid
 import com.neodhizuku.more.data.common.util.signature
@@ -73,13 +73,16 @@ import java.util.Locale
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
 /**
  * 未授权应用「单次执行」的确认页。
- * 布局与授权页一致，底部改为「确认执行 / 拒绝执行」；确认后按请求要求做生物验证，
  * 验证通过才回写放行结果，本次调用随即继续执行。
  */
-class SingleExecutionConfirmActivity : FragmentActivity() {
+class SingleExecutionConfirmActivity : FragmentActivity(), KoinComponent {
+    private val settingsRepo by inject<SettingsRepo>()
+    private var transparentSheet = false
 
     companion object {
         private const val TAG = "SingleExecution"
@@ -107,6 +110,9 @@ class SingleExecutionConfirmActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        transparentSheet = runCatching {
+            settingsRepo.isExperimentalTransparentPermissionSheet
+        }.getOrDefault(false)
         val savedUid = savedInstanceState?.getInt(KEY_UID, UID_ERR) ?: UID_ERR
         resolveUid(intent, savedUid)
         if (uid == UID_ERR || SingleExecutionStore.current(uid) == null) {
@@ -239,11 +245,9 @@ class SingleExecutionConfirmActivity : FragmentActivity() {
             if (raw.isNullOrEmpty()) "-" else raw.take(16)
         }
 
-        val surface = MaterialTheme.colorScheme.surfaceContainerHigh
-        val darkBackground =
-            surface.red * 0.299f + surface.green * 0.587f + surface.blue * 0.114f < 0.5f
-        val gray = if (darkBackground) Color(0xFFB5B5B5) else Color(0xFF6E6E6E)
-        val handleColor = if (darkBackground) Color(0xFF8A8A8A) else Color(0xFFBDBDBD)
+        val sheetColors = permissionSheetColors(transparentSheet)
+        val gray = sheetColors.muted
+        val handleColor = sheetColors.handle
 
         val density = LocalDensity.current
         var dragDp by remember { mutableStateOf(0f) }
@@ -296,7 +300,7 @@ class SingleExecutionConfirmActivity : FragmentActivity() {
                         }
                     )
                     .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                    .background(MaterialTheme.colorScheme.surface)
+                    .background(sheetColors.sheet)
                     .padding(horizontal = 20.dp)
                     .navigationBarsPadding()
             ) {
@@ -392,7 +396,7 @@ class SingleExecutionConfirmActivity : FragmentActivity() {
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+                        .background(sheetColors.panel)
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -456,8 +460,8 @@ class SingleExecutionConfirmActivity : FragmentActivity() {
                             .height(48.dp),
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.Transparent,
-                            contentColor = MaterialTheme.colorScheme.primary
+                            containerColor = sheetColors.lightButton,
+                            contentColor = sheetColors.onLightButton
                         )
                     ) {
                         Text(text = stringResource(R.string.single_exec_confirm))
@@ -470,8 +474,8 @@ class SingleExecutionConfirmActivity : FragmentActivity() {
                             .height(48.dp),
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFD32F2F),
-                            contentColor = Color.White
+                            containerColor = sheetColors.deepButton,
+                            contentColor = sheetColors.onDeepButton
                         )
                     ) {
                         Text(text = stringResource(R.string.single_exec_deny))

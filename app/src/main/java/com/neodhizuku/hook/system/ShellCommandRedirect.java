@@ -20,7 +20,6 @@ import de.robv.android.xposed.XposedHelpers;
  * IDevicePolicyManager$Stub.onTransact 的 SHELL_COMMAND_TRANSACTION，
  * 由 DevicePolicyManagerService.onShellCommand 进入 ShellCommand.exec，
  * 不会命中任何 TRANSACTION_setDeviceOwner 常量。DpmsRedirect 只按事务码
- * 拦截，因此这条链会落到真 DPMS 的 enforceCanSetDeviceOwnerLocked，
  * 因设备已有 DO 而抛 IllegalStateException。
  *
  * 这里直接挂在 ShellCommand 的 onCommand 上：识别子命令与目标 ComponentName，

@@ -12,17 +12,14 @@ import com.neodhizuku.more.data.common.util.ShizukuShell
 
 /**
  * 设备身份的「移除 / 转移」工具，支持被改过包名的同项目实例。
- * 背景：修改 applicationId 后重新编译（例如 com.neodhizuku.morf），
  * 但 receiver 的 android:name 仍是完整类名
  * `com.neodhizuku.more.server.DhizukuDAReceiver`（清单里写的是 `.server.`
  * 缩写，改包名的工具通常只动 manifest 的 package，不动类名）。
   * 因此系统里会同时存在多个 ComponentName，而按 BuildConfig.APPLICATION_ID
- * 拼出来的那一个既不是设备所有者、也查不到残留记录 —— 表现为
  * `Insufficient capability: DEVICE_ADMIN cannot execute transferOwnership
  * (requires DEVICE_OWNER)` 且两个实例都显示「未激活」。
  * 这里不假设包名：从系统实际声明的设备管理员组件里枚举，按 receiver
  * 类名识别同项目实例，再对任意 ComponentName 执行移除或转移。
- * 只做移除与转移。其它能力不因改包名做特殊处理 —— 改包名的人自己承担。
  */
 object OwnerIdentityTools {
 
@@ -144,7 +141,6 @@ object OwnerIdentityTools {
 
     /**
      * 把设备所有者转移给目标组件。
-     * 硬性前提：**调用方必须是当前 device owner**。这不是本项目能绕过的限制 ——
      * 设备管理员执行 `transferOwnership` 时会收到 `requires DEVICE_OWNER` 错误，
      * 说的正是这件事，与目标组件是否声明了管理员无关。
      * 若所有者是被改包名的那个实例，请在那一个实例（同一份代码）里执行本操作。

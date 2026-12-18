@@ -21,11 +21,13 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.twotone.Block
 import androidx.compose.material3.CardDefaults
 import com.neodhizuku.more.ui.component.NeoCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -36,6 +38,10 @@ import androidx.compose.material3.pulltorefresh.pullToRefresh
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,6 +54,8 @@ import com.neodhizuku.more.R
 import com.neodhizuku.more.server.ClientApiVersion
 import com.neodhizuku.more.ui.component.ClientApiBadge
 import com.neodhizuku.more.ui.component.ClientApiVersionBadge
+import com.neodhizuku.more.ui.component.NeoDropdownItem
+import com.neodhizuku.more.ui.component.NeoDropdownMenu
 import com.neodhizuku.more.ui.component.FullAccessBadge
 import com.neodhizuku.more.ui.component.rememberBiometricModifyGate
 import com.neodhizuku.more.ui.theme.AppIconCache
@@ -67,6 +75,7 @@ fun AppManagementPage(
     LaunchedEffect(Unit) {
         viewModel.collect()
     }
+    var menuExpanded by remember { mutableStateOf(false) }
     Scaffold(
         modifier = Modifier
             .windowInsetsPadding(windowInsets.exclude(WindowInsetsSides.Bottom))
@@ -78,6 +87,27 @@ fun AppManagementPage(
             TopAppBar(
                 title = {
                     Text(stringResource(R.string.home_app_management_title))
+                },
+                actions = {
+                    IconButton(onClick = { menuExpanded = true }) {
+                        Icon(
+                            imageVector = Icons.Filled.MoreVert,
+                            contentDescription = stringResource(R.string.app_management_more_options)
+                        )
+                    }
+                    NeoDropdownMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = { menuExpanded = false }
+                    ) {
+                        NeoDropdownItem(
+                            text = stringResource(R.string.app_management_show_declared),
+                            selected = viewModel.state.showDeclared,
+                            onClick = {
+                                menuExpanded = false
+                                viewModel.setShowDeclared(!viewModel.state.showDeclared)
+                            }
+                        )
+                    }
                 }
             )
         }) {

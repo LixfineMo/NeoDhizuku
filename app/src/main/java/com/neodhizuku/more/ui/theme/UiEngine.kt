@@ -30,7 +30,6 @@ val LocalUiEngine = staticCompositionLocalOf { UiEngine.ORIGINAL }
 
 /**
  * 轻量持久化。切换引擎要立刻重建整棵 Compose 树，用 StateFlow 让根 Activity
- * 直接观察即可，不必走 Koin / Room，也不污染 SettingsRepo 接口。
  */
 object UiEngineStore {
     private const val PREFS = "neo_ui"

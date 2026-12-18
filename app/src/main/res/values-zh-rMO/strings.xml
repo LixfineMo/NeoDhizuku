@@ -942,4 +942,10 @@
     <string name="oss_licenses_used_by">被以下依赖使用喵：%1$s</string>
     <string name="oss_licenses_count">一共 %1$d 个罐罐喵</string>
     <string name="oss_licenses_empty">没找到罐罐喵</string>
+    <string name="experimental_transparent_permission_sheet">授权弹窗透明喵</string>
+    <string name="experimental_transparent_permission_sheet_desc">开了授权同单次执行弹窗底色半透明喵；关掉用不透明的主题色喵</string>
+    <string name="app_management_more_options">更多选项喵</string>
+    <string name="app_management_show_declared">显示所有声明用API的应用喵</string>
+    <string name="app_detail_delete_authorization">删除授权喵</string>
+    <string name="app_detail_delete_authorization_confirm">删掉这个应用的授权记录喵？不影响「始终显示已激活」喵。</string>
 </resources>

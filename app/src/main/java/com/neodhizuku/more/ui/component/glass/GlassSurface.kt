@@ -19,13 +19,7 @@ import androidx.compose.ui.unit.dp
  * 高光沿整个轮廓画一圈 bloom 描边：主光源在上方强度 1、副光源在下方 0.4、
  * 内侧模糊 2dp，上下双峰。光源位置随重力旋转（[specularShift]）。
  * 叠加顺序：
- * 1. **底色**（[containerAlpha]）：半透明，背后内容隐约可见。
- * 2. **vibrancy**：把底色的饱和度抬高，透过玻璃看东西颜色更浓。
- * 3. **几何折射**（[lensAlpha]）：两端窄亮带。API 33 上另有
  *    [glassLens] 的真折射着色器，这里只是低版本的兜底近似。
- * 4. **轮廓 bloom**（[specularAlpha]）：上强下弱的双峰描边。
- * 5. **内阴影**（[shadeAlpha]）：下半压暗，给厚度。
- * 6. **色散**（[dispersionAlpha]）：左右边缘分别偏青、偏橙的细边，
  *    是色散在几何上的廉价近似；真色散走 [glassLens] 的着色器。
  * 全部走 `drawWithCache`，按压进度与重力偏移在缓存块里读取，
  * 拖动过程中不触发重组。

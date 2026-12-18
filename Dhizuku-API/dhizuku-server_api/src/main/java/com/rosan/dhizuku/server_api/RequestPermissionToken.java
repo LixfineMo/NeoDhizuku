@@ -11,7 +11,6 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * D-01 加固：授权请求的一次性令牌。
  *
- * 背景：原先的授权入口是一个 exported Activity，uid 直接由客户端塞进 Intent，
  * 服务端（Binder 侧）从未校验过调用者身份。
  * 改造后由 DhizukuService.requestPermission() 用 Binder.getCallingUid() 拿到真实 uid，
  * 生成 token 随 Intent 下发；RequestPermissionActivity 只有校验 token 通过后才认可该 uid。

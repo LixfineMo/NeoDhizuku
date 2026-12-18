@@ -53,7 +53,6 @@ class DaemonService : Service(), KoinComponent {
                 val entity = repo.findByUID(uid) ?: return@launch
                 if (NeoDhizuku.on(NeoDhizuku.FixBlacklistPurge)) {
                     // 只在"包真的没了 / 签名变了"时才清理记录。
-                    // 不能因为 blocked 或 allowApi=false 而删除——那是用户的策略，必须保留。
                     if (!isStale(entity)) {
                         PermissionCache.put(entity)
                         return@launch
@@ -90,9 +89,7 @@ class DaemonService : Service(), KoinComponent {
         registerPackageReceiver()
 
         // 通过 startForegroundService() 启动后，必须在超时前调用 startForeground()，
-        // 否则系统抛出 RemoteServiceException 并直接杀掉进程。
         // 这里先无条件满足前台服务契约，之后再由策略决定是否继续保持前台。
-        // 判据用 isActive 而不是 isOwner：仅拥有设备管理员时 isOwner 为 false，
         // 若据此不调用 startForeground()，服务会被系统判定为违规并杀进程。
         foreground(DhizukuState.state.isActive)
 
@@ -109,7 +106,6 @@ class DaemonService : Service(), KoinComponent {
             return
         }
 
-        // 每次服务启动都重置计时基准 —— 被杀重启后运行时间归零重算
         if (NeoDhizuku.on(NeoDhizuku.UseHomeStatusCard)) {
             ServiceStatus.markStarted()
             refreshAuthorizedCount()
@@ -160,7 +156,6 @@ class DaemonService : Service(), KoinComponent {
      * 接近强制停止，START_STICKY 的重建会被压制或明显延迟，期间第三方（如雹）
      * 拿不到 binder。这里抢在进程被杀前补一次启动，缩短空窗。
      * 未激活时不能走 startForegroundService：onCreate 里 foreground(false)
-     * 会不调 startForeground()，反而触发 RemoteServiceException 直接杀进程。
      */
     override fun onTaskRemoved(rootIntent: Intent?) {
         super.onTaskRemoved(rootIntent)

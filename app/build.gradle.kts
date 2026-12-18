@@ -32,7 +32,6 @@ val debugKeystoreProps: Properties? = loadKeystoreProps("r0s.properties", "debug
  *   keyAlias=...
  *   keyPassword=...
  *
- * 没有配置时退回调试签名并打一条警告 —— 这样仓库里不带密钥也能编出包，
  * 但正式发布前必须配好，否则用户升级时会因签名不一致而安装失败。
  */
 val releaseKeystoreProps: Properties? = loadKeystoreProps("release.properties", "r0s.properties")
@@ -42,7 +41,6 @@ val releaseKeystoreProps: Properties? = loadKeystoreProps("release.properties", 
  * 打开：gradle.properties 里设 neoTestOnly=true 后重新编译。
  * 一处同时驱动 AndroidManifest 的 android:testOnly、BuildConfig.TEST_ONLY
  * 与关于页的「测试版」徽标。
- * 注意：android:testOnly=true 的 APK 只能用 adb install -t（覆盖安装 -r -t）
  * 或 Android Studio 安装；应用内「下载 APK → 点开安装」会因普通安装器
  * 不带 INSTALL_ALLOW_TEST 而失败。正式发布前务必改回 false。
  */
@@ -84,9 +82,6 @@ android {
     // 包名固定为 com.neodhizuku.more（namespace、R 类、BuildConfig 都在其下）。
     //
     // provider 注册三个 authority：
-    //   1. com.neodhizuku.more.dhizuku_server.provider  —— 本应用自身，供动态推导 authority 的客户端
-    //   2. com.neodhizuku.more.server.provider          —— 同上，兜底
-    //   3. com.rosan.dhizuku.server.provider            —— 原版 Dhizuku 的固定 authority
     //
     // 第 3 项让硬编码官方包名的客户端（如 amarok、爱玩机工具箱）也能连到本应用。
     // ContentProvider authority 全局唯一，因此原版 Dhizuku 必须卸载，
@@ -217,7 +212,6 @@ dependencies {
 
     // DAX 化 Xposed 模块：只编译、不打包。
     // de.robv.android.xposed.* 由 LSPosed / LSPatch 框架在运行时提供；
-    // 主 APK 里没有这些类，普通设备永远加载不到 HookInit，因此完全无感。
     // 优先用随仓库附带的编译桩：完全离线，不依赖 version catalog / Maven 仓库。
     // 桩类只在编译期可见，运行时由 LSPosed / LSPatch 框架提供真实实现。
     val xposedStub = file("libs/xposed-api-82-stub.jar")

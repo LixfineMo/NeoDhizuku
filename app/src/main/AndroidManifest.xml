@@ -3,10 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     tools:ignore="ExportedContentProvider,ForegroundServicesPolicy,ScopedStorage,QueryAllPackagesPermission,PackageVisibilityPolicy,ProtectedPermissions,SystemPermissionTypo,UnusedAttribute">
 
-    <!-- miuix-blur 声明的 minSdk 是 33（内部用了 RuntimeShader）。
-         本项目要覆盖到 Android 8.0，因此强制合并；低版本由代码侧
-         （GlassNavBar / SettingsPage）按 Build.VERSION 退回自绘，
-         不会真正调用到 RuntimeShader。 -->
+    <!-- miuix-blur 声明的 minSdk 为 33（RuntimeShader）；低版本由 GlassNavBar / SettingsPage 按 Build.VERSION 退回自绘。 -->
     <uses-sdk tools:overrideLibrary="top.yukonga.miuix.kmp.blur" />
 
     <permission
@@ -22,10 +19,7 @@
     <!-- 关于页的更新检测需要联网读取版本清单 -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.MANAGE_ACCOUNTS" />
-    <!-- 免删激活：成为 DEVICE_POLICY_MANAGEMENT 角色持有者后，
-         系统才会把这两个权限 grant 给本应用。必须先在清单里声明，
-         否则 checkSelfPermission 永远返回 PERMISSION_DENIED，
-         表现为「角色授予成功（RC=0）但角色未生效」。 -->
+    <!-- DEVICE_POLICY_MANAGEMENT 角色持有者由系统 grant 这两个权限；清单未声明时 checkSelfPermission 返回 PERMISSION_DENIED。 -->
     <uses-permission android:name="android.permission.MANAGE_DEVICE_ADMINS" />
     <uses-permission android:name="android.permission.MANAGE_PROFILE_AND_DEVICE_OWNERS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -45,8 +39,7 @@
         android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
         tools:node="remove" />
 
-    <!-- LSPatch 修补目标应用时，请把它注入目标 manifest；主 App 自己声明一份，
-         也便于修补器识别模块归属。Android 11+ 不声明就看不到本应用的 Provider。 -->
+    <!-- LSPatch 注入目标 manifest 的 meta-data；主 APK 同时声明以便修补器识别，Android 11+ 包可见性同样需要该声明。 -->
     <queries>
         <package android:name="com.neodhizuku.more" />
         <provider android:authorities="com.neodhizuku.more.dhizuku_server.provider" />
@@ -73,15 +66,7 @@
         android:usesCleartextTraffic="true"
         android:theme="@style/Theme.Dhizuku">
 
-        <!-- ================================================================
-             Xposed 模块声明。
-             · 有 LSPosed / LSPatch 的用户：管理器把本 APK 识别为模块，
-               勾选作用域后由 assets/xposed_init 加载 HookInit。
-             · 没有它们的用户：这几行只是 manifest 里的普通 meta-data，
-               系统不会加载 xposed_init，Java 侧 Xposed 类也不会被实例化。
-             · xposedscope 是推荐作用域：列出本身不支持 Dhizuku、
-               需要由模块接管后才能使用设备所有者接口的应用。
-             ================================================================ -->
+        <!-- Xposed 模块声明：assets/xposed_init 由 LSPosed / LSPatch 加载；未安装框架时 meta-data 不生效。xposedscope 为推荐作用域。 -->
         <meta-data android:name="xposedmodule" android:value="true" />
         <meta-data android:name="xposeddescription" android:value="@string/xposed_module_description" />
         <meta-data android:name="xposedminversion" android:value="54" />
@@ -246,9 +231,7 @@
                 <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
 
-                <!-- 覆盖安装（含 adb install -r -t）后立刻刷新身份并拉起服务，
-                     否则要等用户手动打开管理器，第三方会短暂连不上 binder。
-                     MY_PACKAGE_REPLACED 只发给本包，属于静态注册豁免广播。 -->
+                <!-- MY_PACKAGE_REPLACED 静态注册豁免广播：覆盖安装后刷新身份并拉起服务。 -->
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
 
                 <!-- device/profile owner changed receiver -->

@@ -75,7 +75,6 @@ data class ThemeSettings(
     val backgroundOffsetY: Float = 0f
 )
 
-/** 默认种子色沿用品牌紫，关闭动态取色后不会突然换风格。 */
 const val DEFAULT_CUSTOM_COLOR = 0xFF6650A4.toInt()
 
 /** 背景图默认模糊半径与暗化程度。 */

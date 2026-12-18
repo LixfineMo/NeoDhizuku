@@ -841,4 +841,10 @@
     <string name="oss_licenses_used_by">Utilisé par : %1$s</string>
     <string name="oss_licenses_count">%1$d composants</string>
     <string name="oss_licenses_empty">Aucun composant correspondant</string>
+    <string name="experimental_transparent_permission_sheet">Feuille d autorisation transparente</string>
+    <string name="experimental_transparent_permission_sheet_desc">Activée, le fond des feuilles d autorisation et exécution unique est semi-transparent ; désactivée, couleur du thème opaque</string>
+    <string name="app_management_more_options">Autres options</string>
+    <string name="app_management_show_declared">Afficher toutes les applications déclarant l API</string>
+    <string name="app_detail_delete_authorization">Supprimer l autorisation</string>
+    <string name="app_detail_delete_authorization_confirm">Supprimer l enregistrement d autorisation de cette application ? Cela ne modifie pas « Toujours afficher comme activé ».</string>
 </resources>

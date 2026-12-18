@@ -240,19 +240,12 @@ public final class NeoSystemService {
     }
 
     /**
-     * 只接管第三方应用进程。系统服务进程（uid &lt; 10000）一律放行，
      * 用于执行器重定向：package / permission / appops 不给 shell 或系统进程代理。
      */
     public static boolean externalUid(int uid) {
         return uid >= 10000 && !internalUid(uid);
     }
 
-    /**
-     * systemCall
-     * (uid)
-     * 判断设备策略事务是否属于系统内部调用
-     * shell / root 代发的激活申请不算内部调用；系统界面状态不经 Binder.onTransact 读取
-     */
     public static boolean systemCall(int uid) {
         return uid == android.os.Process.SYSTEM_UID || uid == ownerUid;
     }

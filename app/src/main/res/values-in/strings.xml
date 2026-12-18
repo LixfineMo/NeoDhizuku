@@ -886,4 +886,10 @@
     <string name="oss_licenses_used_by">Digunakan oleh: %1$s</string>
     <string name="oss_licenses_count">%1$d komponen</string>
     <string name="oss_licenses_empty">Tidak ada komponen yang cocok</string>
+    <string name="experimental_transparent_permission_sheet">Lembar izin transparan</string>
+    <string name="experimental_transparent_permission_sheet_desc">Saat aktif, latar lembar izin dan eksekusi sekali jadi semi-transparan; saat nonaktif memakai warna tema buram</string>
+    <string name="app_management_more_options">Opsi lain</string>
+    <string name="app_management_show_declared">Tampilkan semua aplikasi yang mendeklarasikan penggunaan API</string>
+    <string name="app_detail_delete_authorization">Hapus otorisasi</string>
+    <string name="app_detail_delete_authorization_confirm">Hapus catatan otorisasi aplikasi ini? Tidak memengaruhi «Selalu tampilkan sebagai aktif».</string>
 </resources>

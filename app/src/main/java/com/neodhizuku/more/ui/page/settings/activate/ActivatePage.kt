@@ -474,7 +474,6 @@ private fun ItemsWidget(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         // 设备管理员入口：放在最上面，因为它门槛最低、全版本可用。
-        // 只有在还没成为所有者时才显示 —— 已经是所有者就没必要再降级。
         if (!DhizukuState.state.isOwner) {
             item(key = "device_admin_entry") {
                 DeviceAdminEntry()

@@ -6,12 +6,6 @@ import android.os.Bundle
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
-/**
- * HookConfigStore
- * ()
- * 保存 Xposed 模块的开关、作用域、配置版本与报到表
- * 主进程持有；模块经 [HookConfigProvider] 跨进程读取，报到表不持久化
- */
 object HookConfigStore {
 
     private const val PREF = "hook_config"
@@ -139,12 +133,6 @@ object HookConfigStore {
 
     fun snapshot(): List<Report> = reports.values.sortedByDescending { it.time }
 
-    /**
-     * moduleDetected
-     * ()
-     * 判断模块是否已被 LSPosed / LSPatch 加载过
-     * 依据持久化标记、近期报到/心跳与框架管理器安装状态，与总开关无关
-     */
     fun moduleDetected(): Boolean =
         everLoaded() || frameworkLabel() != null || frameworkInstalled()
 

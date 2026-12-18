@@ -136,7 +136,6 @@ fun NeoCard(
             else -> container
         }
         val miuixColors = MiuixCardDefaults.defaultColors(color = miuixColor)
-        // miuix Card 用 cornerRadius(Dp) 而不是 Shape；把调用方传的圆角等值搬过去，
         // 避免「所有卡片换成 miuix」后首页那几张 20dp 圆角卡被压回 16dp。
         val cornerRadius = (shape as? RoundedCornerShape)?.let { s ->
             with(density) { s.topStart.toPx(Size.Zero, this).toDp() }

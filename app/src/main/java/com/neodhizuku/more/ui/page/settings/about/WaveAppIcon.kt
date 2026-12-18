@@ -78,7 +78,6 @@ private const val TILT_TAU = 0.75f
  * 模拟器与部分虚拟机有加速度计但读数恒定，此时若按倾斜计算方向，结果恒为
  * 0，液面会彻底静止。窗口内跨度超过这个值就认为拿到了真实的倾斜输入。
  * 这个判定是"一次性"的：一旦为真就永久信任该传感器。否则把手机稳定握在一个
- * 角度不动时，窗口跨度会收敛回 0，判定失效，液面又会退回去自动漂移 —— 表现
  * 就是"跟着倾斜走一下，然后卡一下又倒回去"。
  */
 private const val TILT_LIVE_SPAN = 0.25f
@@ -87,8 +86,6 @@ private const val TILT_SAMPLE_WINDOW_MS = 1_200L
 
 /**
  * 没有可用倾斜输入时，自动漂移一整轮的周期（毫秒）。
- * 用正弦而不是"每隔几秒把方向取反"：正弦会连续经过零点，换向是渐变的，不会
- * 出现到点突然掉头的顿挫感。
  */
 private const val AUTO_PERIOD_MS = 11_000f
 
@@ -145,7 +142,6 @@ private fun DrawScope.drawWaves(phase: Float, layers: List<WaveLayer>) {
         val amp = layer.ampRatio * h
         val baseY = layer.baseRatio * h
         val wavelength = (w * layer.waveRatio).coerceAtLeast(1f)
-        // 长波长层用同样倍率推进相位时波峰反而跑得更快，按基准折算后
         // 波峰像素速度正比于 speedMul，与渐变平移口径一致。
         // 相位取负：phase 增大时波峰向右推进，与渐变平移、图标漂移同向。
         // phaseOffset 保持加性，只负责各层初始错开。
@@ -191,8 +187,6 @@ private class TiltHolder {
  * 流向由倾斜角度连续决定：倾斜越大流得越快，液体往低的那侧走；换向时速度按
  * 指数趋近目标，所以会先慢下来再往反方向加速，不会瞬间掉头。传感器拿不到真实
  * 读数时（模拟器、虚拟机）改用正弦自动漂移，同样是连续换向。
- * 液体分两批绘制：图标下方两不透明层构成主体，图标上方三半透明层盖在上面，
- * 图标因此夹在液体中间，而不是浮在表面。
  */
 @Composable
 fun WaveAppIcon(onTap: () -> Unit) {
@@ -303,8 +297,6 @@ fun WaveAppIcon(onTap: () -> Unit) {
         }
     }
 
-    // 按压时整块圆形变灰。系统默认的 ripple 是方块形的，所以这里关掉它，
-    // 自己叠一层灰 —— 父级已经裁成圆形，遮罩自然跟着是圆的。
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val pressGray by animateFloatAsState(

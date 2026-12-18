@@ -162,7 +162,6 @@ fun SettingsPage(windowInsets: WindowInsets) {
     }
 
     // 底栏四页之间走 Pager 翻页，其余路由照旧用 NavController。
-    // 这样首页/设置页里的入口点进去才会带着底栏，而不是跳成没有底栏的独立页。
     // 翻页瞬时对齐：animateScrollToPage 跨多页会逐页跑弹簧动画并组合
     // 中间页，四张重页面叠在一起就是「切页卡半秒」的来源。
     val settleJobBox = remember { arrayOfNulls<Job>(1) }
@@ -192,8 +191,6 @@ fun SettingsPage(windowInsets: WindowInsets) {
     val glassNavBar = themeSettings.useLiquidGlass &&
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
-    // 折射依赖 RuntimeShader（API 33 起）。低于 33 时也能开玻璃，只是没有折射，
-    // 走自绘半透明那一套——关键是不能退回实心板子。
     LaunchedEffect(glassNavBar, themeSettings.useLiquidGlass) {
         NeoLog.d(NeoLog.NAV) {
             "底栏模式 sdk=${Build.VERSION.SDK_INT} 开关=${themeSettings.useLiquidGlass} " +
@@ -201,7 +198,6 @@ fun SettingsPage(windowInsets: WindowInsets) {
         }
     }
 
-    // 折射需要真实背景：把页面内容登记成 miuix 的采样源，
     // 底栏再按同一个 backdrop 取背景做折射 / 模糊。
     // lambda 是绘制作用域、不是组合作用域，里面读不到 MaterialTheme，
     // 所以兜底底色要在外面先取好。
@@ -259,7 +255,6 @@ fun SettingsPage(windowInsets: WindowInsets) {
                         FloatingNavBar(
                             tabs = tabs,
                             selectedIndex = { pagerState.currentPage },
-                            // 连续页码：药丸逐帧跟着 Pager 走，而不是对每个整数页
                             // 单独跑一段动画（那样会在中间页顿住）
                             selectedPosition = {
                                 (pagerState.currentPage + pagerState.currentPageOffsetFraction)
@@ -291,8 +286,6 @@ fun SettingsPage(windowInsets: WindowInsets) {
                 .padding(top = padding.calculateTopPadding())
                 .then(if (glassBackdrop != null) Modifier.layerBackdrop(glassBackdrop) else Modifier)
         ) {
-            // 底栏页把底部留白交给列表自己滚（contentPadding），
-            // 容器不裁高度——裁了底栏背后就永远采不到内容，只剩一块纯色。
             val tabContentPadding = if (showNavBar) PaddingValues(bottom = bottomSpace) else PaddingValues(0.dp)
 
             if (themeSettings.backgroundImageSet || gaussianBlur) {
@@ -543,7 +536,6 @@ fun SettingsPage(windowInsets: WindowInsets) {
             }
             }
 
-            // 侧栏叠在内容之上，而不是和 NavHost 并列放进 Row。
             // 并列时 Pager 被 weight(1f) 钳在受限宽度里，每次翻页都要重测整条
             // 布局；叠层则让 Pager 保持 fillMaxSize，测量路径与手机端完全一致。
             if (railVisible) {

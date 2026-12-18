@@ -36,7 +36,6 @@ private val DarkColorScheme = darkColorScheme(
 /**
  * 把任意深色配色压成 AMOLED 纯黑。
  * 大面积（background / surface / surfaceDim / surfaceContainerLowest）压到纯黑，
- * 其余容器只保留极细微的递增差异——完全抹平会让卡片和内容分不出来，
  * 但这些差值小到在 OLED 上几乎不发光，仍是省电的。
  * surfaceTint 一并压黑：Material3 用它在深色下做 elevation 混色，
  * 留着主色会让每张卡片都浮出一层深紫，纯黑就毁了。
@@ -74,12 +73,6 @@ private val LightColorScheme = lightColorScheme(
     */
 )
 
-/**
- * DhizukuTheme
- * (themeSettings, content)
- * 按主题设置选择配色，支持 AMOLED 纯黑
- * 传 null 时使用默认配色
- */
 @Composable
 fun DhizukuTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -140,13 +133,10 @@ fun DhizukuTheme(
     }
 
     // 设了自定义背景图时把各层底色设为半透明，让底下的图透上来。
-    // 卡片、列表、对话框都用这几个颜色，改在主题层就能一次生效。
     val finalScheme =
         if (settings?.backgroundImageSet == true) translucentScheme(colorScheme)
         else colorScheme
 
-    // miuix 引擎不再改写 MaterialTheme 的配色：组件库自己有 MiuixTheme，
-    // 主色从当前配色注入那里即可，避免切引擎强制变蓝。
     val engineScheme = finalScheme
     val engineTypography = if (uiEngine == UiEngine.MIUIX) miuixTypography(Typography)
     else Typography

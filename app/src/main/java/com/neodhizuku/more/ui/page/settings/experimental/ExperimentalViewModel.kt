@@ -17,8 +17,6 @@ import org.koin.core.component.inject
 
 /**
  * 实验性功能。
- * 与设置里其它开关的区别：这些是**未经验证的修复**，默认全部关闭。
- * 关闭时走原有逻辑，开启后才走修复后的分支 —— 两套逻辑并存，
  * 出问题时可以一键退回对照。
  */
 class ExperimentalViewModel : ViewModel(), KoinComponent {
@@ -60,6 +58,11 @@ class ExperimentalViewModel : ViewModel(), KoinComponent {
                 state = state.copy(allowUnauthorizedOnce = it)
             }
         }
+        viewModelScope.launch(Dispatchers.IO) {
+            settingsRepo.flowExperimentalTransparentPermissionSheet().collect {
+                state = state.copy(transparentPermissionSheet = it)
+            }
+        }
     }
 
     fun requestToggle(feature: ExperimentalFeature, enabled: Boolean) {
@@ -98,6 +101,9 @@ class ExperimentalViewModel : ViewModel(), KoinComponent {
 
                 ExperimentalFeature.AllowUnauthorizedOnce ->
                     settingsRepo.isExperimentalAllowUnauthorizedOnce = enabled
+
+                ExperimentalFeature.TransparentPermissionSheet ->
+                    settingsRepo.isExperimentalTransparentPermissionSheet = enabled
             }
         }
     }
@@ -118,7 +124,10 @@ enum class ExperimentalFeature {
     StrictWhitelist,
 
     /** 允许未授权应用识别后单次执行 */
-    AllowUnauthorizedOnce
+    AllowUnauthorizedOnce,
+
+    /** 授权弹窗底色半透明 */
+    TransparentPermissionSheet
 }
 
 data class ExperimentalViewState(
@@ -131,5 +140,7 @@ data class ExperimentalViewState(
     /** 使用更严格的白名单校验，默认关闭 */
     val strictWhitelist: Boolean = false,
     /** 允许未授权应用识别后单次执行，默认关闭 */
-    val allowUnauthorizedOnce: Boolean = false
+    val allowUnauthorizedOnce: Boolean = false,
+    /** 授权弹窗底色半透明，默认关闭 */
+    val transparentPermissionSheet: Boolean = false
 )

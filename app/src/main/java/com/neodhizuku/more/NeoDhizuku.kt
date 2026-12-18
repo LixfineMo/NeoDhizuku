@@ -186,7 +186,6 @@ object NeoDhizuku {
 
     /**
      * 调试日志总开关。
-     * 打开后 `NeoDhizuku.DebugLog` 为真，NeoLog 才会输出。
      * 建议排查问题时打开：
      *   adb logcat -s NeoDhizuku:V
      * 发布版本可置为 false。

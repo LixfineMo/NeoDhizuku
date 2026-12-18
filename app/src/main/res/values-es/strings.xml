@@ -841,4 +841,10 @@
     <string name="oss_licenses_used_by">Utilizado por: %1$s</string>
     <string name="oss_licenses_count">%1$d componentes</string>
     <string name="oss_licenses_empty">No hay componentes coincidentes</string>
+    <string name="experimental_transparent_permission_sheet">Hoja de permisos transparente</string>
+    <string name="experimental_transparent_permission_sheet_desc">Al activarla, el fondo de las hojas de permisos y ejecución única es semitransparente; al desactivarla, color del tema opaco</string>
+    <string name="app_management_more_options">Más opciones</string>
+    <string name="app_management_show_declared">Mostrar todas las apps que declaran el uso de la API</string>
+    <string name="app_detail_delete_authorization">Eliminar autorización</string>
+    <string name="app_detail_delete_authorization_confirm">¿Eliminar el registro de autorización de esta app? No afecta a «Mostrar siempre como activado».</string>
 </resources>

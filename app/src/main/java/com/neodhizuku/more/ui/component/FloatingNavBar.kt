@@ -126,10 +126,7 @@ enum class NavDestination(
 }
 
 /**
- * 悬浮底栏：整条是胶囊形玻璃，选中项由一个**完整包住图标和文字**的药丸指示。
- * 药丸里放的是**整条页签**，按药丸自身的位移反向平移，因此药丸里的每一项
  * 与底栏里同一项逐像素对齐；底栏那一份按「被药丸覆盖的比例」连续淡出，
- * 两者叠加的总墨量恒定，拖动/翻页途中不会出现空位或重影。
  * 药丸表面先铺一层不透明的容器色再叠主色，底栏内容不会从玻璃里透出来。
  * 手势：在底栏任意位置按下即预览，横向拖动连续跟手，松手落到最近的一页。
  * 位移与缩放全部走 `offset {}` / `graphicsLayer {}` 延迟读取，拖动中不产生重组。
@@ -171,7 +168,6 @@ fun FloatingNavBar(
         }
     }
 
-    // 初值取当前页而不是写死 0：底栏进入二级页面时会被整块移出组合，
     // 返回后 remember 重建，写死 0 会让药丸停在第一页。
     val drag = remember(scope, count) {
         NavBarDragState(
@@ -224,7 +220,6 @@ fun FloatingNavBar(
             }
     }
 
-    // 手势回调依赖会变的量，依赖变化时重装即可
     LaunchedEffect(drag, tabWidthPx, isLtr, count, tabs) {
         drag.onPress = { position ->
             // 页面瞬时切换，药丸由 Pager 位置驱动。
@@ -397,8 +392,6 @@ fun FloatingNavBar(
                         .matchParentSize()
                         .graphicsLayer {
                             val pressScale = 1f + PILL_PRESS_SCALE * drag.press.value
-                            // 速度驱动的挤压拉伸：移动越快横向拉得越长、纵向压得越扁，
-                            // 停下瞬间回弹 —— 就是药丸左右移动时那点「果冻感」。
                             val v = (drag.velocity.value * PILL_VELOCITY_GAIN).coerceIn(-0.2f, 0.2f)
                             scaleX = pressScale / (1f - v * 0.75f)
                             scaleY = pressScale * (1f - v * 0.25f)

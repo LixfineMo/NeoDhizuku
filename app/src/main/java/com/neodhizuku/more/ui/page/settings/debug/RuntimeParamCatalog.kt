@@ -43,7 +43,6 @@ data class ParamGroup(
 
 /**
  * 「实时参数修改」的数据源。
- * 收录所有**运行时可写**的变量：设置仓库的全部属性、服务运行态、
  * 身份状态、更新检查状态、选点缓存、token 表与事务码缓存。
  * 编译期常量（NeoDhizuku.FixXxx 等）无法在运行时改写，统一放到
  * 「详细运行信息」里展出，不在这里伪装成可改项。
@@ -151,7 +150,8 @@ object RuntimeParamCatalog : KoinComponent {
                 str("biometricScopes", { settingsRepo.biometricScopes }, { settingsRepo.biometricScopes = it }, "comma separated: open,grant,wipe,modify"),
                 str("biometricOnceMode", { settingsRepo.biometricOnceMode }, { settingsRepo.biometricOnceMode = it }, "disabled / unauthorized / always"),
                 bool("isBiometricOnceWriteOnly", { settingsRepo.isBiometricOnceWriteOnly }, { settingsRepo.isBiometricOnceWriteOnly = it }, "true = verify writes only"),
-                bool("isExperimentalAllowUnauthorizedOnce", { settingsRepo.isExperimentalAllowUnauthorizedOnce }, { settingsRepo.isExperimentalAllowUnauthorizedOnce = it })
+                bool("isExperimentalAllowUnauthorizedOnce", { settingsRepo.isExperimentalAllowUnauthorizedOnce }, { settingsRepo.isExperimentalAllowUnauthorizedOnce = it }),
+                bool("isExperimentalTransparentPermissionSheet", { settingsRepo.isExperimentalTransparentPermissionSheet }, { settingsRepo.isExperimentalTransparentPermissionSheet = it }, "true = translucent permission sheet")
             )
         ),
         ParamGroup(

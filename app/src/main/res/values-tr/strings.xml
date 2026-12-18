@@ -886,4 +886,10 @@
     <string name="oss_licenses_used_by">Kullanan: %1$s</string>
     <string name="oss_licenses_count">%1$d bileşen</string>
     <string name="oss_licenses_empty">Eşleşen bileşen yok</string>
+    <string name="experimental_transparent_permission_sheet">Şeffaf izin sayfası</string>
+    <string name="experimental_transparent_permission_sheet_desc">Açıkken izin ve tek seferlik yürütme sayfalarının arka planı yarı saydam olur; kapalıyken opak tema rengi kullanılır</string>
+    <string name="app_management_more_options">Diğer seçenekler</string>
+    <string name="app_management_show_declared">API kullanımını bildiren tüm uygulamaları göster</string>
+    <string name="app_detail_delete_authorization">Yetkilendirmeyi sil</string>
+    <string name="app_detail_delete_authorization_confirm">Bu uygulamanın yetkilendirme kaydı silinsin mi? «Her zaman etkin göster» etkilenmez.</string>
 </resources>

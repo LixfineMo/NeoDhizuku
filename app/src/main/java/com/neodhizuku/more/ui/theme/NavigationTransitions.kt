@@ -60,7 +60,6 @@ private fun originalMotion(dir: Int): NavMotion {
  * miuix：MIUI 的整页推入。新页整幅滑入，下层只左移 1/4、微缩，保持接近不透明；
  * 返回时上层整幅右移 + 缩小 + 淡出，下层反向归位。
  * 淡出只做很浅的渐变：下层一旦明显变暗，底栏从页面层 drawBackdrop 取到的就是暗场，
- * vibrancy 再拉浓就成了「突然一块黑」而不是渐变。
  * 这条 popExit 同时也是预见式返回的预览动画，跟随手势进度逐帧定位。
  */
 private fun miuixMotion(dir: Int): NavMotion {

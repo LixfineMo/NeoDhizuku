@@ -75,8 +75,6 @@ private const val FOLLOW_ENTER_TOLERANCE = 0.06f
  * 宽屏（平板 / 横屏）下替代底部悬浮底栏的竖排导航栏。
  * 与 [FloatingNavBar] 是同一套机制：同一个 [NavDestination] 列表、同一个
  * [NavBarDragState]（只把拖动轴从 X 换成 Y）、同一个 Pager 连续页码驱动。
- * 因此长按预览、纵向拖动跟手、松手落页、点击逐帧跟随这些行为与手机端完全一致。
- * 手势挂在「胶囊 + 药丸 + 页签」的共同父节点上，确保点击与长按拖动都能收到事件。
  * 胶囊本体与卡片共用同一份背景采样源：有背景图时同样是模糊玻璃，
  * 只是压一层中性黑让四周比卡片略深；没有背景图时退回纯色，零额外开销。
  * 位置与形变一律走 `offset {}` / `graphicsLayer {}` 延迟读取快照状态。
@@ -86,15 +84,10 @@ private const val FOLLOW_ENTER_TOLERANCE = 0.06f
 fun SideNavRail(
     tabs: List<NavDestination>,
     selectedIndex: () -> Int,
-    /** 连续页码（含小数），逐帧跟随 Pager，而不是对每个整数页重启动画。 */
     selectedPosition: () -> Float = { selectedIndex().toFloat() },
     onNavigate: (String) -> Unit,
     /** 拖动松手后让 Pager 立即对齐到落点。 */
     onSettleTab: ((Int) -> Unit)? = null,
-    /**
-     * 是否显示悬浮胶囊与选中药丸。关闭时导航条贴屏幕边缘铺满高度，
-     * 只靠图标 / 文字颜色区分当前页 —— 对应主题页「平板模式仍然显示药丸」。
-     */
     showPill: Boolean = true,
     modifier: Modifier = Modifier
 ) {
@@ -287,8 +280,6 @@ fun SideNavRail(
             .width(RailWidth),
         contentAlignment = Alignment.Center
     ) {
-        // 手势必须挂在三者的共同父节点：胶囊、药丸、页签都是它的子节点，
-        // 命中测试沿父链下传，点在哪一层都能收到 down/move/up。
         Box(
             modifier = Modifier
                 .width(RailWidth)
@@ -425,7 +416,6 @@ private fun PlainSideNavRail(
                 blur(radiusPx, radiusPx)
             },
             onDrawSurface = {
-                // 贴边条比卡片略深一点即可，压太厚就成了一块灰板。
                 drawRect(Color.Black.copy(alpha = 0.05f))
             }
         )

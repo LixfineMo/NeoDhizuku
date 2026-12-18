@@ -186,6 +186,9 @@ class SettingsRepoImpl : SettingsRepo, KoinComponent {
     override fun flowExperimentalAllowUnauthorizedOnce(): Flow<Boolean> =
         prefs.asFlow("exp_allow_unauthorized_once", false)
 
+    override fun flowExperimentalTransparentPermissionSheet(): Flow<Boolean> =
+        prefs.asFlow("exp_transparent_permission_sheet", false)
+
     override fun flowUpdateAllowPreRelease(): Flow<Boolean> =
         prefs.asFlow("update_allow_pre_release", false)
 
@@ -338,6 +341,12 @@ class SettingsRepoImpl : SettingsRepo, KoinComponent {
         get() = prefs.getBoolean("exp_allow_unauthorized_once", false)
         set(value) = prefs.edit(true) {
             putBoolean("exp_allow_unauthorized_once", value)
+        }
+
+    override var isExperimentalTransparentPermissionSheet: Boolean
+        get() = prefs.getBoolean("exp_transparent_permission_sheet", false)
+        set(value) = prefs.edit(true) {
+            putBoolean("exp_transparent_permission_sheet", value)
         }
 
 }

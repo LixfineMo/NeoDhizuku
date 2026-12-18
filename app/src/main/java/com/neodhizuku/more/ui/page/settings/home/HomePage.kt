@@ -249,7 +249,6 @@ fun HomePage(
                         }
                     }
 
-                    // 激活入口按"是否已是所有者"而不是"是否可用"来分流。
                     // 仅设备管理员时 isActive 为 true，但那不是真正的所有者：
                     // 用 isActive 判断会立刻把 Shizuku / ADB 两条升级路径藏掉，
                     // 只留下"通过其他实现转移"这一条在设备管理员下根本走不通的入口。
@@ -385,7 +384,6 @@ private fun TopBarActions(navController: NavController) {
     }
 
     // 服务启停入口只在已激活时提供。
-    // 未激活时服务本来就不该运行，若照常显示按钮，会落到"服务未运行"分支
     // 展示重启图标；此时点击会去 startForegroundService，而守护服务在未成为
     // 所有者时的启动路径会抛异常导致崩溃。
     // 判据用 isActive 而非 isOwner：仅设备管理员时服务同样可以运行，
@@ -454,7 +452,6 @@ private fun TopBarActions(navController: NavController) {
                 shutdownDialogShow = false
                 if (NeoDhizuku.on(NeoDhizuku.FixShutdownAction)) {
                     // 只停服务，不动 API 开关：改了 isDhizukuEnabled 会让首页
-                    // 显示「已激活」却把第三方全部拒掉，表现为「识别不到服务」。
                     // 服务是 START_STICKY，因此同时写入"用户已停止"标记，
                     // 系统重建时 DaemonService 会自行再停一次。
                     val appContext = context.applicationContext
@@ -808,7 +805,6 @@ private fun MiuixStatusCard(modifier: Modifier = Modifier, onClick: () -> Unit) 
         }
     }
     val dark = isSystemInDarkTheme()
-    // 夜间用深绿而不是组件库的黑色：保留激活态的绿色识别度。
     val cardColor = if (dark) Color(0xFF1A3825) else Color(0xFFE8F8EC)
     val titleColor = if (dark) Color(0xFFE8F2EA) else Color(0xFF111318)
     val subColor = if (dark) Color(0xFFB7C7BC) else Color(0xFF4A4F58)
@@ -871,12 +867,6 @@ private fun MiuixStatusCard(modifier: Modifier = Modifier, onClick: () -> Unit) 
     }
 }
 
-/**
- * MiuixStatCard
- * (modifier, label, value, stopped)
- * 渲染 miuix 引擎的运行状态卡片
- * stopped 时使用普通卡片底色，仅以文字区分状态
- */
 @Composable
 private fun MiuixStatCard(
     modifier: Modifier = Modifier,
@@ -1396,9 +1386,7 @@ private fun LazyItemScope.DeactivateWidget(verticalPadding: Dp) {
     }
 
     // 仅设备管理员（没有所有者身份）时，"取消激活"要移除的是设备管理员，
-    // 而不是所有者。
     // clearProfileOwner / clearDeviceOwnerApp 只对所有者有效，在设备管理员
-    // 下调用必然抛异常，界面上就表现为一直提示"移除所有者失败"。
     val adminOnly = !DhizukuState.state.isOwner && DhizukuState.state.isDeviceAdmin
 
     CardWidget(
@@ -1429,7 +1417,6 @@ private fun LazyItemScope.DeactivateWidget(verticalPadding: Dp) {
                 // 成败不能只看"有没有抛异常"。
                 // 移除所有者是系统侧的多步操作（清 owner 标记 → 撤销 admin → 通知各用户），
                 // 权限由别的实现（Shizuku / 其他 Dhizuku 实现）写入时尤其常见：
-                // 前几步已生效、后续步骤抛异常时，会表现为「提示失败、实际已经成功」。
                 // 因此每一步各自吞掉异常，最后重新查询系统，用真实身份是否消失来判定。
                 val thrown = ArrayList<String>()
 

@@ -13,7 +13,9 @@ data class AppManagementViewState(
     val loading: Boolean = true,
     val data: List<AppManagementViewData> = emptyList(),
     /** 当前选中的标签 */
-    val tab: AppTab = AppTab.Authorized
+    val tab: AppTab = AppTab.Authorized,
+    /** 列出所有声明使用 API 的应用，含未入库的 */
+    val showDeclared: Boolean = false
 )
 
 /**

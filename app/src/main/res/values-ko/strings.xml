@@ -841,4 +841,10 @@
     <string name="oss_licenses_used_by">사용자: %1$s</string>
     <string name="oss_licenses_count">%1$d개 구성 요소</string>
     <string name="oss_licenses_empty">일치하는 구성 요소가 없습니다</string>
+    <string name="experimental_transparent_permission_sheet">권한 창 투명</string>
+    <string name="experimental_transparent_permission_sheet_desc">켜면 권한 및 단일 실행 창 배경이 반투명해지고, 끄면 불투명한 테마 색을 사용합니다</string>
+    <string name="app_management_more_options">추가 옵션</string>
+    <string name="app_management_show_declared">API 사용을 선언한 모든 앱 표시</string>
+    <string name="app_detail_delete_authorization">권한 삭제</string>
+    <string name="app_detail_delete_authorization_confirm">이 앱의 권한 기록을 삭제할까요? «항상 활성화로 표시»에는 영향을 주지 않습니다.</string>
 </resources>

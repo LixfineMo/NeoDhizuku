@@ -23,8 +23,6 @@ class DaemonReceiver : BroadcastReceiver() {
             // 刷新 Dhizuku 的状态
             DhizukuState.sync(ctx)
 
-            // 关键：在这里同步把守护服务拉起来，不能只依赖 sync() 的异步副作用。
-            // sync() 的副作用（含 autoDaemonService）跑在 IO 协程上，
             // 开机场景下协程可能还没轮到执行，进程就已经被回收，
             // 表现就是"开机后服务没起来"。
             // BOOT_COMPLETED / LOCKED_BOOT_COMPLETED 属于前台服务后台启动的豁免场景，

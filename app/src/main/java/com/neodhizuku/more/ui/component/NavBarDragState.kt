@@ -24,7 +24,6 @@ internal enum class DragAxis { X, Y }
 
 /**
  * 底栏的「按住拖动」手势状态。
- * 手指按下只记录按压态，**不提前把药丸挪走**：点击的位移交给 Pager 的
  * 翻页动画，药丸逐帧跟随它的连续位置，两者始终同步。
  * 真正拖动时药丸才连续跟手，松手落到最近的一页并回调。
  * 所有动画值都是快照状态，读取一律放在 `offset {}` / `graphicsLayer {}` /
@@ -66,8 +65,6 @@ internal class NavBarDragState(
 
     /**
      * 药丸横向移动速度的衰减值（单位：页/秒）。
-     * 每次拖动打一个瞬时值进去，随后自动衰减回 0 —— 移动越快这个值越大，
-     * 药丸就被压得越扁、拉得越长，停下的瞬间回弹，即「果冻感」。
      */
     val velocity = Animatable(0f, 0.001f)
 
@@ -145,8 +142,6 @@ internal class NavBarDragState(
     /**
      * 点击后药丸自己滑向目标页，与 Pager 的翻页动画同时启动、规格一致。
      * 这是兜底驱动源：若 Pager 逐帧回传位置，[followToSync] 会在下一帧接管并
-     * 把这段弹簧取消（Animatable.snapTo 会停掉正在跑的动画），两者不会打架；
-     * 若 Pager 不逐帧回传，这段弹簧就是唯一的驱动源，药丸照样走到目标页。
      */
     fun glideTo(target: Float, stiffness: Float = 200f) {
         val v = target.coerceIn(valueRange)

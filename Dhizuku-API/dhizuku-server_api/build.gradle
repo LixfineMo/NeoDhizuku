@@ -10,19 +10,10 @@ if (publishingFile.exists()) {
     publishingProps.load(publishingFile.newInputStream())
 }
 
-// NeoDhizuku 修复：publishing / signing 原本是无条件配置的。
-// 本模块被主仓以 composite build 引入时（或本地 clone 缺少 keystore），
-// publishingFile 不存在会让 group / artifactId 为 null，
-// MavenPublication 在配置阶段即失败 → Gradle 同步报 "Multiple build operations failed"。
-// 改为仅在存在发布配置时才注册；有 keystore 时行为与原来完全一致。
+// 缺少 keystore 发布配置时跳过 publishing / signing 注册。
 def canPublish = publishingFile.exists()
 
-// NeoDhizuku：MIN_SDK / TARGET_SDK / API_VERSION / SERVER_API_VERSION
-// 原本定义在 Dhizuku-API 仓库根 build.gradle 的 ext {} 中。
-// 本模块被主仓以 subproject 方式引入时，那份根 build.gradle 不再参与构建，
-// 直接引用会报 "Could not get unknown property"。这里做兼容回退：
-//   - 独立构建 Dhizuku-API 时：读到 ext 里的值；
-//   - 作为主仓 subproject 时：用下面的默认值（与主仓 app 保持一致）。
+// MIN_SDK / TARGET_SDK / API_VERSION / SERVER_API_VERSION
 def minSdkVersion = project.hasProperty('MIN_SDK') ? (MIN_SDK as int) : 26
 def targetSdkVersion = project.hasProperty('TARGET_SDK') ? (TARGET_SDK as int) : 37
 def apiVersion = project.hasProperty('API_VERSION') ? (API_VERSION as String) : '2.6.0'

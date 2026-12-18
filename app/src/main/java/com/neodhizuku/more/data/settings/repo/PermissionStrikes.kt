@@ -7,7 +7,6 @@ import java.io.File
 /**
  * 授权请求「弹了但没人管」的连击计数。
  * 规则：同一个应用连续 [LIMIT] 次弹窗都因倒计时结束而默认拒绝（用户一次都没表态），
- * 第 LIMIT+1 次弹窗升级为「黑名单倒计时」—— 倒计时结束时直接拉黑，
  * 之后该应用不会反复打扰用户。
  * 用户只要做过一次明确选择（同意 / 拒绝 / 加入黑名单），连击清零。
  * 为什么不放 Room：这只是一份与授权记录正交的计数，加列要动数据库版本与迁移；
@@ -60,7 +59,6 @@ class PermissionStrikes(private val dir: File) {
     companion object {
         private const val FILE_NAME = "permission_strikes.json"
 
-        /** 连击上限：达到后下一次弹窗即为「黑名单倒计时」 */
         const val LIMIT = 5
     }
 }

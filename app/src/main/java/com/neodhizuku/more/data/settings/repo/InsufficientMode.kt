@@ -1,11 +1,5 @@
 package com.neodhizuku.more.data.settings.repo
 
-/**
- * InsufficientMode
- * ()
- * 当前身份等级不足以执行某项操作时的回应方式
- * 与 [DenyMode] 的触发场景互斥；无论哪种回应，操作意图均记入调用日志
- */
 enum class InsufficientMode {
     /**
      * 返回失败。

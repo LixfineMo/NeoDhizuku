@@ -74,7 +74,6 @@ class SettingsActivity : FragmentActivity(), KoinComponent {
     private val batteryPromptShownKey = "battery_optimization_prompted"
 
     // 语言必须在界面建立前套上，切换后才不用等下次冷启动。
-    // 放在这里而不是 onCreate 里创建 Context，是因为 attachBaseContext
     // 是唯一早于资源加载的时机。
     override fun attachBaseContext(newBase: android.content.Context) {
         super.attachBaseContext(

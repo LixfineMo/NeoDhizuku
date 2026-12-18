@@ -13,7 +13,6 @@ public class DhizukuVariables {
     /**
      * NeoDhizuku 总开关（client api 侧）。
      * 应用层 com.rosan.dhizuku.NeoDhizuku.UseNeoDhizuku 会在 App.onCreate 中同步到这里。
-     * 置为 false 时，客户端所有改动点回退到改造前的原始行为。
      */
     public static boolean UseNeoDhizuku = true;
 

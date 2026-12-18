@@ -8,10 +8,7 @@ import java.util.concurrent.ConcurrentHashMap
  * 服务端 Provider 收到后按 uid / 包名登记。界面据此渲染：
  * - 读不到版本号（原版 Dhizuku-API）→ Legacy
  * - 读得到 → Modern，并显示 API 版本（API 1 / API 2）
- * 只登记在内存里，是有意为之：这是"当前这条连接是什么版本"的运行时信息，
  * 客户端每次 init() 都会重新上报，服务端进程重启后客户端也必须重新 init，
- * 因此没有持久化到磁盘的必要，落盘反而会在应用卸载重装后留下脏数据。
- * 字段由调用方自行填写，属于**声明**而非**凭据**——服务端不会据此放宽
  * 任何身份判定，调用方身份一律以 Binder.getCallingUid() 为准。
  */
 object ClientApiVersion {

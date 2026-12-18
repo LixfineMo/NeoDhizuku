@@ -841,4 +841,10 @@
     <string name="oss_licenses_used_by">Verwendet von: %1$s</string>
     <string name="oss_licenses_count">%1$d Komponenten</string>
     <string name="oss_licenses_empty">Keine passenden Komponenten</string>
+    <string name="experimental_transparent_permission_sheet">Transparentes Berechtigungsfenster</string>
+    <string name="experimental_transparent_permission_sheet_desc">Eingeschaltet ist der Hintergrund der Berechtigungs- und Einmalausführungsblätter halbtransparent, ausgeschaltet deckende Themenfarbe</string>
+    <string name="app_management_more_options">Weitere Optionen</string>
+    <string name="app_management_show_declared">Alle Apps mit deklarierter API-Nutzung anzeigen</string>
+    <string name="app_detail_delete_authorization">Autorisierung löschen</string>
+    <string name="app_detail_delete_authorization_confirm">Autorisierungseintrag dieser App löschen? «Immer als aktiviert anzeigen» bleibt unverändert.</string>
 </resources>

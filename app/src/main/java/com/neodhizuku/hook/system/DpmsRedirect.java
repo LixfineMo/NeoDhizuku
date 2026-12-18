@@ -19,12 +19,6 @@ import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers;
 
-/**
- * DpmsRedirect
- * ()
- * 接管 IDevicePolicyManager$Stub.onTransact 的设备策略事务
- * 判定类事务伪造 reply，其余转发给管理器执行器；未授权应用走系统原逻辑
- */
 public final class DpmsRedirect {
 
     private static final String DESCRIPTOR = "android.app.admin.IDevicePolicyManager";
@@ -262,7 +256,6 @@ public final class DpmsRedirect {
     /**
      * system_server 内按 uid 反查包名。判定伪造要返回「调用方自己的
      * ComponentName」，没有授权记录时只能靠这里拿到真实包名。
-     * 两条路都走系统内部接口，不需要应用进程参与。
      */
     private static String pkgForUid(int uid) {
         try {

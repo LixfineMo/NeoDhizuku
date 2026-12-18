@@ -5,8 +5,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * 非 SDK 接口豁免的一次性入口。
  * 项目里有四处各自调用 `HiddenApiBypass.addHiddenApiExemptions("")`
- * （App、reflect_module、DpmApiCatalog、OwnerTransferGuard）。豁免是**进程级
- * 全局生效**的，调一次就够；重复调用会在 logcat 打印：
  * ```
  * VMRuntime.setHiddenApiExemptions() was called more than once.
  * In a future Android release that will either be no-op or throw an exception.

@@ -182,7 +182,6 @@ public abstract class DhizukuService extends IDhizuku.Stub {
     /**
      * D-01 加固：服务端发起的授权请求（事务码 17）。
      *
-     * 说明：真正的 token 签发由 app 模块的 MyDhizukuService.onTransact() 拦截完成
      * （原因见 com.rosan.dhizuku.server.RequestPermissionToken 的注释：
      *  app 可能在 Maven 模式下编译，不能依赖本模块新增的类）。
      * 这里只作为 AIDL 接口的默认实现存在，保证接口完整性；
