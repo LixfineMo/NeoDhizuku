@@ -1,4 +1,4 @@
 [submodule "Dhizuku-API"]
 	path = Dhizuku-API
-	url = git@github.com:LixfineMo/NeoDhizuku-API.git
+	url = https://github.com/LixfineMo/NeoDhizuku-API.git
 	branch = main
