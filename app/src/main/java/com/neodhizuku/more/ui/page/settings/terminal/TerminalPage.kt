@@ -1,5 +1,6 @@
 package com.neodhizuku.more.ui.page.settings.terminal
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -15,12 +17,15 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.twotone.MoreVert
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -38,6 +43,8 @@ import androidx.navigation.NavController
 import com.neodhizuku.more.R
 import com.neodhizuku.more.data.common.util.ShizukuShell
 import com.neodhizuku.more.dish.DishEngine
+import com.neodhizuku.more.dish.DishPrefs
+import com.neodhizuku.more.security.rememberAuthGate
 import com.neodhizuku.more.ui.component.NeoCard
 import com.neodhizuku.more.ui.component.NeoDropdownItem
 import com.neodhizuku.more.ui.component.NeoDropdownMenu
@@ -71,10 +78,16 @@ fun TerminalPage(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val authGate = rememberAuthGate()
     var input by remember { mutableStateOf("") }
     var log by remember { mutableStateOf("") }
     var running by remember { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }
+    var hintExpanded by remember { mutableStateOf(true) }
+    var settingsExpanded by remember { mutableStateOf(false) }
+    var dangerous by remember { mutableStateOf(DishPrefs.dangerousEnabled) }
+    var showLabel by remember { mutableStateOf(DishPrefs.showLabel) }
+    var unlimited by remember { mutableStateOf(DishPrefs.unlimitedRequests) }
 
     val execute: () -> Unit = {
         val line = input.trim()
@@ -154,7 +167,8 @@ fun TerminalPage(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp),
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             NeoCard(modifier = Modifier.fillMaxWidth()) {
@@ -164,15 +178,18 @@ fun TerminalPage(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Text(
-                        text = stringResource(R.string.terminal_title),
-                        style = MaterialTheme.typography.titleMedium
+                    ExpandHeader(
+                        title = stringResource(R.string.terminal_hint_header),
+                        expanded = hintExpanded,
+                        onToggle = { hintExpanded = !hintExpanded }
                     )
-                    Text(
-                        text = stringResource(R.string.terminal_page_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    if (hintExpanded) {
+                        Text(
+                            text = stringResource(R.string.terminal_page_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
 
@@ -205,7 +222,7 @@ fun TerminalPage(
             NeoCard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
+                    .height(240.dp)
             ) {
                 Box(
                     modifier = Modifier
@@ -224,6 +241,88 @@ fun TerminalPage(
                     }
                 }
             }
+
+            NeoCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    ExpandHeader(
+                        title = stringResource(R.string.terminal_settings_header),
+                        expanded = settingsExpanded,
+                        onToggle = { settingsExpanded = !settingsExpanded }
+                    )
+                    if (settingsExpanded) {
+                        DishSwitch(
+                            label = stringResource(R.string.dish_dangerous_switch),
+                            checked = dangerous,
+                            onCheckedChange = { value ->
+                                authGate.confirm {
+                                    DishPrefs.dangerousEnabled = value
+                                    dangerous = value
+                                }
+                            }
+                        )
+                        DishSwitch(
+                            label = stringResource(R.string.dish_show_label_switch),
+                            checked = showLabel,
+                            onCheckedChange = {
+                                DishPrefs.showLabel = it
+                                showLabel = it
+                            }
+                        )
+                        DishSwitch(
+                            label = stringResource(R.string.dish_unlimited_queue_switch),
+                            checked = unlimited,
+                            onCheckedChange = {
+                                DishPrefs.unlimitedRequests = it
+                                unlimited = it
+                            }
+                        )
+                    }
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun ExpandHeader(
+    title: String,
+    expanded: Boolean,
+    onToggle: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onToggle),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text = title, style = MaterialTheme.typography.titleMedium)
+        Icon(
+            imageVector = if (expanded) Icons.Filled.KeyboardArrowUp
+            else Icons.Filled.KeyboardArrowDown,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun DishSwitch(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text = label, style = MaterialTheme.typography.bodyMedium)
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }

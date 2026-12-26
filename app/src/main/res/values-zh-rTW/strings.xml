@@ -999,4 +999,6 @@
     <string name="dish_export_last">最近匯出結果</string>
     <string name="debug_export_diag_title">匯出診斷</string>
     <string name="debug_export_diag_empty">暫無匯出失敗紀錄</string>
+    <string name="terminal_hint_header">說明</string>
+    <string name="terminal_settings_header">設定</string>
 </resources>

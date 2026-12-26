@@ -49,6 +49,7 @@ import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -148,7 +149,7 @@ fun ThemePage(
         ) {
             // KSU 风格静态模拟预览：不交互，只随主题色 / 深浅色 / 引擎变化
             item("preview") {
-                ThemePreview(settings = settings, miuix = miuix)
+                ThemePreview(miuix = miuix)
             }
 
             item("appearance_title") {
@@ -410,7 +411,7 @@ fun ThemePage(
                             modifier = Modifier.padding(horizontal = 16.dp),
                             color = MaterialTheme.colorScheme.outlineVariant
                         )
-                        // 液态玻璃收在悬浮底栏下方：底栏关闭或 M3 引擎时永久灰色不可开启
+                        // 液态玻璃同属悬浮底栏板块：底栏关闭或 M3 引擎时永久灰色不可开启
                         val glassEnabled = settings.floatingNavBar && miuix
                         ThemeSwitch(
                             title = stringResource(R.string.theme_liquid_glass),
@@ -545,12 +546,13 @@ fun ThemePage(
     }
 }
 
-/** KSU 风格静态模拟预览：标题、主色块、几行占位条、底部四格药丸。 */
+/** 模拟预览：不交互，只随主题色 / 深浅色 / 引擎变化。 */
 @Composable
-private fun ThemePreview(settings: ThemeSettings, miuix: Boolean) {
+private fun ThemePreview(miuix: Boolean) {
     val primary = MaterialTheme.colorScheme.primary
     val surface = MaterialTheme.colorScheme.surfaceContainerLow
     val label = MaterialTheme.colorScheme.onSurfaceVariant
+    val frameShape = RoundedCornerShape(if (miuix) 28.dp else 20.dp)
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -558,9 +560,11 @@ private fun ThemePreview(settings: ThemeSettings, miuix: Boolean) {
         contentAlignment = Alignment.Center
     ) {
         Surface(
-            shape = RoundedCornerShape(24.dp),
+            shape = frameShape,
             color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.width(190.dp)
+            modifier = Modifier
+                .width(190.dp)
+                .clip(frameShape)
         ) {
             Column(
                 modifier = Modifier.padding(14.dp),
@@ -571,47 +575,140 @@ private fun ThemePreview(settings: ThemeSettings, miuix: Boolean) {
                     style = MaterialTheme.typography.bodySmall,
                     color = label
                 )
-                Surface(
-                    shape = RoundedCornerShape(if (miuix) 16.dp else 8.dp),
-                    color = surface,
-                    modifier = Modifier.fillMaxWidth()
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Box(
+                    if (miuix) {
+                        // 授权卡片铺满上方；原本 M3 右侧的两行改为下方两张卡
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = primary.copy(alpha = 0.35f),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(52.dp)
+                        ) {
+                            Row(
                                 modifier = Modifier
-                                    .size(52.dp)
-                                    .background(primary.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
-                            )
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    .fillMaxSize()
+                                    .padding(horizontal = 12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(24.dp)
+                                        .background(
+                                            MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
+                                            RoundedCornerShape(6.dp)
+                                        )
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(10.dp)
+                                        .background(
+                                            MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.55f),
+                                            RoundedCornerShape(5.dp)
+                                        )
+                                )
+                            }
+                        }
+                        repeat(2) { index ->
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = surface,
+                                modifier = Modifier.fillMaxWidth()
                             ) {
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(12.dp)
-                                        .background(label.copy(alpha = 0.16f), RoundedCornerShape(6.dp))
+                                        .padding(horizontal = 16.dp, vertical = 14.dp)
+                                        .height(10.dp)
+                                        .background(
+                                            label.copy(alpha = if (index == 0) 0.16f else 0.10f),
+                                            RoundedCornerShape(5.dp)
+                                        )
                                 )
+                            }
+                        }
+                    } else {
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = surface,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(52.dp)
+                                            .background(
+                                                primary.copy(alpha = 0.35f),
+                                                RoundedCornerShape(8.dp)
+                                            )
+                                    )
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(12.dp)
+                                                .background(
+                                                    label.copy(alpha = 0.16f),
+                                                    RoundedCornerShape(6.dp)
+                                                )
+                                        )
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(12.dp)
+                                                .background(
+                                                    label.copy(alpha = 0.10f),
+                                                    RoundedCornerShape(6.dp)
+                                                )
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(60.dp))
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(12.dp)
+                                        .height(10.dp)
                                         .background(label.copy(alpha = 0.10f), RoundedCornerShape(6.dp))
                                 )
                             }
                         }
-                        Spacer(modifier = Modifier.height(60.dp))
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(10.dp)
-                                .background(label.copy(alpha = 0.10f), RoundedCornerShape(6.dp))
-                        )
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = surface,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(24.dp)
+                                        .background(primary.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(8.dp)
+                                        .background(label.copy(alpha = 0.10f), RoundedCornerShape(4.dp))
+                                )
+                            }
+                        }
                     }
                 }
                 Surface(
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(if (miuix) 16.dp else 24.dp),
                     color = surface,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -628,7 +725,7 @@ private fun ThemePreview(settings: ThemeSettings, miuix: Boolean) {
                                     .size(12.dp)
                                     .background(
                                         if (index == 0) primary else label.copy(alpha = 0.75f),
-                                        RoundedCornerShape(4.dp)
+                                        if (miuix) RoundedCornerShape(3.dp) else CircleShape
                                     )
                             )
                         }

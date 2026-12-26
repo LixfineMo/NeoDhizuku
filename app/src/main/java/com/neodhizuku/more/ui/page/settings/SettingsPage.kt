@@ -92,8 +92,8 @@ import com.neodhizuku.more.ui.page.settings.apipolicy.ApiPolicyPage
 import com.neodhizuku.more.ui.page.settings.hookconfig.HookConfigPage
 import com.neodhizuku.more.ui.page.settings.system_management.SystemAppManagementPage
 import com.neodhizuku.more.ui.page.settings.whitelist.WhitelistPage
-import com.neodhizuku.more.ui.theme.LocalUiEngine
 import com.neodhizuku.more.ui.theme.UiEngine
+import com.neodhizuku.more.ui.theme.UiEngineStore
 import com.neodhizuku.more.ui.theme.ThemeConfig
 import com.neodhizuku.more.ui.theme.ThemeSettings
 import com.neodhizuku.more.ui.theme.navMotion
@@ -139,10 +139,10 @@ fun SettingsPage(windowInsets: WindowInsets) {
     val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
     val railVisible = expanded && currentRoute == SettingsRoute.Tabs.route
 
-    // 二级页面进出场按引擎分流；RTL 下推入方向整体翻转。
-    // 规格只在引擎或布局方向变化时重建，避免每次重组都让 NavHost 重启动画。
-    val uiEngine = LocalUiEngine.current
-    val motion = remember(uiEngine, isLtr) { navMotion(uiEngine, isLtr) }
+    // 二级页面统一一套进出场动画；RTL 下推入方向整体翻转。
+    // 规格只在布局方向变化时重建，避免每次重组都让 NavHost 重启动画。
+    val uiEngine by UiEngineStore.engine.collectAsState()
+    val motion = remember(isLtr) { navMotion(isLtr) }
 
     // 激活状态变化会让页数量变动，越界时收回最后一页
     LaunchedEffect(tabs.size) {
@@ -328,8 +328,8 @@ fun SettingsPage(windowInsets: WindowInsets) {
                 modifier = Modifier
                     .fillMaxSize()
                     .then(if (showNavBar) Modifier else Modifier.padding(bottom = bottomSpace)),
-                // 四段都显式给出：navigation-compose 会按预见式返回手势的进度
-                // 逐帧定位 popEnter / popExit，缺一段就会退回生硬的瞬切。
+                // 四段都显式给出：缺一段 navigation-compose 会退回默认瞬切，
+                // 进出场与返回观感不一致。
                 enterTransition = { motion.enter() },
                 exitTransition = { motion.exit() },
                 popEnterTransition = { motion.popEnter() },

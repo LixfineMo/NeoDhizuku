@@ -47,3 +47,8 @@ fun checkShizukuWorked(): Boolean {
     val binder = Shizuku.getBinder()
     return (sui || binder != null)
 }
+
+/** 只判断当前是否已具备可用且已授权的 Shizuku，不发起权限申请。 */
+fun isShizukuPermissionGranted(): Boolean = runCatching {
+    checkShizukuWorked() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+}.getOrDefault(false)

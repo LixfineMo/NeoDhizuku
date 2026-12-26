@@ -59,6 +59,8 @@ data class ThemeSettings(
     val buttonFollowThemeColor: Boolean = false,
     /** 管理器页面不出现在多任务（最近任务）列表 */
     val hideFromRecents: Boolean = false,
+    /** 预见式返回手势：按 UI 引擎使用对应的跟手动画，默认关闭 */
+    val predictiveBack: Boolean = false,
     /** 关闭动态取色时使用的种子色（ARGB） */
     val customColor: Int = DEFAULT_CUSTOM_COLOR,
     /** 是否已设置自定义背景图 */
@@ -114,6 +116,7 @@ object ThemeConfig {
     private const val KEY_BUTTON_KEEP_BORDER = "button_keep_border"
     private const val KEY_BUTTON_FOLLOW_THEME_COLOR = "button_follow_theme_color"
     private const val KEY_HIDE_FROM_RECENTS = "hide_from_recents"
+    private const val KEY_PREDICTIVE_BACK = "predictive_back"
     private const val KEY_CUSTOM_COLOR = "custom_color"
     private const val KEY_BACKGROUND_IMAGE_SET = "background_image_set"
     private const val KEY_BACKGROUND_BLUR = "background_blur"
@@ -217,6 +220,14 @@ object ThemeConfig {
         prefs(context).edit().putBoolean(KEY_HIDE_FROM_RECENTS, enabled).apply()
     }
 
+    fun getPredictiveBack(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_PREDICTIVE_BACK, false)
+
+    fun setPredictiveBack(context: Context, enabled: Boolean) {
+        NeoLog.d(NeoLog.THEME) { "predictiveBack -> $enabled" }
+        prefs(context).edit().putBoolean(KEY_PREDICTIVE_BACK, enabled).apply()
+    }
+
     fun setCustomColor(context: Context, color: Int) {
         NeoLog.d(NeoLog.THEME) { "setCustomColor -> #${Integer.toHexString(color)}" }
         prefs(context).edit().putInt(KEY_CUSTOM_COLOR, color).apply()
@@ -288,6 +299,8 @@ object ThemeConfig {
         val blurFlow = p.asFlow(KEY_BACKGROUND_BLUR, DEFAULT_BACKGROUND_BLUR)
         val dimFlow = p.asFlow(KEY_BACKGROUND_DIM, DEFAULT_BACKGROUND_DIM)
         val hideFlow = p.asFlow(KEY_HIDE_FROM_RECENTS, false)
+        val predictiveFlow = p.asFlow(KEY_PREDICTIVE_BACK, false)
+        val extrasFlow = combine(hideFlow, predictiveFlow) { hide, predictive -> hide to predictive }
 
         val cardFlow = p.asFlow(KEY_CARD_BLUR, DEFAULT_CARD_BLUR)
         val gaussianFlow = p.asFlow(KEY_GAUSSIAN_BLUR, DEFAULT_GAUSSIAN_BLUR)
@@ -309,12 +322,13 @@ object ThemeConfig {
             Triple(sc, x, y)
         }
         return combine(
-            combine(base, bgSetFlow, blurFlow, dimFlow, hideFlow) { s, imageSet, blur, dim, hide ->
+            combine(base, bgSetFlow, blurFlow, dimFlow, extrasFlow) { s, imageSet, blur, dim, extras ->
                 s.copy(
                     backgroundImageSet = imageSet,
                     backgroundBlur = blur,
                     backgroundDim = dim,
-                    hideFromRecents = hide
+                    hideFromRecents = extras.first,
+                    predictiveBack = extras.second
                 )
             },
             cardAndGaussianFlow,

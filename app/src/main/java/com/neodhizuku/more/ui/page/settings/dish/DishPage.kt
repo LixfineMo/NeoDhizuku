@@ -23,7 +23,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -32,7 +31,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -40,8 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.neodhizuku.more.R
 import com.neodhizuku.more.dish.DishExporter
-import com.neodhizuku.more.dish.DishPrefs
-import com.neodhizuku.more.security.rememberAuthGate
 import com.neodhizuku.more.ui.component.NeoAlertDialog
 import com.neodhizuku.more.ui.component.NeoCard
 import com.neodhizuku.more.ui.component.NeoIconButton
@@ -60,11 +56,6 @@ fun DishPage(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val authGate = rememberAuthGate()
-    // 「启用 DISH」已移除：授权时同意即启用，不再需要单独开关
-    var dangerous by remember { mutableStateOf(DishPrefs.dangerousEnabled) }
-    var showLabel by remember { mutableStateOf(DishPrefs.showLabel) }
-    var unlimited by remember { mutableStateOf(DishPrefs.unlimitedRequests) }
     var exportedPath by remember { mutableStateOf("") }
     var executablePath by remember { mutableStateOf("") }
     var lastDetail by remember { mutableStateOf("") }
@@ -178,43 +169,6 @@ fun DishPage(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    DishSwitch(
-                        label = stringResource(R.string.dish_dangerous_switch),
-                        checked = dangerous,
-                        onCheckedChange = { value ->
-                            // 改动危险命令口径属于敏感操作，按设备认证先验证
-                            authGate.confirm {
-                                DishPrefs.dangerousEnabled = value
-                                dangerous = value
-                            }
-                        }
-                    )
-                    DishSwitch(
-                        label = stringResource(R.string.dish_show_label_switch),
-                        checked = showLabel,
-                        onCheckedChange = {
-                            DishPrefs.showLabel = it
-                            showLabel = it
-                        }
-                    )
-                    DishSwitch(
-                        label = stringResource(R.string.dish_unlimited_queue_switch),
-                        checked = unlimited,
-                        onCheckedChange = {
-                            DishPrefs.unlimitedRequests = it
-                            unlimited = it
-                        }
-                    )
-                }
-            }
-
-            NeoCard(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     NeoOutlinedButton(
@@ -310,21 +264,5 @@ fun DishPage(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun DishSwitch(
-    label: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium)
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }

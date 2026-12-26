@@ -1020,4 +1020,6 @@
     <string name="dish_export_last">Last export result</string>
     <string name="debug_export_diag_title">Export diagnostics</string>
     <string name="debug_export_diag_empty">No failed exports so far</string>
+    <string name="terminal_hint_header">Tentang</string>
+    <string name="terminal_settings_header">Pengaturan</string>
 </resources>

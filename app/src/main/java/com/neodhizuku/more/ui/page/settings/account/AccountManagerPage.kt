@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.neodhizuku.more.R
 import com.neodhizuku.more.data.account.AuthenticatorEntity
+import com.neodhizuku.more.data.common.util.isShizukuPermissionGranted
 import com.neodhizuku.more.data.account.ShizukuAccountService
 import com.neodhizuku.more.ui.component.NeoAlertDialog as AlertDialog
 import com.neodhizuku.more.ui.component.NeoCard
@@ -55,6 +56,7 @@ fun AccountManagerPage(
     navController: NavController
 ) {
     val context = LocalContext.current
+    val shizukuGranted = isShizukuPermissionGranted()
     val scope = rememberCoroutineScope()
     // 当前用户：应用 uid / 100000 是 Android 的用户号
     val userId = android.os.Process.myUid() / 100000
@@ -164,11 +166,13 @@ fun AccountManagerPage(
                         stringResource(R.string.account_manager_title),
                         style = MaterialTheme.typography.titleMedium
                     )
-                    Text(
-                        stringResource(R.string.account_requires_shizuku),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    if (!shizukuGranted) {
+                        Text(
+                            stringResource(R.string.account_requires_shizuku),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                     Text(
                         stringResource(R.string.account_manager_user, userId),
                         style = MaterialTheme.typography.bodySmall,

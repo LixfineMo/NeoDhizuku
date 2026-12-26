@@ -1080,4 +1080,6 @@
     <string name="dish_export_last">最近导出结果</string>
     <string name="debug_export_diag_title">导出诊断</string>
     <string name="debug_export_diag_empty">暂无导出失败记录</string>
+    <string name="terminal_hint_header">说明</string>
+    <string name="terminal_settings_header">设置</string>
 </resources>

@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.neodhizuku.more.R
 import com.neodhizuku.more.data.account.AccountUserEntity
+import com.neodhizuku.more.data.common.util.isShizukuPermissionGranted
 import com.neodhizuku.more.data.account.ShizukuAccountService
 import com.neodhizuku.more.ui.component.NeoAlertDialog as AlertDialog
 import com.neodhizuku.more.ui.component.NeoCard
@@ -48,6 +49,7 @@ fun UserManagerPage(
     navController: NavController
 ) {
     val scope = rememberCoroutineScope()
+    val shizukuGranted = isShizukuPermissionGranted()
     var users by remember { mutableStateOf(emptyList<AccountUserEntity>()) }
     var loading by remember { mutableStateOf(false) }
     var cause by remember { mutableStateOf("") }
@@ -123,11 +125,13 @@ fun UserManagerPage(
                         stringResource(R.string.user_manager_title),
                         style = MaterialTheme.typography.titleMedium
                     )
-                    Text(
-                        stringResource(R.string.account_requires_shizuku),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    if (!shizukuGranted) {
+                        Text(
+                            stringResource(R.string.account_requires_shizuku),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
 
