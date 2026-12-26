@@ -47,7 +47,7 @@ val CREDITS: List<Credit> = listOf(
     Credit(
         "DhizukuF",
         R.string.about_credit_dhizukuf,
-        "https://github.com/Char0n/DhizukuF"
+        "https://github.com/AmakerGame/DhizukuF"
     ),
     Credit(
         "Dhizuku-API",
