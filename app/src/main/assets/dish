@@ -1,0 +1,76 @@
+#!/system/bin/sh
+# dish - Device Owner console for NeoDhizuku.
+# The client classes are compiled into the APK, so this is the only file to export.
+# Run it from anywhere: sh dish, sh /sdcard/.../dish, or put it in $PREFIX/bin.
+BASEDIR=$(cd "$(dirname "$0")" 2>/dev/null && pwd)
+[ -n "$BASEDIR" ] || BASEDIR=$(dirname "$0")
+
+PACKAGE=${DISH_PACKAGE:-__PACKAGE__}
+export DISH_PACKAGE=$PACKAGE
+
+dish_log() {
+  [ -x /system/bin/log ] && /system/bin/log -t dish "$1" >/dev/null 2>&1
+}
+
+dish_log "start package=$PACKAGE args=$*"
+
+# The APK is read-only, so Android 14+ accepts it as a class path without chmod.
+APK=${DISH_APK:-}
+if [ -z "$APK" ]; then
+  for p in /system/bin/pm /system/bin/cmd; do
+    [ -x "$p" ] || continue
+    if [ "$p" = "/system/bin/cmd" ]; then
+      APK=$(cmd package path "$PACKAGE" 2>/dev/null | sed -n 's/^package://p' | head -n 1)
+    else
+      APK=$(pm path "$PACKAGE" 2>/dev/null | sed -n 's/^package://p' | head -n 1)
+    fi
+    [ -n "$APK" ] && break
+  done
+fi
+if [ -z "$APK" ] || [ ! -r "$APK" ]; then
+  dish_log "apk lookup failed package=$PACKAGE apk=$APK"
+  echo "dish: cannot find the APK of $PACKAGE (set DISH_APK to override)" >&2
+  exit 1
+fi
+dish_log "apk=$APK"
+
+APP_PROCESS=
+for p in /system/bin/app_process /system/bin/app_process64 /system/bin/app_process32; do
+  if [ -x "$p" ]; then APP_PROCESS=$p; break; fi
+done
+if [ -z "$APP_PROCESS" ]; then
+  dish_log "app_process not found"
+  echo "dish: app_process not found, this is not an Android shell" >&2
+  exit 1
+fi
+dish_log "app_process=$APP_PROCESS"
+
+MAIN=com.neodhizuku.more.dish.client.DishMain
+run() {
+  "$APP_PROCESS" -Djava.class.path="$APK" /system/bin --nice-name=dish "$MAIN" "$@"
+}
+
+# Local flags still need the APK; empty -c / missing command line exits cleanly.
+if [ $# -eq 1 ] && { [ "$1" = "-c" ] || [ "$1" = "--command" ]; }; then
+  exit 0
+fi
+if [ $# -ge 2 ] && { [ "$1" = "-c" ] || [ "$1" = "--command" ]; }; then
+  if [ $# -eq 2 ] && [ -z "$2" ]; then
+    exit 0
+  fi
+fi
+
+if [ $# -eq 0 ]; then
+  if [ -z "$DISH_SKIP_CHECK" ]; then
+    run -c ping
+    rc=$?
+    if [ $rc -ne 0 ]; then
+      echo "dish: access check failed - the console was not started." >&2
+      exit $rc
+    fi
+  fi
+  if [ -t 0 ]; then export DISH_TTY=1; fi
+  exec "$APP_PROCESS" -Djava.class.path="$APK" /system/bin --nice-name=dish "$MAIN"
+fi
+
+exec "$APP_PROCESS" -Djava.class.path="$APK" /system/bin --nice-name=dish "$MAIN" "$@"

@@ -81,7 +81,6 @@ object RequestPermissionToken {
     }
 
     fun issue(uid: Int, listener: IDhizukuRequestPermissionListener?): String {
-        // 签发时清理过期记录
         purgeExpired()
         val token = UUID.randomUUID().toString()
         tokens[token] = Record(uid, listener)

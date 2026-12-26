@@ -16,7 +16,9 @@ import com.neodhizuku.more.NeoLog
 import com.neodhizuku.more.data.common.util.getPackageInfoForUid
 import com.neodhizuku.more.data.common.util.signature
 import com.neodhizuku.more.data.settings.model.room.entity.AppEntity
+import com.neodhizuku.more.data.settings.repo.ApiPolicyRepo
 import com.neodhizuku.more.data.settings.repo.AppRepo
+import com.neodhizuku.more.server.AuthorizationReset
 import com.neodhizuku.more.server.FullAccessStore
 import com.neodhizuku.more.server.HookConfigStore
 import com.neodhizuku.more.server.PermissionCache
@@ -41,6 +43,7 @@ class AppManagementViewModel : ViewModel(), KoinComponent {
     }
 
     private val repo by inject<AppRepo>()
+    private val apiPolicy by inject<ApiPolicyRepo>()
 
     var state by mutableStateOf(AppManagementViewState())
         private set
@@ -52,6 +55,21 @@ class AppManagementViewModel : ViewModel(), KoinComponent {
     fun setShowDeclared(value: Boolean) {
         state = state.copy(showDeclared = value)
         collectRepo()
+    }
+
+    /** 删除全部授权记录，逐条收回所有已放出的权限后刷新列表与首页计数。 */
+    fun deleteAllRecords() {
+        viewModelScope.launch(Dispatchers.IO) {
+            repo.all().forEach { entity ->
+                val packages = runCatching {
+                    packageManager.getPackagesForUid(entity.uid)?.toList().orEmpty()
+                }.getOrDefault(emptyList())
+                AuthorizationReset.revoke(repo, apiPolicy, entity, packages)
+            }
+            AuthorizationReset.refreshCount(repo)
+            runCatching { PermissionCache.refresh() }
+            collectRepo()
+        }
     }
 
     private var collectRepoJob: Job? = null
@@ -148,6 +166,7 @@ class AppManagementViewModel : ViewModel(), KoinComponent {
                             }
                         }
 
+                        val seenUids = HashSet<Int>()
                         merged.values.forEach { packageInfo ->
                             if (packageInfo.packageName == context.packageName) return@forEach
                             val applicationInfo =
@@ -162,6 +181,10 @@ class AppManagementViewModel : ViewModel(), KoinComponent {
 
                             if (!requested && entity == null && !declared.contains(packageInfo.packageName))
                                 return@forEach
+
+                            // 共享 userId 的多个包拥有同一个 uid，授权状态按 uid 存放，
+                            // 过滤后只保留一行，避免重复条目与重复 key。
+                            if (!seenUids.add(uid)) return@forEach
 
                             add(
                                 AppManagementViewData(
@@ -184,6 +207,7 @@ class AppManagementViewModel : ViewModel(), KoinComponent {
                     return@collect
                 }
 
+                val seenUids = HashSet<Int>()
                 val data = packageManager
                     .getInstalledPackages(flags)
                     .mapNotNull { packageInfo ->
@@ -200,6 +224,10 @@ class AppManagementViewModel : ViewModel(), KoinComponent {
 
                         if (!requested && entity == null && !declared.contains(packageInfo.packageName))
                             return@mapNotNull null
+
+                        // 共享 userId 的多个包拥有同一个 uid，授权状态按 uid 存放，
+                        // 过滤后只保留一行，避免重复条目与重复 key。
+                        if (!seenUids.add(uid)) return@mapNotNull null
 
                         AppManagementViewData(
                             applicationInfo = applicationInfo,
@@ -226,7 +254,6 @@ class AppManagementViewModel : ViewModel(), KoinComponent {
             else
                 repo.update(entity.copy(signature = signature, allowApi = bool))
             runCatching { PermissionCache.refreshOne(uid) }
-            // 刷新首页「授权应用」计数
             if (NeoDhizuku.on(NeoDhizuku.UseHomeStatusCard)) {
                 runCatching {
                     ServiceStatus.updateAuthorizedCount(
@@ -247,7 +274,6 @@ class AppManagementViewModel : ViewModel(), KoinComponent {
             else
                 repo.update(entity.copy(signature = signature, blocked = bool, allowApi = if (bool) false else entity.allowApi))
             runCatching { PermissionCache.refreshOne(uid) }
-            // 刷新首页「授权应用」计数
             if (NeoDhizuku.on(NeoDhizuku.UseHomeStatusCard)) {
                 runCatching {
                     ServiceStatus.updateAuthorizedCount(

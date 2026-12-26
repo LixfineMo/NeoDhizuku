@@ -33,6 +33,7 @@ import androidx.compose.material.icons.twotone.ArrowDropDown
 import androidx.compose.material.icons.twotone.Check
 import androidx.compose.material.icons.twotone.Shield
 import androidx.compose.material.icons.twotone.Warning
+import com.neodhizuku.more.ui.component.NeoButton
 import com.neodhizuku.more.ui.component.NeoAlertDialog as AlertDialog
 import androidx.compose.material3.Checkbox
 import com.neodhizuku.more.ui.component.NeoDropdownMenu
@@ -42,13 +43,13 @@ import com.neodhizuku.more.ui.component.TransferTargetInfo
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.neodhizuku.more.ui.component.NeoIconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.neodhizuku.more.ui.component.NeoOutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.pullToRefresh
@@ -117,7 +118,7 @@ fun ActivatePage(
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = {
+                    NeoIconButton(onClick = {
                         navController.navigateUp()
                     }) {
                         Icon(
@@ -152,7 +153,7 @@ fun ActivatePage(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box {
-                            OutlinedButton(onClick = { menuExpanded = true }) {
+                            NeoOutlinedButton(onClick = { menuExpanded = true }) {
                                 Text(
                                     stringResource(
                                         when (ownerType) {
@@ -202,17 +203,13 @@ fun ActivatePage(
                                     Text(stringResource(R.string.profile_owner_warning_dsp))
                                 },
                                 confirmButton = {
-                                    TextButton(onClick = {
+                                    NeoTextButton(onClick = {
                                         ownerType = ActivateViewModel.OwnerType.Profile
                                         profileOwnerWarningShow = false
-                                    }) {
-                                        Text(stringResource(R.string.confirm))
-                                    }
+                                    }, text = stringResource(R.string.confirm))
                                 },
                                 dismissButton = {
-                                    TextButton(onClick = { profileOwnerWarningShow = false }) {
-                                        Text(stringResource(R.string.cancel))
-                                    }
+                                    NeoTextButton(onClick = { profileOwnerWarningShow = false }, text = stringResource(R.string.cancel))
                                 }
                             )
                         }
@@ -258,14 +255,10 @@ fun ActivatePage(
                                 }
                             },
                             confirmButton = {
-                                TextButton(onClick = { transferStage = 2 }) {
-                                    Text(stringResource(R.string.owner_transfer_confirm1_continue))
-                                }
+                                NeoTextButton(onClick = { transferStage = 2 }, text = stringResource(R.string.owner_transfer_confirm1_continue))
                             },
                             dismissButton = {
-                                TextButton(onClick = { transferStage = 0 }) {
-                                    Text(stringResource(R.string.cancel))
-                                }
+                                NeoTextButton(onClick = { transferStage = 0 }, text = stringResource(R.string.cancel))
                             }
                         )
                     }
@@ -283,7 +276,7 @@ fun ActivatePage(
                                 }
                             },
                             confirmButton = {
-                                TextButton(onClick = {
+                                NeoTextButton(onClick = {
                                     transferStage = 0
                                     comp?.let {
                                         if (DhizukuState.state.isProfileOwner)
@@ -291,14 +284,10 @@ fun ActivatePage(
                                         else
                                             viewModel.activateAsDeviceOwner(mode = mode, comp = it)
                                     }
-                                }) {
-                                    Text(stringResource(R.string.confirm))
-                                }
+                                }, text = stringResource(R.string.confirm))
                             },
                             dismissButton = {
-                                TextButton(onClick = { transferStage = 0 }) {
-                                    Text(stringResource(R.string.cancel))
-                                }
+                                NeoTextButton(onClick = { transferStage = 0 }, text = stringResource(R.string.cancel))
                             }
                         )
                     }
@@ -357,11 +346,9 @@ fun ActivatePage(
         val isSuccess =
             !isRunning && (viewModel.state.status as ActivateViewState.Status.End).error == null
 
-        if (isRunning || !isSuccess) TextButton(onClick = { viewModel.cancel() }) {
-            Text(stringResource(R.string.cancel))
-        }
+        if (isRunning || !isSuccess) NeoTextButton(onClick = { viewModel.cancel() }, text = stringResource(R.string.cancel))
         if (isRunning) return@AlertDialog
-        if (!isSuccess) TextButton(onClick = {
+        if (!isSuccess) NeoTextButton(onClick = {
             if (NeoDhizuku.on(NeoDhizuku.FixActivateRetryNpe)) {
                 // 列表刷新后 comp 可能为 null；
                 // comp 是委托属性，无法智能转换为非空，这里先取局部快照。
@@ -383,11 +370,7 @@ fun ActivatePage(
                         viewModel.activateAsDeviceOwner(mode = mode, comp = comp!!)
                 }
             }
-        }) {
-            Text(stringResource(R.string.retry))
-        } else TextButton(onClick = { navController.navigateUp() }) {
-            Text(stringResource(R.string.finish))
-        }
+        }, text = stringResource(R.string.retry)) else NeoTextButton(onClick = { navController.navigateUp() }, text = stringResource(R.string.finish))
     }, title = {
         Text(title)
     }, text = {
@@ -555,10 +538,8 @@ private fun ActivateErrorText(error: Throwable?) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { detailExpanded = !detailExpanded }) {
-                Text(stringResource(R.string.activate_err_view_detail))
-            }
-            TextButton(onClick = {
+            NeoTextButton(onClick = { detailExpanded = !detailExpanded }, text = stringResource(R.string.activate_err_view_detail))
+            NeoTextButton(onClick = {
                 // 使用系统剪贴板，避免依赖特定 Compose 版本的 ClipEntry API
                 val manager = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
                         as? android.content.ClipboardManager
@@ -568,9 +549,7 @@ private fun ActivateErrorText(error: Throwable?) {
                         ActivationError.diagnostic(context, error)
                     )
                 )
-            }) {
-                Text(stringResource(R.string.copy))
-            }
+            }, text = stringResource(R.string.copy))
         }
         if (detailExpanded) {
             Text(
@@ -622,13 +601,13 @@ private fun DeviceAdminEntry() {
                 )
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    androidx.compose.material3.FilledTonalButton(
+                    NeoButton(
                         onClick = { requestDeviceAdmin(context) },
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(stringResource(R.string.activate_device_admin_action))
                     }
-                    androidx.compose.material3.OutlinedButton(
+                    NeoOutlinedButton(
                         onClick = { openDeviceAdminSettings(context) },
                         modifier = Modifier.weight(1f)
                     ) {
@@ -695,9 +674,7 @@ private fun ShizukuUnavailableCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            TextButton(onClick = onRecheck) {
-                Text(stringResource(R.string.retry))
-            }
+            NeoTextButton(onClick = onRecheck, text = stringResource(R.string.retry))
         }
     }
 }
@@ -713,9 +690,9 @@ private fun ShizukuUnavailableCard(
 private fun openDeviceAdminSettings(context: android.content.Context) {
     val pm = context.packageManager
     val candidates = buildList {
-        // 1) AOSP 的隐式 Action
+        // AOSP 的隐式 Action
         add(android.content.Intent("android.settings.DEVICE_ADMIN_SETTINGS"))
-        // 2) 常见显式 Component：AOSP 新版本用 Settings$DeviceAdminSettingsActivity，
+        // 常见显式 Component：AOSP 新版本用 Settings$DeviceAdminSettingsActivity，
         //    老版本及部分 ROM 直接挂在 DeviceAdminSettings
         add(
             android.content.Intent().setComponent(
@@ -733,7 +710,6 @@ private fun openDeviceAdminSettings(context: android.content.Context) {
                 )
             )
         )
-        // 3) 兜底
         add(android.content.Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS))
         add(android.content.Intent(android.provider.Settings.ACTION_SETTINGS))
     }

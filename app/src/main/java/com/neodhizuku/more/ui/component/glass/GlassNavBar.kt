@@ -1,5 +1,8 @@
 package com.neodhizuku.more.ui.component.glass
 
+import com.neodhizuku.more.ui.component.iconFor
+import com.neodhizuku.more.ui.theme.LocalUiEngine
+
 import android.os.Build
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -83,11 +86,10 @@ fun GlassNavBar(
                     modifier = Modifier.defaultMinSize(minWidth = 76.dp)
                 ) {
                     Icon(
-                        imageVector = if (index == currentIndex) {
-                            destination.selectedIcon
-                        } else {
-                            destination.unselectedIcon
-                        },
+                        imageVector = destination.iconFor(
+                            LocalUiEngine.current,
+                            index == currentIndex
+                        ),
                         contentDescription = stringResource(destination.labelRes),
                         modifier = Modifier.size(24.dp)
                     )

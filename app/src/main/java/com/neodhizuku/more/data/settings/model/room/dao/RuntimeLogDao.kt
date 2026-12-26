@@ -19,6 +19,23 @@ interface RuntimeLogDao {
     @Query("select * from runtime_log order by timestamp desc")
     fun flowAll(): Flow<List<RuntimeLogEntity>>
 
+    /** 当天已落库的条数：运行日志无应用维度，按全局每日上限判定。 */
+    @Query("select count(*) from runtime_log where timestamp >= :from")
+    suspend fun countSince(from: Long): Int
+
+    /** 达到上限时先删掉当天最旧的 [count] 条，再写入新批次。 */
+    @Query(
+        """
+        delete from runtime_log where id in (
+            select id from runtime_log
+            where timestamp >= :from
+            order by timestamp asc, id asc
+            limit :count
+        )
+        """
+    )
+    suspend fun deleteOldestSince(from: Long, count: Int)
+
     @Query("delete from runtime_log where timestamp < :before")
     suspend fun deleteBefore(before: Long)
 

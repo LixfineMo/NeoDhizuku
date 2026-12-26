@@ -1,5 +1,6 @@
 package com.neodhizuku.more.ui.page.settings.system_management
 
+import com.neodhizuku.more.ui.widget.tvTextFieldNavigation
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -24,13 +25,13 @@ import androidx.compose.material.icons.automirrored.twotone.ArrowBack
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.neodhizuku.more.ui.component.NeoIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -87,15 +88,13 @@ fun SystemAppManagementPage(
         NeoAlertDialog(
             onDismissRequest = { showClear = false },
             confirmButton = {
-                TextButton(onClick = {
+                NeoTextButton(onClick = {
                     viewModel.clear()
                     showClear = false
-                }) { Text(stringResource(R.string.system_manage_clear_confirm_ok)) }
+                }, text = stringResource(R.string.system_manage_clear_confirm_ok))
             },
             dismissButton = {
-                TextButton(onClick = { showClear = false }) {
-                    Text(stringResource(R.string.system_manage_cancel))
-                }
+                NeoTextButton(onClick = { showClear = false }, text = stringResource(R.string.system_manage_cancel))
             },
             title = { Text(stringResource(R.string.system_manage_clear_confirm)) }
         )
@@ -109,15 +108,13 @@ fun SystemAppManagementPage(
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
+                    NeoIconButton(onClick = { navController.navigateUp() }) {
                         Icon(Icons.AutoMirrored.TwoTone.ArrowBack, contentDescription = null)
                     }
                 },
                 title = { Text(stringResource(R.string.system_manage_title)) },
                 actions = {
-                    TextButton(onClick = { showClear = true }) {
-                        Text(stringResource(R.string.system_manage_clear))
-                    }
+                    NeoTextButton(onClick = { showClear = true }, text = stringResource(R.string.system_manage_clear))
                 }
             )
         }
@@ -181,13 +178,13 @@ fun SystemAppManagementPage(
                         modifier = Modifier.fillMaxWidth().padding(8.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        TextButton(onClick = {
+                        NeoTextButton(onClick = {
                             val clip = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             clip.setPrimaryClip(
                                 ClipData.newPlainText("NeoDhizuku", viewModel.exportText())
                             )
-                        }) { Text(stringResource(R.string.system_manage_export)) }
-                        TextButton(onClick = {
+                        }, text = stringResource(R.string.system_manage_export))
+                        NeoTextButton(onClick = {
                             val clip = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             val text = clip.primaryClip?.getItemAt(0)?.text?.toString().orEmpty()
                             val ok = viewModel.importText(text)
@@ -199,11 +196,9 @@ fun SystemAppManagementPage(
                                 ),
                                 Toast.LENGTH_SHORT
                             ).show()
-                        }) { Text(stringResource(R.string.system_manage_import)) }
+                        }, text = stringResource(R.string.system_manage_import))
                         if (viewModel.selection.isNotEmpty()) {
-                            TextButton(onClick = { viewModel.revokeSelected() }) {
-                                Text(stringResource(R.string.system_manage_batch_revoke))
-                            }
+                            NeoTextButton(onClick = { viewModel.revokeSelected() }, text = stringResource(R.string.system_manage_batch_revoke))
                         }
                     }
                 }
@@ -213,7 +208,7 @@ fun SystemAppManagementPage(
                 OutlinedTextField(
                     value = viewModel.search,
                     onValueChange = { viewModel.updateSearch(it) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().tvTextFieldNavigation(),
                     placeholder = { Text(stringResource(R.string.debug_search)) },
                     singleLine = true
                 )
@@ -297,12 +292,8 @@ fun SystemAppManagementPage(
                             horizontalArrangement = Arrangement.End,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            TextButton(onClick = { viewModel.spoofOnly(grant.pkg) }) {
-                                Text(stringResource(R.string.system_manage_spoof_only))
-                            }
-                            TextButton(onClick = { viewModel.revoke(grant.pkg) }) {
-                                Text(stringResource(R.string.system_manage_revoke))
-                            }
+                            NeoTextButton(onClick = { viewModel.spoofOnly(grant.pkg) }, text = stringResource(R.string.system_manage_spoof_only))
+                            NeoTextButton(onClick = { viewModel.revoke(grant.pkg) }, text = stringResource(R.string.system_manage_revoke))
                         }
                     }
                 }

@@ -23,6 +23,12 @@ interface SettingsRepo {
 
     fun flowApiDeniedNotificationEnabled(): Flow<Boolean>
 
+    /** 单个应用每天最多落库的调用记录条数；-1 表示不限 */
+    fun flowAppDailyLogLimit(): Flow<Int>
+
+    /** 设备认证时机，见 [AuthMode] */
+    fun flowAuthMode(): Flow<String>
+
     fun flowBiometricEnabled(): Flow<Boolean>
 
     fun flowBiometricScopes(): Flow<String>
@@ -119,6 +125,12 @@ interface SettingsRepo {
 
     /** 单项接口被拒绝时发送提示通知，默认开启 */
     var isApiDeniedNotificationEnabled: Boolean
+
+    /** 单个应用每天最多落库的调用记录条数，默认 1000，-1 表示不限 */
+    var appDailyLogLimit: Int
+
+    /** 设备认证时机，默认关闭（AuthMode.Off.name） */
+    var authMode: String
 
     /** 生物识别保护总开关，默认关闭 */
     var isBiometricEnabled: Boolean

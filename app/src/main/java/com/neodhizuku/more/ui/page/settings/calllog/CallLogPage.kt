@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import androidx.activity.compose.BackHandler
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -24,6 +25,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.twotone.ArrowBack
 import androidx.compose.material.icons.automirrored.twotone.Send
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -31,15 +33,18 @@ import androidx.compose.material.icons.twotone.Delete
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.neodhizuku.more.ui.component.NeoIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
+import com.neodhizuku.more.ui.component.NeoOutlinedButton
 import androidx.compose.material3.TopAppBar
+import com.neodhizuku.more.ui.component.NeoCard
+import com.neodhizuku.more.ui.component.NeoEntryIndicator
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -106,40 +111,60 @@ fun CallLogPage(
 
     var tab by remember { mutableStateOf(if (startOnRuntime) LogTab.Runtime else LogTab.Audit) }
     var clearConfirm by remember { mutableStateOf(false) }
+    // 调用记录二级页：按应用查看该应用的全部日志；不新增路由，随页面状态进出
+    var detailPackage by remember { mutableStateOf<String?>(null) }
+    BackHandler(enabled = detailPackage != null) { detailPackage = null }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0.dp),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.nav_call_log)) },
-                actions = {
-                    IconButton(onClick = {
-                        scope.launch {
-                            val uri = withContext(Dispatchers.IO) {
-                                buildLogZip(context, state.audit, state.runtime)
-                            }
-                            if (uri == null) {
-                                Toast.makeText(
-                                    context,
-                                    R.string.call_log_export_failed,
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            } else {
-                                shareLogZip(context, uri)
-                            }
+                title = {
+                    Text(
+                        if (detailPackage == null) stringResource(R.string.nav_call_log)
+                        else appLabel(context, detailPackage!!)
+                    )
+                },
+                navigationIcon = {
+                    if (detailPackage != null) {
+                        NeoIconButton(onClick = { detailPackage = null }) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.TwoTone.ArrowBack,
+                                contentDescription = null
+                            )
                         }
-                    }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.TwoTone.Send,
-                            contentDescription = stringResource(R.string.call_log_export)
-                        )
                     }
-                    IconButton(onClick = { clearConfirm = true }) {
-                        Icon(
-                            imageVector = Icons.TwoTone.Delete,
-                            contentDescription = stringResource(R.string.call_log_clear)
-                        )
+                },
+                actions = {
+                    if (detailPackage == null) {
+                        NeoIconButton(onClick = {
+                            scope.launch {
+                                val uri = withContext(Dispatchers.IO) {
+                                    buildLogZip(context, state.audit, state.runtime)
+                                }
+                                if (uri == null) {
+                                    Toast.makeText(
+                                        context,
+                                        R.string.call_log_export_failed,
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                } else {
+                                    shareLogZip(context, uri)
+                                }
+                            }
+                        }) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.TwoTone.Send,
+                                contentDescription = stringResource(R.string.call_log_export)
+                            )
+                        }
+                        NeoIconButton(onClick = { clearConfirm = true }) {
+                            Icon(
+                                imageVector = Icons.TwoTone.Delete,
+                                contentDescription = stringResource(R.string.call_log_clear)
+                            )
+                        }
                     }
                 }
             )
@@ -149,22 +174,35 @@ fun CallLogPage(
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            PrimaryTabRow(selectedTabIndex = tab.ordinal) {
-                Tab(
-                    selected = tab == LogTab.Audit,
-                    onClick = { tab = LogTab.Audit },
-                    text = { Text(stringResource(R.string.call_log_tab_audit), maxLines = 1) }
-                )
-                Tab(
-                    selected = tab == LogTab.Runtime,
-                    onClick = { tab = LogTab.Runtime },
-                    text = { Text(stringResource(R.string.call_log_tab_runtime), maxLines = 1) }
-                )
+            if (detailPackage == null) {
+                PrimaryTabRow(selectedTabIndex = tab.ordinal) {
+                    Tab(
+                        selected = tab == LogTab.Audit,
+                        onClick = { tab = LogTab.Audit },
+                        text = { Text(stringResource(R.string.call_log_tab_audit), maxLines = 1) }
+                    )
+                    Tab(
+                        selected = tab == LogTab.Runtime,
+                        onClick = { tab = LogTab.Runtime },
+                        text = { Text(stringResource(R.string.call_log_tab_runtime), maxLines = 1) }
+                    )
+                }
             }
 
-            when (tab) {
-                LogTab.Audit -> AuditList(state.audit, contentPadding)
-                LogTab.Runtime -> RuntimeList(state.runtime, contentPadding)
+            when {
+                detailPackage != null -> AuditDetail(
+                    entries = state.audit.filter { it.packageName == detailPackage },
+                    contentPadding = contentPadding,
+                    loggingDisabled = state.appDailyLogLimit == 0
+                )
+                tab == LogTab.Audit -> AuditAppList(
+                    entries = state.audit,
+                    contentPadding = contentPadding,
+                    loggingDisabled = state.appDailyLogLimit == 0,
+                    onOpenApp = { detailPackage = it }
+                )
+                // 运行日志不受「关闭调用记录日志」影响，但单日上限同样生效
+                else -> RuntimeList(state.runtime, contentPadding)
             }
         }
     }
@@ -173,15 +211,13 @@ fun CallLogPage(
         com.neodhizuku.more.ui.component.NeoAlertDialog(
             onDismissRequest = { clearConfirm = false },
             confirmButton = {
-                TextButton(onClick = {
+                NeoTextButton(onClick = {
                     clearConfirm = false
                     viewModel.clearAll()
-                }) { Text(stringResource(R.string.confirm)) }
+                }, text = stringResource(R.string.confirm))
             },
             dismissButton = {
-                TextButton(onClick = { clearConfirm = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
+                NeoTextButton(onClick = { clearConfirm = false }, text = stringResource(R.string.cancel))
             },
             title = { Text(stringResource(R.string.call_log_clear)) },
             text = { Text(stringResource(R.string.call_log_clear_confirm)) }
@@ -353,19 +389,108 @@ private fun auditLine(entity: AuditEntity): String = buildString {
 private fun auditText(list: List<AuditEntity>): String =
     list.joinToString("\n") { auditLine(it) }
 
+/**
+ * 调用记录顶级页：每个授权应用一张卡片，点击进入该应用的日志详情二级页。
+ * 卡片列表下方汇总「共查找到 X 条日志」。
+ */
 @Composable
-private fun AuditList(
+private fun AuditAppList(
     entries: List<AuditEntity>,
-    contentPadding: PaddingValues = PaddingValues(0.dp)
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    loggingDisabled: Boolean = false,
+    onOpenApp: (String) -> Unit
+) {
+    val disabledText = stringResource(R.string.call_log_disabled)
+    if (entries.isEmpty()) {
+        EmptyHint(if (loggingDisabled) disabledText else stringResource(R.string.call_log_empty))
+        return
+    }
+    val context = LocalContext.current
+    // entries 已按时间倒序，groupBy 是 LinkedHashMap，首次出现顺序即最近调用顺序
+    val apps = remember(entries) {
+        LinkedHashMap<String, MutableList<AuditEntity>>().also { map ->
+            entries.forEach { map.getOrPut(it.packageName) { mutableListOf() }.add(it) }
+        }.toList()
+    }
+
+    LazyColumn(
+        contentPadding = PaddingValues(16.dp).combine(contentPadding),
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        if (loggingDisabled) {
+            item(key = "logging_disabled") { DisabledHint(disabledText) }
+        }
+        apps.forEach { (pkg, list) ->
+            item(key = "app_$pkg") {
+                NeoCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { onOpenApp(pkg) }
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = appLabel(context, pkg),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                text = pkg,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.call_log_times, list.size),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = formatClock(list.first().timestamp),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        NeoEntryIndicator()
+                    }
+                }
+            }
+        }
+        item(key = "total") {
+            Text(
+                text = stringResource(R.string.call_log_total, entries.size),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+        }
+    }
+}
+
+/** 某个应用的日志详情：按自然日分组，天内是折叠后的调用条目。 */
+@Composable
+private fun AuditDetail(
+    entries: List<AuditEntity>,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    loggingDisabled: Boolean = false
 ) {
     if (entries.isEmpty()) {
         EmptyHint(stringResource(R.string.call_log_empty))
         return
     }
-    val context = LocalContext.current
-
-    // entries 已按时间倒序。groupBy 返回 LinkedHashMap，键顺序 = 首次出现顺序，
-    // 因此「最新日期在最上」「当天内最近调用过的应用在最上」都天然成立，无需再排序。
+    val disabledText = stringResource(R.string.call_log_disabled)
     val folded = remember(entries) { foldAudit(entries) }
     val grouped = remember(folded) {
         groupByDayThenBy(folded, { it.entity.timestamp }) { it.entity.uid.toLong() }
@@ -377,40 +502,28 @@ private fun AuditList(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        if (loggingDisabled) {
+            item(key = "logging_disabled") { DisabledHint(disabledText) }
+        }
         grouped.forEach { dayGroup ->
             val dayStartMs = dayGroup.day
             val dayCount = dayGroup.subGroups.sumOf { sub -> sub.items.sumOf { it.count } }
-            item(key = "aday_$dayStartMs") {
+            item(key = "dday_$dayStartMs") {
                 DayCard(
                     label = dayLabel(dayStartMs),
                     count = dayCount,
                     defaultExpanded = dayStartMs == today,
-                    // 复制 / 导出仍给全量原始记录，折叠只影响界面展示
                     copyText = auditText(entries.filter { dayStart(it.timestamp) == dayStartMs })
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        dayGroup.subGroups.forEach { appGroup ->
-                            val list = appGroup.items
-                            val packageName = list.first().entity.packageName
-                            AppCard(
-                                title = appLabel(context, packageName),
-                                subtitle = packageName,
-                                count = list.sumOf { it.count },
-                                latest = formatClock(list.first().entity.timestamp),
-                                copyText = auditText(list.map { it.entity })
-                            ) {
-                                Column {
-                                    list.forEachIndexed { index, item ->
-                                        if (index > 0) {
-                                            HorizontalDivider(
-                                                modifier = Modifier.padding(vertical = 8.dp),
-                                                color = MaterialTheme.colorScheme.outlineVariant
-                                            )
-                                        }
-                                        AuditRow(item.entity, item.count)
-                                    }
-                                }
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        dayGroup.subGroups.flatMap { it.items }.forEachIndexed { index, item ->
+                            if (index > 0) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(vertical = 8.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant
+                                )
                             }
+                            AuditRow(item.entity, item.count)
                         }
                     }
                 }
@@ -447,7 +560,7 @@ private fun AuditRow(entity: AuditEntity, count: Int = 1) {
             )
         }
         if (entity.logExcerpt.isNotBlank()) {
-            TextButton(
+            NeoOutlinedButton(
                 onClick = { showLog = !showLog },
                 modifier = Modifier.padding(start = 48.dp, top = 4.dp)
             ) {
@@ -587,7 +700,6 @@ private fun RuntimeRow(entity: RuntimeLogEntity, count: Int = 1) {
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
-        // 同一秒内重复出现的相同日志，折叠成 ×N
         if (count > 1) {
             Text(
                 text = "×$count",
@@ -788,6 +900,23 @@ private fun EmptyHint(text: String) {
         Text(
             text = text,
             modifier = Modifier.align(Alignment.Center),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/** 日志已关闭时，在已有历史记录上方给一条常驻提示。 */
+@Composable
+private fun DisabledHint(text: String) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = text,
+            modifier = Modifier.padding(16.dp),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

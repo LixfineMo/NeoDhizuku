@@ -1,5 +1,6 @@
 package com.neodhizuku.more.ui.page.settings.debug
 
+import com.neodhizuku.more.ui.widget.tvTextFieldNavigation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,7 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -56,12 +57,8 @@ fun RuntimeInfoPage(
         windowInsets = windowInsets,
         onBack = { navController.navigateUp() },
         actions = {
-            TextButton(onClick = { viewModel.copyAll(context) }) {
-                Text(stringResource(R.string.debug_info_copy_all))
-            }
-            TextButton(onClick = { viewModel.refresh(context.applicationContext) }) {
-                Text(stringResource(R.string.debug_info_refresh))
-            }
+            NeoTextButton(onClick = { viewModel.copyAll(context) }, text = stringResource(R.string.debug_info_copy_all))
+            NeoTextButton(onClick = { viewModel.refresh(context.applicationContext) }, text = stringResource(R.string.debug_info_refresh))
         }
     ) { padding ->
         LazyColumn(
@@ -80,7 +77,7 @@ fun RuntimeInfoPage(
                 OutlinedTextField(
                     value = viewModel.query,
                     onValueChange = { viewModel.updateQuery(it) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().tvTextFieldNavigation(),
                     singleLine = true,
                     label = { Text(stringResource(R.string.debug_search)) }
                 )

@@ -30,6 +30,9 @@ class SettingsRepoImpl : SettingsRepo, KoinComponent {
         /** 设置文件名；DE 迁移用的标记也放在同一份 prefs 里 */
         const val PREFS_NAME = "dhizuku_settings"
         const val KEY_MIGRATED = "neo_migrated_from_ce"
+
+        /** 单个应用单日调用记录上限的默认值 */
+        const val DEFAULT_APP_DAILY_LOG_LIMIT = 1000
     }
 
     private val context by inject<Context>()
@@ -85,6 +88,9 @@ class SettingsRepoImpl : SettingsRepo, KoinComponent {
         target.edit(true) { putBoolean(KEY_MIGRATED, true) }
     }
 
+    override fun flowAppDailyLogLimit(): Flow<Int> =
+        prefs.asFlow("app_daily_log_limit", DEFAULT_APP_DAILY_LOG_LIMIT)
+
     override fun flowWhitelistMode(): Flow<Boolean> =
         prefs.asFlow("whitelist_mode", false)
 
@@ -99,6 +105,12 @@ class SettingsRepoImpl : SettingsRepo, KoinComponent {
 
     override fun flowServiceStoppedByUser(): Flow<Boolean> =
         prefs.asFlow("service_stopped_by_user", false)
+
+    override var appDailyLogLimit: Int
+        get() = prefs.getInt("app_daily_log_limit", DEFAULT_APP_DAILY_LOG_LIMIT)
+        set(value) = prefs.edit(true) {
+            putInt("app_daily_log_limit", value)
+        }
 
     override var isWhitelistMode: Boolean
         get() = prefs.getBoolean("whitelist_mode", false)
@@ -308,6 +320,20 @@ class SettingsRepoImpl : SettingsRepo, KoinComponent {
         get() = prefs.getBoolean("api_denied_notification_enabled", true)
         set(value) = prefs.edit(true) {
             putBoolean("api_denied_notification_enabled", value)
+        }
+
+    override fun flowAuthMode(): Flow<String> =
+        prefs.asFlow("auth_mode", "Off")
+
+    override var authMode: String
+        get() = com.neodhizuku.more.data.settings.repo.AuthMode.of(
+            prefs.getString("auth_mode", "Off")
+        ).name
+        set(value) = prefs.edit(true) {
+            putString(
+                "auth_mode",
+                com.neodhizuku.more.data.settings.repo.AuthMode.of(value).name
+            )
         }
 
     override var isBiometricEnabled: Boolean

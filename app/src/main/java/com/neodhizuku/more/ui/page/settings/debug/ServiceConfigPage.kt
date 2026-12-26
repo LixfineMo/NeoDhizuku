@@ -1,5 +1,6 @@
 package com.neodhizuku.more.ui.page.settings.debug
 
+import com.neodhizuku.more.ui.widget.tvTextFieldNavigation
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -14,12 +15,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
+import com.neodhizuku.more.ui.component.NeoButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -61,9 +62,7 @@ fun ServiceConfigPage(
         windowInsets = windowInsets,
         onBack = { navController.navigateUp() },
         actions = {
-            TextButton(onClick = { viewModel.refresh(context.applicationContext) }) {
-                Text(stringResource(R.string.debug_info_refresh))
-            }
+            NeoTextButton(onClick = { viewModel.refresh(context.applicationContext) }, text = stringResource(R.string.debug_info_refresh))
         }
     ) { padding ->
         LazyColumn(
@@ -95,7 +94,7 @@ fun ServiceConfigPage(
                 OutlinedTextField(
                     value = viewModel.query,
                     onValueChange = { viewModel.updateQuery(it) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().tvTextFieldNavigation(),
                     singleLine = true,
                     label = { Text(stringResource(R.string.debug_search)) }
                 )
@@ -223,18 +222,14 @@ fun ServiceFileEditPage(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
                 )
-                TextButton(onClick = {
+                NeoTextButton(onClick = {
                     (context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)
                         ?.setPrimaryClip(
                             ClipData.newPlainText("NeoDhizuku", viewModel.content)
                         )
-                }) {
-                    Text(stringResource(R.string.debug_file_copy))
-                }
+                }, text = stringResource(R.string.debug_file_copy))
                 if (isJson && editable) {
-                    TextButton(onClick = { viewModel.format() }) {
-                        Text(stringResource(R.string.debug_file_format))
-                    }
+                    NeoTextButton(onClick = { viewModel.format() }, text = stringResource(R.string.debug_file_format))
                 }
             }
             if (!editable) {
@@ -263,13 +258,11 @@ fun ServiceFileEditPage(
                 )
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                TextButton(
+                NeoTextButton(
                     onClick = { navController.navigateUp() },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(stringResource(R.string.cancel))
-                }
-                Button(
+                    modifier = Modifier.weight(1f), text = stringResource(R.string.cancel)
+                )
+                NeoButton(
                     onClick = { viewModel.save(context.applicationContext, key) },
                     modifier = Modifier.weight(1f),
                     enabled = editable

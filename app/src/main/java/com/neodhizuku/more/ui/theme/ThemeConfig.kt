@@ -49,8 +49,14 @@ data class ThemeSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     /** 动态取色（Android 12+） */
     val useMonet: Boolean = true,
+    /** 悬浮底栏；关闭后底栏贴边，液态玻璃也随之不可用 */
+    val floatingNavBar: Boolean = true,
     /** 液态玻璃底部选择栏 */
     val useLiquidGlass: Boolean = true,
+    /** miuix 下卡片/弹窗内按钮保留边框，默认关（完全透明） */
+    val buttonKeepBorder: Boolean = false,
+    /** miuix 下按钮背景色跟随主题色，默认关；开启后所有按钮都是主题色 */
+    val buttonFollowThemeColor: Boolean = false,
     /** 管理器页面不出现在多任务（最近任务）列表 */
     val hideFromRecents: Boolean = false,
     /** 关闭动态取色时使用的种子色（ARGB） */
@@ -104,6 +110,9 @@ object ThemeConfig {
     private const val KEY_THEME_MODE = "theme_mode"
     private const val KEY_USE_MONET = "use_monet"
     private const val KEY_USE_LIQUID_GLASS = "use_liquid_glass"
+    private const val KEY_FLOATING_NAV_BAR = "floating_nav_bar"
+    private const val KEY_BUTTON_KEEP_BORDER = "button_keep_border"
+    private const val KEY_BUTTON_FOLLOW_THEME_COLOR = "button_follow_theme_color"
     private const val KEY_HIDE_FROM_RECENTS = "hide_from_recents"
     private const val KEY_CUSTOM_COLOR = "custom_color"
     private const val KEY_BACKGROUND_IMAGE_SET = "background_image_set"
@@ -126,6 +135,15 @@ object ThemeConfig {
 
     fun getUseMonet(context: Context): Boolean =
         prefs(context).getBoolean(KEY_USE_MONET, true)
+
+    fun getFloatingNavBar(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_FLOATING_NAV_BAR, true)
+
+    fun getButtonKeepBorder(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_BUTTON_KEEP_BORDER, false)
+
+    fun getButtonFollowThemeColor(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_BUTTON_FOLLOW_THEME_COLOR, false)
 
     fun getUseLiquidGlass(context: Context): Boolean =
         prefs(context).getBoolean(KEY_USE_LIQUID_GLASS, true)
@@ -171,6 +189,22 @@ object ThemeConfig {
         }
         NeoLog.d(NeoLog.THEME) { "setUseMonet -> $enabled" }
         prefs(context).edit().putBoolean(KEY_USE_MONET, enabled).apply()
+    }
+
+    fun setFloatingNavBar(context: Context, enabled: Boolean) {
+        NeoLog.d(NeoLog.THEME) { "floatingNavBar -> $enabled" }
+        prefs(context).edit().putBoolean(KEY_FLOATING_NAV_BAR, enabled).apply()
+    }
+
+    fun setButtonKeepBorder(context: Context, enabled: Boolean) {
+        NeoLog.d(NeoLog.THEME) { "buttonKeepBorder -> $enabled" }
+        prefs(context).edit().putBoolean(KEY_BUTTON_KEEP_BORDER, enabled).apply()
+        if (!enabled) setButtonFollowThemeColor(context, false)
+    }
+
+    fun setButtonFollowThemeColor(context: Context, enabled: Boolean) {
+        NeoLog.d(NeoLog.THEME) { "buttonFollowThemeColor -> $enabled" }
+        prefs(context).edit().putBoolean(KEY_BUTTON_FOLLOW_THEME_COLOR, enabled).apply()
     }
 
     fun setUseLiquidGlass(context: Context, enabled: Boolean) {
@@ -261,6 +295,13 @@ object ThemeConfig {
             card to gaussian
         }
         val pillFlow = p.asFlow(KEY_TABLET_SHOW_PILL, false)
+        val floatingFlow = p.asFlow(KEY_FLOATING_NAV_BAR, true)
+        val keepBorderFlow = p.asFlow(KEY_BUTTON_KEEP_BORDER, false)
+        val followThemeFlow = p.asFlow(KEY_BUTTON_FOLLOW_THEME_COLOR, false)
+        val buttonFlow = combine(
+            combine(keepBorderFlow, followThemeFlow) { a, b -> a to b },
+            floatingFlow
+        ) { pair, floating -> Triple(pair.first, pair.second, floating) }
         val scaleFlow = p.asFlow(KEY_BACKGROUND_SCALE, DEFAULT_BACKGROUND_SCALE)
         val offsetXFlow = p.asFlow(KEY_BACKGROUND_OFFSET_X, 0f)
         val offsetYFlow = p.asFlow(KEY_BACKGROUND_OFFSET_Y, 0f)
@@ -278,15 +319,19 @@ object ThemeConfig {
             },
             cardAndGaussianFlow,
             pillFlow,
-            transformFlow
-        ) { settings, cardAndGaussian, tabletShowPill, transform ->
+            transformFlow,
+            buttonFlow
+        ) { settings, cardAndGaussian, tabletShowPill, transform, button ->
             val final = settings.copy(
                 cardBlur = cardAndGaussian.first,
                 tabletShowPill = tabletShowPill,
                 gaussianBlur = cardAndGaussian.second,
                 backgroundScale = transform.first,
                 backgroundOffsetX = transform.second,
-                backgroundOffsetY = transform.third
+                backgroundOffsetY = transform.third,
+                floatingNavBar = button.third,
+                buttonKeepBorder = button.first,
+                buttonFollowThemeColor = button.second
             )
             NeoLog.v(NeoLog.THEME) { "themeFlow emit -> $final" }
             final

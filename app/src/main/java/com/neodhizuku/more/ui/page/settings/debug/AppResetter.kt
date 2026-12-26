@@ -35,10 +35,10 @@ object AppResetter : KoinComponent {
     fun reset(context: Context) {
         val app = context.applicationContext
 
-        // 1) 先关数据库，否则删掉文件后仍持有打开的句柄
+        // 先关数据库，否则删掉文件后仍持有打开的句柄
         runCatching { get<DhizukuRoom>().close() }
 
-        // 2) 清空 CE / DE 两边的全部 SharedPreferences
+        // 清空 CE / DE 两边的全部 SharedPreferences
         val contexts = mutableListOf(app)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             contexts += app.createDeviceProtectedStorageContext()
@@ -56,14 +56,13 @@ object AppResetter : KoinComponent {
             }
         }
 
-        // 3) 清内存运行态
         RequestPermissionToken.clearAll()
         ServiceStatus.setDebugValues(count = 0, startElapsed = -1L)
         OfficialEndpoint.forget()
         StartupUpdateChecker.resetForDebug()
         DpmApiCatalog.invalidateCache()
 
-        // 4) 删除私有目录里的一切（配置 json、背景图、数据库、缓存）
+        // 删除私有目录里的一切（配置 json、背景图、数据库、缓存）
         contexts.forEach { ctx ->
             listOf(
                 ctx.filesDir,
@@ -75,13 +74,12 @@ object AppResetter : KoinComponent {
         }
         runCatching { app.externalCacheDir?.deleteRecursively() }
 
-        // 5) 通知与守护服务
         runCatching {
             (app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancelAll()
         }
         runCatching { app.stopService(Intent(app, DaemonService::class.java)) }
 
-        // 6) 身份状态按系统真实值重建一次（不写库，只刷新内存）
+        // 身份状态按系统真实值重建一次（不写库，只刷新内存）
         runCatching { DhizukuState.sync(app) }
 
         NeoLog.i(NeoLog.BOOT) { "重置：应用数据已清空，准备退出管理器" }

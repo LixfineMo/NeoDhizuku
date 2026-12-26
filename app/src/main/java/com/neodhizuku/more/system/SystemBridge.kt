@@ -193,7 +193,6 @@ object SystemBridge {
         ensureAttached()
         val text = runCatching<String> { INeoSystem.Stub.asInterface(binder).state() }
             .getOrDefault("unavailable")
-        // 系统侧解挂时，打开管理页补挂一次。
         if ("armed=false" in text && ownerActive) {
             attached = attachNow(true)
             log("state: armed=false -> reattach=$attached")

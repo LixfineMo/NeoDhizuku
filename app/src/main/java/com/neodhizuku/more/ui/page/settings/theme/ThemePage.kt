@@ -15,14 +15,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -34,7 +37,7 @@ import com.neodhizuku.more.ui.component.NeoCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.neodhizuku.more.ui.component.NeoIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -42,7 +45,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -68,11 +71,11 @@ import kotlinx.coroutines.withContext
 import com.neodhizuku.more.NeoLog
 import com.neodhizuku.more.R
 import com.neodhizuku.more.data.common.util.BackgroundImageStore
+import com.neodhizuku.more.ui.component.NeoDropdownItem
+import com.neodhizuku.more.ui.component.NeoDropdownMenu
 import com.neodhizuku.more.ui.theme.ThemeConfig
 import com.neodhizuku.more.ui.theme.ThemeMode
 import com.neodhizuku.more.ui.theme.ThemeSettings
-import com.neodhizuku.more.ui.component.NeoDropdownItem
-import com.neodhizuku.more.ui.component.NeoDropdownMenu
 import com.neodhizuku.more.ui.theme.UiEngine
 import com.neodhizuku.more.ui.theme.UiEngineStore
 import com.neodhizuku.more.ui.util.RecentsVisibility
@@ -87,12 +90,14 @@ fun ThemePage(
     val settings by ThemeConfig.getThemeFlow(context)
         .collectAsState(initial = ThemeSettings())
     val uiEngine by UiEngineStore.engine.collectAsState()
+    val miuix = uiEngine == UiEngine.MIUIX
 
     val monetSupported = ThemeConfig.isMonetSupported()
     // 平板药丸开关只在宽屏设备上出现，手机端不需要知道这个选项。
     val expanded = LocalConfiguration.current.screenWidthDp >= 600
 
     var modeExpanded by remember { mutableStateOf(false) }
+    var engineExpanded by remember { mutableStateOf(false) }
     var showCrop by remember { mutableStateOf(false) }
 
     val scope = rememberCoroutineScope()
@@ -120,7 +125,7 @@ fun ThemePage(
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = {
+                    NeoIconButton(onClick = {
                         NeoLog.d(NeoLog.NAV) { "ThemePage: navigateUp" }
                         navController.navigateUp()
                     }) {
@@ -130,9 +135,7 @@ fun ThemePage(
                         )
                     }
                 },
-                title = {
-                    Text(stringResource(R.string.theme_title))
-                }
+                title = { Text(stringResource(R.string.theme_title)) }
             )
         }) { padding ->
         LazyColumn(
@@ -143,6 +146,11 @@ fun ThemePage(
                 .padding(contentPadding),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // KSU 风格静态模拟预览：不交互，只随主题色 / 深浅色 / 引擎变化
+            item("preview") {
+                ThemePreview(settings = settings, miuix = miuix)
+            }
+
             item("appearance_title") {
                 Text(
                     stringResource(R.string.theme_appearance_section),
@@ -157,37 +165,51 @@ fun ThemePage(
                     colors = CardDefaults.elevatedCardColors()
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        ThemeModeSelector(
-                            current = settings.themeMode,
-                            expanded = modeExpanded,
-                            onToggle = {
-                                modeExpanded = !modeExpanded
-                                NeoLog.v(NeoLog.THEME) { "mode expanded -> $modeExpanded" }
-                            }
-                        )
-
-                        AnimatedVisibility(visible = modeExpanded) {
-                            Column(modifier = Modifier.fillMaxWidth()) {
-                                // 必须列出全部模式：若用 filter 排除当前项，
-                                // 用户点选后该项变成当前值，下次展开就找不到了。
-                                ThemeMode.entries.forEach { mode ->
-                                    HorizontalDivider(
-                                        modifier = Modifier.padding(horizontal = 16.dp),
-                                        color = MaterialTheme.colorScheme.outlineVariant
-                                    )
-                                    ThemeModeItem(
-                                        label = stringResource(labelResOf(mode)),
-                                        desc = stringResource(descResOf(mode)),
-                                        selected = mode == settings.themeMode,
-                                        onClick = {
-                                            NeoLog.d(NeoLog.THEME) {
-                                                "mode selected: ${mode.name} " +
-                                                    "(prev=${settings.themeMode.name})"
+                        // 深浅色：标题固定「深浅色」，副标题显示当前选择
+                        Box {
+                            ThemeEntryHeader(
+                                title = stringResource(R.string.theme_dark_light_title),
+                                desc = stringResource(labelResOf(settings.themeMode)),
+                                expanded = modeExpanded,
+                                onClick = { modeExpanded = !modeExpanded }
+                            )
+                            if (miuix) {
+                                // miuix：悬浮弹窗，条目不带灰色小字解释
+                                NeoDropdownMenu(
+                                    expanded = modeExpanded,
+                                    onDismissRequest = { modeExpanded = false }
+                                ) {
+                                    ThemeMode.entries.forEach { mode ->
+                                        NeoDropdownItem(
+                                            text = stringResource(labelResOf(mode)),
+                                            selected = mode == settings.themeMode,
+                                            onClick = {
+                                                ThemeConfig.setThemeMode(context, mode)
+                                                modeExpanded = false
                                             }
-                                            ThemeConfig.setThemeMode(context, mode)
-                                            modeExpanded = false
-                                        }
-                                    )
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        // M3：>=4 项用抽屉式圆点列表，不使用悬浮弹窗
+                        if (!miuix) {
+                            AnimatedVisibility(visible = modeExpanded) {
+                                Column(modifier = Modifier.fillMaxWidth()) {
+                                    ThemeMode.entries.forEach { mode ->
+                                        HorizontalDivider(
+                                            modifier = Modifier.padding(horizontal = 16.dp),
+                                            color = MaterialTheme.colorScheme.outlineVariant
+                                        )
+                                        DotOption(
+                                            label = stringResource(labelResOf(mode)),
+                                            selected = mode == settings.themeMode,
+                                            onClick = {
+                                                ThemeConfig.setThemeMode(context, mode)
+                                                modeExpanded = false
+                                            }
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -198,34 +220,12 @@ fun ThemePage(
                         )
 
                         if (monetSupported) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        stringResource(R.string.theme_monet),
-                                        style = MaterialTheme.typography.titleMedium
-                                    )
-                                    Text(
-                                        stringResource(R.string.theme_monet_desc),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                Switch(
-                                    checked = settings.useMonet,
-                                    onCheckedChange = { enabled ->
-                                        NeoLog.d(NeoLog.THEME) {
-                                            "monet -> $enabled (prev=${settings.useMonet})"
-                                        }
-                                        ThemeConfig.setUseMonet(context, enabled)
-                                    }
-                                )
-                            }
+                            ThemeSwitch(
+                                title = stringResource(R.string.theme_monet),
+                                desc = stringResource(R.string.theme_monet_desc),
+                                checked = settings.useMonet,
+                                onChange = { ThemeConfig.setUseMonet(context, it) }
+                            )
                         } else {
                             Row(
                                 modifier = Modifier
@@ -271,10 +271,6 @@ fun ThemePage(
                                         label = stringResource(labelRes),
                                         selected = colorHex == settings.customColor,
                                         onClick = {
-                                            NeoLog.d(NeoLog.THEME) {
-                                                "customColor -> #${Integer.toHexString(colorHex)} " +
-                                                    "(prev=#${Integer.toHexString(settings.customColor)})"
-                                            }
                                             ThemeConfig.setCustomColor(context, colorHex)
                                         }
                                     )
@@ -286,42 +282,105 @@ fun ThemePage(
                             modifier = Modifier.padding(horizontal = 16.dp),
                             color = MaterialTheme.colorScheme.outlineVariant
                         )
-                        EngineEntry(
-                            title = stringResource(R.string.ui_engine_title),
-                            desc = stringResource(R.string.ui_engine_desc),
-                            current = uiEngine,
-                            onSelect = { UiEngineStore.set(context, it) }
-                        )
+
+                        // UI 引擎：miuix 用弹出式菜单，M3 用圆点卡片列表
+                        Box {
+                            ThemeEntryHeader(
+                                title = stringResource(R.string.ui_engine_title),
+                                desc = stringResource(
+                                    if (miuix) R.string.ui_engine_miuix
+                                    else R.string.ui_engine_original
+                                ),
+                                expanded = engineExpanded,
+                                onClick = { engineExpanded = !engineExpanded },
+                                showChevron = false
+                            )
+                            if (miuix) {
+                                NeoDropdownMenu(
+                                    expanded = engineExpanded,
+                                    onDismissRequest = { engineExpanded = false }
+                                ) {
+                                    UiEngine.entries.forEach { engine ->
+                                        NeoDropdownItem(
+                                            text = stringResource(
+                                                if (engine == UiEngine.MIUIX) R.string.ui_engine_miuix
+                                                else R.string.ui_engine_original
+                                            ),
+                                            selected = engine == uiEngine,
+                                            onClick = {
+                                                UiEngineStore.set(context, engine)
+                                                engineExpanded = false
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (!miuix) {
+                            // M3：参考主题风格选择卡片，两项常显，不用悬浮弹窗
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                UiEngine.entries.forEach { engine ->
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                        color = MaterialTheme.colorScheme.outlineVariant
+                                    )
+                                    DotOption(
+                                        label = stringResource(
+                                            if (engine == UiEngine.MIUIX) R.string.theme_engine_miuix
+                                            else R.string.theme_engine_m3
+                                        ),
+                                        desc = stringResource(
+                                            if (engine == UiEngine.MIUIX) R.string.theme_engine_miuix_desc
+                                            else R.string.theme_engine_m3_desc
+                                        ),
+                                        selected = engine == uiEngine,
+                                        onClick = { UiEngineStore.set(context, engine) }
+                                    )
+                                }
+                            }
+                        }
 
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),
                             color = MaterialTheme.colorScheme.outlineVariant
                         )
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    stringResource(R.string.theme_gaussian_blur),
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                                Text(
-                                    stringResource(R.string.theme_gaussian_blur_desc),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Switch(
-                                checked = settings.gaussianBlur,
-                                onCheckedChange = { enabled ->
-                                    NeoLog.d(NeoLog.THEME) { "gaussianBlur -> $enabled" }
-                                    ThemeConfig.setGaussianBlur(context, enabled)
-                                }
+                        ThemeSwitch(
+                            title = stringResource(R.string.theme_gaussian_blur),
+                            desc = stringResource(R.string.theme_gaussian_blur_desc),
+                            checked = settings.gaussianBlur,
+                            onChange = { ThemeConfig.setGaussianBlur(context, it) }
+                        )
+                    }
+                }
+            }
+
+            // 仅 miuix：按钮外观两项，第二项在第一项开启后划出
+            if (miuix) {
+                item("button_style_card") {
+                    NeoCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            ThemeSwitch(
+                                title = stringResource(R.string.theme_button_keep_border),
+                                desc = stringResource(R.string.theme_button_keep_border_desc),
+                                checked = settings.buttonKeepBorder,
+                                onChange = { ThemeConfig.setButtonKeepBorder(context, it) }
                             )
+                            AnimatedVisibility(visible = settings.buttonKeepBorder) {
+                                Column(modifier = Modifier.fillMaxWidth()) {
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                        color = MaterialTheme.colorScheme.outlineVariant
+                                    )
+                                    ThemeSwitch(
+                                        title = stringResource(R.string.theme_button_follow_theme),
+                                        desc = stringResource(R.string.theme_button_follow_theme_desc),
+                                        checked = settings.buttonFollowThemeColor,
+                                        onChange = {
+                                            ThemeConfig.setButtonFollowThemeColor(context, it)
+                                        }
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -341,34 +400,26 @@ fun ThemePage(
                     colors = CardDefaults.elevatedCardColors()
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    stringResource(R.string.theme_liquid_glass),
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                                Text(
-                                    stringResource(R.string.theme_liquid_glass_desc),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Switch(
-                                checked = settings.useLiquidGlass,
-                                onCheckedChange = { enabled ->
-                                    NeoLog.d(NeoLog.THEME) {
-                                        "liquidGlass -> $enabled (prev=${settings.useLiquidGlass})"
-                                    }
-                                    ThemeConfig.setUseLiquidGlass(context, enabled)
-                                }
-                            )
-                        }
+                        ThemeSwitch(
+                            title = stringResource(R.string.theme_floating_nav_bar),
+                            desc = stringResource(R.string.theme_floating_nav_bar_desc),
+                            checked = settings.floatingNavBar,
+                            onChange = { ThemeConfig.setFloatingNavBar(context, it) }
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+                        // 液态玻璃收在悬浮底栏下方：底栏关闭或 M3 引擎时永久灰色不可开启
+                        val glassEnabled = settings.floatingNavBar && miuix
+                        ThemeSwitch(
+                            title = stringResource(R.string.theme_liquid_glass),
+                            desc = if (glassEnabled) stringResource(R.string.theme_liquid_glass_desc)
+                            else stringResource(R.string.theme_liquid_glass_disabled),
+                            checked = settings.useLiquidGlass && glassEnabled,
+                            enabled = glassEnabled,
+                            onChange = { ThemeConfig.setUseLiquidGlass(context, it) }
+                        )
 
                         // 仅宽屏可见：默认关闭，关闭时侧栏贴边、不画选中胶囊。
                         if (expanded) {
@@ -376,66 +427,27 @@ fun ThemePage(
                                 modifier = Modifier.padding(horizontal = 16.dp),
                                 color = MaterialTheme.colorScheme.outlineVariant
                             )
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        stringResource(R.string.theme_tablet_pill),
-                                        style = MaterialTheme.typography.titleMedium
-                                    )
-                                    Text(
-                                        stringResource(R.string.theme_tablet_pill_desc),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                Switch(
-                                    checked = settings.tabletShowPill,
-                                    onCheckedChange = { enabled ->
-                                        NeoLog.d(NeoLog.THEME) {
-                                            "tabletShowPill -> $enabled (prev=${settings.tabletShowPill})"
-                                        }
-                                        ThemeConfig.setTabletShowPill(context, enabled)
-                                    }
-                                )
-                            }
+                            ThemeSwitch(
+                                title = stringResource(R.string.theme_tablet_pill),
+                                desc = stringResource(R.string.theme_tablet_pill_desc),
+                                checked = settings.tabletShowPill,
+                                onChange = { ThemeConfig.setTabletShowPill(context, it) }
+                            )
                         }
 
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),
                             color = MaterialTheme.colorScheme.outlineVariant
                         )
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    stringResource(R.string.theme_hide_from_recents),
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                                Text(
-                                    stringResource(R.string.theme_hide_from_recents_desc),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                        ThemeSwitch(
+                            title = stringResource(R.string.theme_hide_from_recents),
+                            desc = stringResource(R.string.theme_hide_from_recents_desc),
+                            checked = settings.hideFromRecents,
+                            onChange = {
+                                ThemeConfig.setHideFromRecents(context, it)
+                                RecentsVisibility.apply(context, it)
                             }
-                            Switch(
-                                checked = settings.hideFromRecents,
-                                onCheckedChange = { enabled ->
-                                    ThemeConfig.setHideFromRecents(context, enabled)
-                                    RecentsVisibility.apply(context, enabled)
-                                }
-                            )
-                        }
+                        )
                     }
                 }
             }
@@ -461,21 +473,15 @@ fun ThemePage(
                             horizontalArrangement = Arrangement.SpaceEvenly,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            TextButton(onClick = { pickLauncher.launch("image/*") }) {
-                                Text(stringResource(R.string.theme_background_pick))
+                            NeoTextButton(onClick = { pickLauncher.launch("image/*") }, text = stringResource(R.string.theme_background_pick))
+                            if (settings.backgroundImageSet) {
+                                NeoTextButton(onClick = { showCrop = true }, text = stringResource(R.string.theme_background_adjust))
                             }
                             if (settings.backgroundImageSet) {
-                                TextButton(onClick = { showCrop = true }) {
-                                    Text(stringResource(R.string.theme_background_adjust))
-                                }
-                            }
-                            if (settings.backgroundImageSet) {
-                                TextButton(onClick = {
+                                NeoTextButton(onClick = {
                                     BackgroundImageStore.clear(context)
                                     ThemeConfig.setBackgroundImageSet(context, false)
-                                }) {
-                                    Text(stringResource(R.string.theme_background_clear))
-                                }
+                                }, text = stringResource(R.string.theme_background_clear))
                             }
                         }
 
@@ -491,9 +497,7 @@ fun ThemePage(
                                 )
                                 Slider(
                                     value = settings.backgroundBlur,
-                                    onValueChange = {
-                                        ThemeConfig.setBackgroundBlur(context, it)
-                                    },
+                                    onValueChange = { ThemeConfig.setBackgroundBlur(context, it) },
                                     valueRange = 0f..ThemeConfig.MAX_BACKGROUND_BLUR,
                                     modifier = Modifier.fillMaxWidth()
                                 )
@@ -504,9 +508,7 @@ fun ThemePage(
                                 )
                                 Slider(
                                     value = settings.backgroundDim,
-                                    onValueChange = {
-                                        ThemeConfig.setBackgroundDim(context, it)
-                                    },
+                                    onValueChange = { ThemeConfig.setBackgroundDim(context, it) },
                                     valueRange = 0f..1f,
                                     modifier = Modifier.fillMaxWidth()
                                 )
@@ -522,9 +524,7 @@ fun ThemePage(
                                 )
                                 Slider(
                                     value = settings.cardBlur,
-                                    onValueChange = {
-                                        ThemeConfig.setCardBlur(context, it)
-                                    },
+                                    onValueChange = { ThemeConfig.setCardBlur(context, it) },
                                     valueRange = 0f..ThemeConfig.MAX_CARD_BLUR,
                                     modifier = Modifier.fillMaxWidth()
                                 )
@@ -542,6 +542,214 @@ fun ThemePage(
                 onDismiss = { showCrop = false }
             )
         }
+    }
+}
+
+/** KSU 风格静态模拟预览：标题、主色块、几行占位条、底部四格药丸。 */
+@Composable
+private fun ThemePreview(settings: ThemeSettings, miuix: Boolean) {
+    val primary = MaterialTheme.colorScheme.primary
+    val surface = MaterialTheme.colorScheme.surfaceContainerLow
+    val label = MaterialTheme.colorScheme.onSurfaceVariant
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface,
+            modifier = Modifier.width(190.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = label
+                )
+                Surface(
+                    shape = RoundedCornerShape(if (miuix) 16.dp else 8.dp),
+                    color = surface,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Box(
+                                modifier = Modifier
+                                    .size(52.dp)
+                                    .background(primary.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+                            )
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(12.dp)
+                                        .background(label.copy(alpha = 0.16f), RoundedCornerShape(6.dp))
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(12.dp)
+                                        .background(label.copy(alpha = 0.10f), RoundedCornerShape(6.dp))
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(60.dp))
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(10.dp)
+                                .background(label.copy(alpha = 0.10f), RoundedCornerShape(6.dp))
+                        )
+                    }
+                }
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = surface,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        repeat(4) { index ->
+                            Box(
+                                modifier = Modifier
+                                    .size(12.dp)
+                                    .background(
+                                        if (index == 0) primary else label.copy(alpha = 0.75f),
+                                        RoundedCornerShape(4.dp)
+                                    )
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** 带标题与当前值的入口行；miuix 下不显示展开箭头（用悬浮弹窗）。 */
+@Composable
+private fun ThemeEntryHeader(
+    title: String,
+    desc: String,
+    expanded: Boolean,
+    onClick: () -> Unit,
+    showChevron: Boolean = true
+) {
+    Surface(
+        onClick = onClick,
+        color = Color.Transparent,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    desc,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (showChevron) {
+                Icon(
+                    imageVector = if (expanded) Icons.Filled.KeyboardArrowUp
+                    else Icons.Filled.KeyboardArrowDown,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+/** M3 风格圆点卡片选项（参考主题风格选择卡片）。 */
+@Composable
+private fun DotOption(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    desc: String? = null
+) {
+    Surface(
+        onClick = onClick,
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+        else Color.Transparent,
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.titleMedium)
+                if (desc != null) {
+                    Text(
+                        desc,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            RadioButton(selected = selected, onClick = onClick)
+        }
+    }
+}
+
+@Composable
+private fun ThemeSwitch(
+    title: String,
+    desc: String,
+    checked: Boolean,
+    enabled: Boolean = true,
+    onChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                color = if (enabled) MaterialTheme.colorScheme.onSurface
+                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+            )
+            Text(
+                desc,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                    alpha = if (enabled) 1f else 0.5f
+                )
+            )
+        }
+        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
 }
 
@@ -573,8 +781,6 @@ private fun ThemeColorChip(
         verticalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier.width(72.dp)
     ) {
-        // 用 material3 的 Surface(onClick) 承载点击：Modifier.clickable 在部分
-        // foundation 版本下解析不到，这里统一走 Surface。
         Surface(
             onClick = onClick,
             modifier = Modifier.size(46.dp),
@@ -611,146 +817,4 @@ private fun labelResOf(mode: ThemeMode): Int = when (mode) {
     ThemeMode.LIGHT -> R.string.theme_mode_light
     ThemeMode.DARK -> R.string.theme_mode_dark
     ThemeMode.AMOLED -> R.string.theme_mode_amoled
-}
-
-private fun descResOf(mode: ThemeMode): Int = when (mode) {
-    ThemeMode.SYSTEM -> R.string.theme_mode_system_desc
-    ThemeMode.LIGHT -> R.string.theme_mode_light_desc
-    ThemeMode.DARK -> R.string.theme_mode_dark_desc
-    ThemeMode.AMOLED -> R.string.theme_mode_amoled_desc
-}
-
-@Composable
-private fun ThemeModeSelector(
-    current: ThemeMode,
-    expanded: Boolean,
-    onToggle: () -> Unit
-) {
-    Surface(
-        onClick = onToggle,
-        color = Color.Transparent,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    stringResource(labelResOf(current)),
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Text(
-                    stringResource(descResOf(current)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Icon(
-                imageVector = if (expanded) Icons.Filled.KeyboardArrowUp
-                else Icons.Filled.KeyboardArrowDown,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
-private fun ThemeModeItem(
-    label: String,
-    desc: String,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    // 不用 Modifier.clickable（该符号在部分 Compose foundation 版本下解析不到），
-    // 改用 material3 的 Surface(onClick=...)。
-    androidx.compose.material3.Surface(
-        onClick = onClick,
-        color = androidx.compose.ui.graphics.Color.Transparent,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(label, style = MaterialTheme.typography.titleMedium)
-                Text(
-                    desc,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            if (selected) {
-                Icon(
-                    imageVector = Icons.TwoTone.CheckCircle,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            } else {
-                RadioButton(selected = selected, onClick = onClick)
-            }
-        }
-    }
-}
-
-@Composable
-private fun EngineEntry(
-    title: String,
-    desc: String,
-    current: UiEngine,
-    onSelect: (UiEngine) -> Unit
-) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        Surface(
-            onClick = { expanded = true },
-            color = Color.Transparent,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        desc,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Text(
-                    stringResource(
-                        if (current == UiEngine.MIUIX) R.string.ui_engine_miuix
-                        else R.string.ui_engine_original
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
-        NeoDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            NeoDropdownItem(
-                text = stringResource(R.string.ui_engine_original),
-                selected = current == UiEngine.ORIGINAL,
-                onClick = { onSelect(UiEngine.ORIGINAL); expanded = false }
-            )
-            NeoDropdownItem(
-                text = stringResource(R.string.ui_engine_miuix),
-                selected = current == UiEngine.MIUIX,
-                onClick = { onSelect(UiEngine.MIUIX); expanded = false }
-            )
-        }
-    }
 }

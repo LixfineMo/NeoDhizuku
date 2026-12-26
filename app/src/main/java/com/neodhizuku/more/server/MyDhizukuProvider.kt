@@ -16,6 +16,11 @@ import org.koin.core.component.inject
 
 class MyDhizukuProvider : DhizukuProvider(), KoinComponent {
 
+    override fun onCreate(): Boolean {
+        context?.let { ClientApiVersion.init(it) }
+        return super.onCreate()
+    }
+
     override fun onCreateService(client: IDhizukuClient): DhizukuService {
         val state = DhizukuState.state
         val stopped = runCatching { settingsRepo.isServiceStoppedByUser }.getOrDefault(false)
@@ -41,6 +46,7 @@ class MyDhizukuProvider : DhizukuProvider(), KoinComponent {
      * 失败还是成功由 MyDhizukuService 在接口层面决定（见 DenyMode 的说明）。
      */
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
+        context?.let { ClientApiVersion.init(it) }
         // 客户端 API 在 init() 的 extras 里带上版本号，
         // 原版不会带，读不到即按 Legacy 处理（ClientApiVersion.LEGACY）。
         // 身份一律用 Binder.getCallingUid() 判定，不取信 extras 里任何自报字段；
@@ -52,12 +58,12 @@ class MyDhizukuProvider : DhizukuProvider(), KoinComponent {
             val uid = Binder.getCallingUid()
             val version = extras?.getInt(DhizukuVariables.PARAM_CLIENT_API_VERSION, ClientApiVersion.LEGACY)
                 ?: ClientApiVersion.LEGACY
-            val packageName = runCatching {
-                context?.packageManager?.getPackagesForUid(uid)?.firstOrNull()
-            }.getOrNull()
-            ClientApiVersion.report(uid, version, packageName)
+            val packages = runCatching {
+                context?.packageManager?.getPackagesForUid(uid)?.toList().orEmpty()
+            }.getOrDefault(emptyList())
+            ClientApiVersion.report(uid, version, packages)
             NeoLog.i(NeoLog.SERVER) {
-                "provider: 客户端 API 版本 uid=$uid version=${ClientApiVersion.label(version)} pkg=$packageName"
+                "provider: 客户端 API 版本 uid=$uid version=${ClientApiVersion.label(version)} pkg=$packages"
             }
         }
         val stopped = runCatching { settingsRepo.isServiceStoppedByUser }.getOrDefault(false)

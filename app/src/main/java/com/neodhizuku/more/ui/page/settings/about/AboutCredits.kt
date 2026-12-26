@@ -13,7 +13,7 @@ import com.neodhizuku.more.ui.component.NeoAlertDialog as AlertDialog
 import com.neodhizuku.more.ui.component.NeoCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +43,11 @@ val CREDITS: List<Credit> = listOf(
         "Dhizuku",
         R.string.about_credit_dhizuku,
         "https://github.com/iamr0s/Dhizuku"
+    ),
+    Credit(
+        "DhizukuF",
+        R.string.about_credit_dhizukuf,
+        "https://github.com/Char0n/DhizukuF"
     ),
     Credit(
         "Dhizuku-API",
@@ -139,9 +144,7 @@ private fun CreditsDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
+            NeoTextButton(onClick = onDismiss, text = stringResource(R.string.cancel))
         }
     )
 }

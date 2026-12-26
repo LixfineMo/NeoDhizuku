@@ -39,11 +39,11 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.neodhizuku.more.ui.component.NeoIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -99,6 +99,8 @@ private fun cardIcon(id: HomeCardId): ImageVector = when (id) {
     HomeCardId.BADGES -> Icons.TwoTone.Code
     HomeCardId.SETTINGS -> Icons.TwoTone.Settings
     HomeCardId.APP_MANAGEMENT -> Icons.TwoTone.RoomPreferences
+    HomeCardId.DISH -> Icons.TwoTone.Terminal
+    HomeCardId.ADB_TCP -> Icons.TwoTone.Adb
     HomeCardId.DHIZUKU -> Icons.TwoTone.SwapHorizontalCircle
     HomeCardId.SHIZUKU -> Icons.TwoTone.Terminal
     HomeCardId.QUICK_ACTIVATE -> Icons.TwoTone.Bolt
@@ -134,15 +136,13 @@ fun LayoutModifyPage(
             title = { Text(stringResource(R.string.layout_modify_reset)) },
             text = { Text(stringResource(R.string.layout_modify_reset_confirm)) },
             confirmButton = {
-                TextButton(onClick = {
+                NeoTextButton(onClick = {
                     showReset = false
                     async { HomeLayoutStore.reset() }
-                }) { Text(stringResource(R.string.confirm)) }
+                }, text = stringResource(R.string.confirm))
             },
             dismissButton = {
-                TextButton(onClick = { showReset = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
+                NeoTextButton(onClick = { showReset = false }, text = stringResource(R.string.cancel))
             }
         )
     }
@@ -155,7 +155,7 @@ fun LayoutModifyPage(
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
+                    NeoIconButton(onClick = { navController.navigateUp() }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.TwoTone.ArrowBack,
                             contentDescription = null
@@ -164,13 +164,13 @@ fun LayoutModifyPage(
                 },
                 title = { Text(stringResource(R.string.layout_modify_title)) },
                 actions = {
-                    IconButton(onClick = { async { HomeLayoutStore.showAll() } }) {
+                    NeoIconButton(onClick = { async { HomeLayoutStore.showAll() } }) {
                         Icon(
                             imageVector = Icons.Outlined.CheckCircle,
                             contentDescription = stringResource(R.string.layout_modify_restore_all)
                         )
                     }
-                    IconButton(onClick = { showReset = true }) {
+                    NeoIconButton(onClick = { showReset = true }) {
                         Icon(
                             imageVector = Icons.Filled.RestartAlt,
                             contentDescription = stringResource(R.string.layout_modify_reset)
@@ -302,7 +302,7 @@ private fun LazyItemScope.PreviewCard(
             }
 
             Box {
-                TextButton(onClick = { menuExpanded = true }) {
+                NeoTextButton(onClick = { menuExpanded = true }) {
                     Text(
                         text = stringResource(sizeLabelRes(entry.size)),
                         style = MaterialTheme.typography.labelMedium
@@ -347,7 +347,7 @@ private fun LazyItemScope.PreviewCard(
                 }
             }
 
-            IconButton(onClick = onToggle) {
+            NeoIconButton(onClick = onToggle) {
                 Icon(
                     imageVector = if (entry.enabled) Icons.TwoTone.Cancel
                     else Icons.Outlined.CheckCircle,

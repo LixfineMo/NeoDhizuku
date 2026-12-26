@@ -1,0 +1,55 @@
+package com.neodhizuku.more.dish
+
+import android.content.Context
+import androidx.core.content.edit
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
+
+/**
+ * Terminals that sent a dish registration request. They are shown in NeoDhizuku > App management
+ * under the name "dish" (with the terminal app in brackets), even before they are approved.
+ */
+object DishRegistry : KoinComponent {
+    private const val PREFIX = "uid_"
+    private val context by inject<Context>()
+
+    private val prefs by lazy {
+        val deviceProtected = runCatching {
+            context.createDeviceProtectedStorageContext()
+        }.getOrDefault(context)
+        runCatching { deviceProtected.getSharedPreferences("dish_registry", Context.MODE_PRIVATE) }
+            .getOrDefault(context.getSharedPreferences("dish_registry", Context.MODE_PRIVATE))
+    }
+
+    fun register(uid: Int, label: String) {
+        if (prefs.getString(PREFIX + uid, null) == label) return
+        prefs.edit { putString(PREFIX + uid, label) }
+    }
+
+    /** Forgets a terminal, so it disappears from the app list. A new dish request registers it again. */
+    fun unregister(uid: Int) {
+        if (prefs.contains(PREFIX + uid)) prefs.edit { remove(PREFIX + uid) }
+    }
+
+    fun isDish(uid: Int): Boolean = prefs.contains(PREFIX + uid)
+
+    /** The label stored by the last registration, or null for an unknown terminal. */
+    fun labelOf(uid: Int): String? = prefs.getString(PREFIX + uid, null)
+
+    fun all(): Map<Int, String> = prefs.all
+        .filterKeys { it.startsWith(PREFIX) }
+        .mapNotNull { (key, value) ->
+            val uid = key.removePrefix(PREFIX).toIntOrNull() ?: return@mapNotNull null
+            uid to (value as? String ?: "")
+        }.toMap()
+
+    /** App-list label: only registered terminals get the mark. */
+    fun mark(uid: Int, appLabel: String): String =
+        if (isDish(uid) && DishPrefs.showLabel) "$appLabel (DISH)" else appLabel
+
+    /** Name shown in the list and in the dialog: "Termux (DISH)", or plain "Termux" when disabled. */
+    fun displayName(uid: Int, appLabel: String?): String {
+        val label = appLabel?.takeIf { it.isNotBlank() } ?: prefs.getString(PREFIX + uid, null) ?: "uid $uid"
+        return if (DishPrefs.showLabel) "$label (DISH)" else label
+    }
+}

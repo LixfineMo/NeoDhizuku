@@ -19,10 +19,8 @@ inline fun <reified T> SharedPreferences.asFlow(
         }
     }
 ) = callbackFlow {
-    // 初始值发射
     trySend(getter())
 
-    // 监听数据变化
     val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changedKey ->
         if (changedKey == key) {
             trySend(getter())
@@ -30,7 +28,6 @@ inline fun <reified T> SharedPreferences.asFlow(
     }
     registerOnSharedPreferenceChangeListener(listener)
 
-    // 取消监听
     awaitClose { unregisterOnSharedPreferenceChangeListener(listener) }
 }
 

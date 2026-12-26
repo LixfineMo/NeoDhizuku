@@ -14,8 +14,8 @@ sealed class SettingsRoute(val route: String) {
     data object CallLog : SettingsRoute("call_log")
     data object Settings : SettingsRoute("settings")
     data object Security : SettingsRoute("security")
-    /** 生物识别保护：从设置页「服务」板块进入 */
-    data object Biometric : SettingsRoute("biometric")
+    /** 设备认证（含生物识别保护）：从设置页「服务」板块进入 */
+    data object DeviceAuth : SettingsRoute("device_auth")
     data object Whitelist : SettingsRoute("whitelist")
     /** 单项接口配置：逐个接口决定每个应用能用到哪一步 */
     data object ApiPolicy : SettingsRoute("api_policy")
@@ -49,6 +49,16 @@ sealed class SettingsRoute(val route: String) {
     data object DebugServiceFileEdit : SettingsRoute("debug_service_file/{key}") {
         fun route(key: String) = "debug_service_file/$key"
     }
+    /** 账户认证器管理：经 Shizuku 列账户、冻结/解冻认证器 */
+    data object AccountManager : SettingsRoute("account_manager")
+    /** 多用户管理：经 Shizuku 列用户、移除次要用户 */
+    data object UserManager : SettingsRoute("user_manager")
+    /** 应用内终端：直接执行 dish 指令 */
+    data object Terminal : SettingsRoute("terminal")
+    /** 导出页：脚本与可执行副本，供其他终端应用使用 */
+    data object Dish : SettingsRoute("dish")
+    /** 通过所有者权限开启本机 ADB TCP 端口 */
+    data object AdbTcp : SettingsRoute("adb_tcp")
     data object QuickActivate : SettingsRoute("quick_activate")
     data object Activate : SettingsRoute("activate/{mode}") {
         enum class Mode {

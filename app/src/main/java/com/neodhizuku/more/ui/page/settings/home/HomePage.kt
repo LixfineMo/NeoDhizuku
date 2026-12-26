@@ -72,17 +72,17 @@ import com.neodhizuku.more.ui.component.LocalCardSolidFallback
 import com.neodhizuku.more.ui.component.MiuixGlassLayer
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.neodhizuku.more.ui.component.NeoIconButton
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.neodhizuku.more.ui.component.NeoOutlinedButton
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
@@ -129,6 +129,7 @@ import com.neodhizuku.more.NeoDhizuku
 import com.neodhizuku.more.NeoLog
 import com.neodhizuku.more.R
 import com.neodhizuku.more.ui.theme.combine
+import com.neodhizuku.more.data.common.util.AdbTcpLauncher
 import com.neodhizuku.more.data.common.util.DpDirectActivation
 import com.neodhizuku.more.data.common.util.StartupUpdateChecker
 import com.neodhizuku.more.data.common.util.checkShizukuWorked
@@ -175,7 +176,6 @@ fun HomePage(
     // 冷启动时已在 Application 里按所选来源查过一次，这里只负责把结果显示出来
     val startupUpdate by StartupUpdateChecker.state.collectAsState()
 
-    // 布局修改页的改动即时反映到首页
     val layoutEntries by HomeLayoutStore.snapshot().collectAsState()
 
     // 「分离」开关：默认关闭时首页与上游 Dhizuku 一致，只保留 Shizuku / ADB；
@@ -191,6 +191,12 @@ fun HomePage(
     }
     LaunchedEffect(dhizukuState.isActive) {
         setupPendingRestore = DpDirectActivation.isPendingRestore(context)
+    }
+
+    // 其他所有者的 Dhizuku-server 授权本应用代理执行时，同样给出 TCP 调试入口
+    var proxyOwner by remember { mutableStateOf(false) }
+    LaunchedEffect(dhizukuState.isOwner) {
+        proxyOwner = !dhizukuState.isOwner && AdbTcpLauncher.hasProxyOwner(context)
     }
 
     Scaffold(
@@ -261,6 +267,14 @@ fun HomePage(
                             AppManagementWidget(navController, onSelectTab, pad)
                         }
 
+                    HomeCardId.DISH -> if (dhizukuState.isActive) item("dish") {
+                        DishWidget(navController, pad)
+                    }
+
+                    HomeCardId.ADB_TCP -> if (dhizukuState.isOwner || proxyOwner) item("adb_tcp") {
+                        AdbTcpWidget(navController, pad)
+                    }
+
                     HomeCardId.DHIZUKU -> if (dhizukuState.isOwner) item("dhizuku") {
                         DhizukuWidget(navController, pad)
                     }
@@ -321,9 +335,7 @@ private fun LazyItemScope.StartupUpdateWidget(
         },
         content = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { navController.navigate(SettingsRoute.About.route) }) {
-                    Text(stringResource(R.string.home_update_detail))
-                }
+                NeoTextButton(onClick = { navController.navigate(SettingsRoute.About.route) }, text = stringResource(R.string.home_update_detail))
             }
         }
     )
@@ -404,7 +416,7 @@ private fun TopBarActions(navController: NavController) {
                 tooltip = { PlainTooltip { Text(stringResource(R.string.home_stop_service)) } },
                 state = rememberTooltipState()
             ) {
-                IconButton(onClick = { shutdownDialogShow = true }) {
+                NeoIconButton(onClick = { shutdownDialogShow = true }) {
                     Icon(
                         Icons.TwoTone.Cancel,
                         contentDescription = stringResource(R.string.home_stop_service)
@@ -417,7 +429,7 @@ private fun TopBarActions(navController: NavController) {
                 tooltip = { PlainTooltip { Text(stringResource(R.string.home_restart_service)) } },
                 state = rememberTooltipState()
             ) {
-                IconButton(onClick = {
+                NeoIconButton(onClick = {
                     scope.launch {
                         val appContext = context.applicationContext
                         settingsRepo.isServiceStoppedByUser = false
@@ -443,12 +455,10 @@ private fun TopBarActions(navController: NavController) {
         AlertDialog(onDismissRequest = {
             shutdownDialogShow = false
         }, confirmButton = {
-            TextButton(onClick = {
+            NeoTextButton(onClick = {
                 shutdownDialogShow = false
-            }) {
-                Text(stringResource(R.string.cancel))
-            }
-            TextButton(onClick = {
+            }, text = stringResource(R.string.cancel))
+            NeoTextButton(onClick = {
                 shutdownDialogShow = false
                 if (NeoDhizuku.on(NeoDhizuku.FixShutdownAction)) {
                     // 只停服务，不动 API 开关：改了 isDhizukuEnabled 会让首页
@@ -466,9 +476,7 @@ private fun TopBarActions(navController: NavController) {
                 } else {
                     exitProcess(0)
                 }
-            }) {
-                Text(stringResource(R.string.confirm))
-            }
+            }, text = stringResource(R.string.confirm))
         }, title = {
             Text(stringResource(R.string.home_shutdown_title))
         }, text = {
@@ -480,17 +488,13 @@ private fun TopBarActions(navController: NavController) {
         AlertDialog(onDismissRequest = {
             donateHideConfirmShow = false
         }, confirmButton = {
-            TextButton(onClick = {
+            NeoTextButton(onClick = {
                 donateHideConfirmShow = false
-            }) {
-                Text(stringResource(R.string.cancel))
-            }
-            TextButton(onClick = {
+            }, text = stringResource(R.string.cancel))
+            NeoTextButton(onClick = {
                 settingsRepo.isDonateButtonHidden = true
                 donateHideConfirmShow = false
-            }) {
-                Text(stringResource(R.string.confirm))
-            }
+            }, text = stringResource(R.string.confirm))
         }, title = {
             Text(stringResource(R.string.donate_hide_confirm_title))
         }, text = {
@@ -584,7 +588,6 @@ private fun LazyItemScope.ActivationStatusRow(navController: NavController) {
         }
     }
 
-    // 运行时间每秒刷新一次
     LaunchedEffect(Unit) {
         while (true) {
             uptime = ServiceStatus.uptimeMillis()
@@ -853,7 +856,6 @@ private fun MiuixStatusCard(modifier: Modifier = Modifier, onClick: () -> Unit) 
                     fontSize = 14.sp,
                     color = subColor
                 )
-                // 卡片剩余空间留给右下角的圆环。
                 Spacer(Modifier.weight(1f))
             }
             MiuixCheckRing(
@@ -1208,6 +1210,36 @@ private fun LazyItemScope.AppManagementWidget(
 }
 
 @Composable
+private fun LazyItemScope.DishWidget(navController: NavController, verticalPadding: Dp) {
+    CardWidget(
+        verticalPadding = verticalPadding,
+        onClick = {
+        navController.navigate(SettingsRoute.Terminal.route)
+    }, icon = {
+        Icon(imageVector = Icons.TwoTone.Terminal, contentDescription = null)
+    }, title = {
+        Text(stringResource(R.string.dish_title))
+    }, text = {
+        Text(stringResource(R.string.dish_entry_dsp))
+    })
+}
+
+@Composable
+private fun LazyItemScope.AdbTcpWidget(navController: NavController, verticalPadding: Dp) {
+    CardWidget(
+        verticalPadding = verticalPadding,
+        onClick = {
+        navController.navigate(SettingsRoute.AdbTcp.route)
+    }, icon = {
+        Icon(imageVector = Icons.TwoTone.Adb, contentDescription = null)
+    }, title = {
+        Text(stringResource(R.string.adb_tcp_title))
+    }, text = {
+        Text(stringResource(R.string.adb_tcp_home_desc))
+    })
+}
+
+@Composable
 private fun LazyItemScope.DhizukuWidget(navController: NavController, verticalPadding: Dp) {
     CardWidget(
         verticalPadding = verticalPadding,
@@ -1284,7 +1316,7 @@ private fun LazyItemScope.AdbWidget(verticalPadding: Dp) {
                 "https://developer.android.com/tools/adb"
             )
         )
-        TextButton(onClick = { commandDialogShow = true }) {
+        NeoTextButton(onClick = { commandDialogShow = true }) {
             Icon(imageVector = Icons.TwoTone.Code, contentDescription = null)
             Spacer(Modifier.size(ButtonDefaults.IconSpacing))
             Text(stringResource(R.string.home_adb_btn_view_command))
@@ -1297,16 +1329,12 @@ private fun LazyItemScope.AdbWidget(verticalPadding: Dp) {
         }, icon = {
             Icon(imageVector = Icons.TwoTone.Warning, contentDescription = null)
         }, confirmButton = {
-            TextButton(onClick = {
+            NeoTextButton(onClick = {
                 useProfileOwner = true
                 profileOwnerWarningShow = false
-            }) {
-                Text(stringResource(R.string.confirm))
-            }
+            }, text = stringResource(R.string.confirm))
         }, dismissButton = {
-            TextButton(onClick = { profileOwnerWarningShow = false }) {
-                Text(stringResource(R.string.cancel))
-            }
+            NeoTextButton(onClick = { profileOwnerWarningShow = false }, text = stringResource(R.string.cancel))
         }, title = {
             Text(stringResource(R.string.profile_owner_warning_title))
         }, text = {
@@ -1319,27 +1347,23 @@ private fun LazyItemScope.AdbWidget(verticalPadding: Dp) {
     AlertDialog(onDismissRequest = {
         commandDialogShow = false
     }, confirmButton = {
-        TextButton(onClick = {
+        NeoTextButton(onClick = {
             commandDialogShow = false
-        }) {
-            Text(stringResource(R.string.cancel))
-        }
+        }, text = stringResource(R.string.cancel))
         val manager = LocalClipboard.current
         val scope = rememberCoroutineScope()
-        TextButton(onClick = {
+        NeoTextButton(onClick = {
             scope.launch {
                 manager.setClipEntry(ClipEntry(ClipData.newPlainText("command", command)))
                 commandDialogShow = false
             }
-        }) {
-            Text(stringResource(R.string.copy))
-        }
+        }, text = stringResource(R.string.copy))
     }, title = {
         Text(stringResource(R.string.home_adb_btn_view_command))
     }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Box {
-                OutlinedButton(onClick = { ownerMenuExpanded = true }) {
+                NeoOutlinedButton(onClick = { ownerMenuExpanded = true }) {
                     Text(
                         stringResource(
                             if (useProfileOwner) R.string.confirm_profile_owner
@@ -1402,12 +1426,10 @@ private fun LazyItemScope.DeactivateWidget(verticalPadding: Dp) {
     AlertDialog(onDismissRequest = {
         state = false
     }, confirmButton = {
-        TextButton(onClick = {
+        NeoTextButton(onClick = {
             state = false
-        }) {
-            Text(stringResource(R.string.cancel))
-        }
-        TextButton(onClick = {
+        }, text = stringResource(R.string.cancel))
+        NeoTextButton(onClick = {
             if (NeoDhizuku.on(NeoDhizuku.FixDeactivateRefresh)) {
                 // 成功后要刷新状态并停服务，否则界面仍显示已激活、通知残留
                 val appContext = context.applicationContext
@@ -1490,9 +1512,7 @@ private fun LazyItemScope.DeactivateWidget(verticalPadding: Dp) {
                 }
             }
             state = false
-        }) {
-            Text(stringResource(R.string.confirm))
-        }
+        }, text = stringResource(R.string.confirm))
     }, title = {
         Text(stringResource(R.string.home_deactivate_title))
     }, text = {

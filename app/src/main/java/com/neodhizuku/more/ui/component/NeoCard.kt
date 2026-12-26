@@ -15,6 +15,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
+import com.neodhizuku.more.ui.widget.tvFocusBorder
 import com.neodhizuku.more.ui.theme.LocalUiEngine
 import com.neodhizuku.more.ui.theme.UiEngine
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
@@ -145,23 +147,25 @@ fun NeoCard(
         val glassShape = shape
         val glassRadiusPx = radiusPx
         val wrapped: @Composable ColumnScope.() -> Unit = {
-            if (glassLayer != null) {
-                Box(Modifier.fillMaxWidth()) {
-                    MiuixGlassLayer(
-                        backdrop = glassLayer,
-                        shape = glassShape,
-                        radiusPx = glassRadiusPx,
-                        modifier = Modifier.matchParentSize()
-                    )
-                    Column { content() }
+            CompositionLocalProvider(LocalContainedSurface provides true) {
+                if (glassLayer != null) {
+                    Box(Modifier.fillMaxWidth()) {
+                        MiuixGlassLayer(
+                            backdrop = glassLayer,
+                            shape = glassShape,
+                            radiusPx = glassRadiusPx,
+                            modifier = Modifier.matchParentSize()
+                        )
+                        Column { content() }
+                    }
+                } else {
+                    content()
                 }
-            } else {
-                content()
             }
         }
         if (onClick != null && enabled) {
             MiuixCard(
-                modifier = modifier,
+                modifier = modifier.tvFocusBorder(shape as? RoundedCornerShape ?: RoundedCornerShape(16.dp)),
                 onClick = onClick,
                 showIndication = true,
                 pressFeedbackType = PressFeedbackType.Tilt,
@@ -172,7 +176,7 @@ fun NeoCard(
             )
         } else {
             MiuixCard(
-                modifier = modifier,
+                modifier = modifier.tvFocusBorder(shape as? RoundedCornerShape ?: RoundedCornerShape(16.dp)),
                 cornerRadius = cornerRadius,
                 insideMargin = cardPadding,
                 colors = miuixColors,
@@ -204,6 +208,11 @@ fun NeoCard(
     }
 
     val cardModifier = modifier.then(glassModifier)
+    val wrapped: @Composable ColumnScope.() -> Unit = {
+        CompositionLocalProvider(LocalContainedSurface provides true) {
+            content()
+        }
+    }
 
     if (onClick == null) {
         ElevatedCard(
@@ -211,7 +220,7 @@ fun NeoCard(
             shape = shape,
             colors = cardColors,
             elevation = cardElevation,
-            content = content
+            content = wrapped
         )
     } else {
         ElevatedCard(
@@ -222,7 +231,7 @@ fun NeoCard(
             colors = cardColors,
             elevation = cardElevation,
             interactionSource = interactionSource,
-            content = content
+            content = wrapped
         )
     }
 }

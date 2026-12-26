@@ -159,7 +159,6 @@ private fun DrawScope.drawWaves(phase: Float, layers: List<WaveLayer>) {
         path.lineTo(w, h)
         path.close()
 
-        // 渐变随相位平移
         val shift = (((phase * 26f * layer.speedMul) % w) + w) % w
         drawPath(
             path = path,
@@ -312,14 +311,14 @@ fun WaveAppIcon(onTap: () -> Unit) {
             .clip(RoundedCornerShape(WAVE_CORNER))
             .onSizeChanged { boxW = it.width; boxH = it.height }
     ) {
-        // ① 图标下方：不透明的两层，液体的主体
+        // 图标下方：不透明的两层，液体的主体
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .drawBehind { drawWaves(phase, backLayers) }
         )
 
-        // ② 图标：夹在两层液体之间
+        // 图标：夹在两层液体之间
         Box(
             modifier = Modifier
                 .size(ICON_SIZE)
@@ -369,7 +368,7 @@ fun WaveAppIcon(onTap: () -> Unit) {
             )
         }
 
-        // ③ 图标上方：半透明的三层，液体从图标身上流过
+        // 图标上方：半透明的三层，液体从图标身上流过
         Box(
             modifier = Modifier
                 .fillMaxSize()

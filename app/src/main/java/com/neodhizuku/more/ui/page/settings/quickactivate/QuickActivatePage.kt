@@ -25,20 +25,20 @@ import androidx.compose.material.icons.twotone.Check
 import androidx.compose.material.icons.twotone.Code
 import androidx.compose.material.icons.twotone.Warning
 import com.neodhizuku.more.ui.component.NeoAlertDialog as AlertDialog
-import androidx.compose.material3.Button
+import com.neodhizuku.more.ui.component.NeoButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import com.neodhizuku.more.ui.component.NeoCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.neodhizuku.more.ui.component.NeoIconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.neodhizuku.more.ui.component.NeoOutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -107,7 +107,6 @@ fun QuickActivatePage(
     // 三个步骤共用同一执行骨架。
     // 显式声明为函数类型变量，避免作为参数传递时类型推断失败。
     val runStep: (String, suspend () -> DpDirectActivation.StepResult) -> Unit = { tag, action ->
-        // 开启实验性修复时立即置位。
         if (DpDirectActivation.isFixEnabled()) running = true
         scope.launch {
             running = true
@@ -136,7 +135,7 @@ fun QuickActivatePage(
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
+                    NeoIconButton(onClick = { navController.navigateUp() }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.TwoTone.ArrowBack,
                             contentDescription = null
@@ -209,7 +208,7 @@ fun QuickActivatePage(
                 }
             )
 
-            OutlinedButton(
+            NeoOutlinedButton(
                 onClick = { commandDialogShow = true },
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -345,7 +344,7 @@ private fun StepCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Button(
+            NeoButton(
                 onClick = onClick,
                 enabled = enabled,
                 modifier = Modifier.fillMaxWidth()
@@ -380,9 +379,7 @@ private fun ResultDialog(ok: Boolean, text: String, onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.confirm))
-            }
+            NeoTextButton(onClick = onDismiss, text = stringResource(R.string.confirm))
         }
     )
 }
@@ -413,21 +410,17 @@ private fun CommandDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            NeoTextButton(onClick = {
                 scope.launch {
                     clipboard.setClipEntry(
                         ClipEntry(ClipData.newPlainText("command", commands))
                     )
                     onDismiss()
                 }
-            }) {
-                Text(stringResource(R.string.copy))
-            }
+            }, text = stringResource(R.string.copy))
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
+            NeoTextButton(onClick = onDismiss, text = stringResource(R.string.cancel))
         }
     )
 }

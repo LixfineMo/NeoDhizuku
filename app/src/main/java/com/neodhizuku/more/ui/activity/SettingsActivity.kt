@@ -22,7 +22,7 @@ import com.neodhizuku.more.ui.component.NeoAlertDialog as AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -41,6 +41,8 @@ import com.neodhizuku.more.NeoDhizuku
 import com.neodhizuku.more.R
 import com.neodhizuku.more.data.common.util.BiometricAuth
 import com.neodhizuku.more.data.common.util.BiometricScope
+import com.neodhizuku.more.security.AuthGate
+import com.neodhizuku.more.security.DeviceAuth
 import com.neodhizuku.more.data.common.util.asFlow
 import com.neodhizuku.more.data.settings.repo.SettingsRepo
 import com.neodhizuku.more.ui.page.settings.SettingsPage
@@ -113,11 +115,30 @@ class SettingsActivity : FragmentActivity(), KoinComponent {
     }
 
     private fun requestUnlock() {
+        val gate = AuthGate(this)
+        // 新的设备认证口径优先；没开启 Entry 时回落到原有「打开应用」生物开关。
+        if (gate.mode.onEntry) {
+            authenticating = true
+            gate.checkEntry { ok ->
+                authenticating = false
+                if (ok) unlocked = true else finish()
+            }
+            return
+        }
         val active = runCatching {
             settingsRepo.isBiometricEnabled &&
                 BiometricScope.enabled(settingsRepo.biometricScopes, BiometricScope.OPEN)
         }.getOrDefault(false)
-        if (!active || !BiometricAuth.canProtect(this)) {
+        if (!active) {
+            unlocked = true
+            return
+        }
+        // 有锁屏却弹不出验证时拒绝进入，不能因为「不可用」就放行。
+        if (DeviceAuth.lockedButUnavailable(this)) {
+            finish()
+            return
+        }
+        if (!BiometricAuth.canProtect(this)) {
             unlocked = true
             return
         }
@@ -209,19 +230,15 @@ class SettingsActivity : FragmentActivity(), KoinComponent {
                 }
             })
         }, dismissButton = {
-            TextButton(onClick = {
+            NeoTextButton(onClick = {
                 this@SettingsActivity.finish()
-            }) {
-                Text(text = stringResource(id = R.string.cancel))
-            }
+            }, text = stringResource(id = R.string.cancel))
         }, confirmButton = {
-            TextButton(onClick = {
+            NeoTextButton(onClick = {
                 appPrefs.edit(true) {
                     putBoolean("agreement", true)
                 }
-            }) {
-                Text(text = stringResource(id = R.string.agree_text))
-            }
+            }, text = stringResource(id = R.string.agree_text))
         })
     }
 }

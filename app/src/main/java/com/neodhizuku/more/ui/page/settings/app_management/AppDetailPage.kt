@@ -21,20 +21,21 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
 import androidx.compose.material.icons.twotone.Check
-import androidx.compose.material3.Button
+import com.neodhizuku.more.ui.component.NeoEntryIndicator
+import com.neodhizuku.more.ui.component.NeoButton
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.neodhizuku.more.ui.component.NeoIconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.neodhizuku.more.ui.component.NeoOutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -54,15 +56,19 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 
 import com.neodhizuku.more.R
+import com.neodhizuku.more.data.common.util.toast
 import com.neodhizuku.more.server.AppConfigMode
 import com.neodhizuku.more.server.AppConfigStore
 import com.neodhizuku.more.server.AppTemplate
+import com.neodhizuku.more.server.DhizukuState
 import com.neodhizuku.more.server.DpmPolicyCatalog
 import com.neodhizuku.more.ui.component.FullAccessBadge
 import com.neodhizuku.more.ui.component.NeoAlertDialog as AlertDialog
 import com.neodhizuku.more.ui.component.NeoCard
 import com.neodhizuku.more.ui.component.rememberBiometricModifyGate
 import com.neodhizuku.more.ui.component.NeoDropdownItem
+import com.neodhizuku.more.ui.page.settings.delegation.DelegationEntry
+import com.neodhizuku.more.ui.page.settings.delegation.DelegationScopeDialog
 import com.neodhizuku.more.ui.theme.AppIconCache
 import com.neodhizuku.more.ui.theme.LocalUiEngine
 import com.neodhizuku.more.ui.theme.UiEngine
@@ -89,6 +95,7 @@ fun AppDetailPage(
     var templateMenu by remember { mutableStateOf(false) }
     var showFullAccessHelp by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showDelegationDialog by remember { mutableStateOf(false) }
     val modifyGate = rememberBiometricModifyGate()
 
     val modeLabels = listOf(
@@ -116,18 +123,14 @@ fun AppDetailPage(
             onDismissRequest = { showDeleteConfirm = false },
             text = { Text(stringResource(R.string.app_detail_delete_authorization_confirm)) },
             confirmButton = {
-                TextButton(onClick = {
+                NeoTextButton(onClick = {
                     showDeleteConfirm = false
                     viewModel.deleteRecord()
                     navController.navigateUp()
-                }) {
-                    Text(stringResource(R.string.confirm))
-                }
+                }, text = stringResource(R.string.confirm))
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
+                NeoTextButton(onClick = { showDeleteConfirm = false }, text = stringResource(R.string.cancel))
             }
         )
     }
@@ -137,9 +140,26 @@ fun AppDetailPage(
             onDismissRequest = { showFullAccessHelp = false },
             text = { Text(stringResource(R.string.app_detail_full_access_help)) },
             confirmButton = {
-                TextButton(onClick = { showFullAccessHelp = false }) {
-                    Text(stringResource(R.string.confirm))
-                }
+                NeoTextButton(onClick = { showFullAccessHelp = false }, text = stringResource(R.string.confirm))
+            }
+        )
+    }
+
+    if (showDelegationDialog) {
+        DelegationScopeDialog(
+            entry = DelegationEntry(
+                pkg = state.pkg,
+                label = state.label,
+                scopes = state.delegationScopes
+            ),
+            onDismiss = { showDelegationDialog = false },
+            onSave = {
+                viewModel.saveDelegation(it)
+                showDelegationDialog = false
+            },
+            onClear = {
+                viewModel.clearDelegation()
+                showDelegationDialog = false
             }
         )
     }
@@ -152,7 +172,7 @@ fun AppDetailPage(
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
+                    NeoIconButton(onClick = { navController.navigateUp() }) {
                         Icon(Icons.AutoMirrored.TwoTone.ArrowBack, contentDescription = null)
                     }
                 },
@@ -245,18 +265,59 @@ fun AppDetailPage(
 
             item("block") {
                 if (state.blocked) {
-                    OutlinedButton(
+                    NeoOutlinedButton(
                         onClick = { modifyGate { viewModel.setBlocked(false) } },
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(stringResource(R.string.unblock_app))
                     }
                 } else {
-                    Button(
+                    NeoButton(
                         onClick = { modifyGate { viewModel.setBlocked(true) } },
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(stringResource(R.string.block_app))
+                    }
+                }
+            }
+
+            item("delegation") {
+                NeoCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        if (!DhizukuState.state.isOwner) {
+                            context.toast(R.string.delegation_owner_required)
+                        } else {
+                            showDelegationDialog = true
+                        }
+                    }
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                stringResource(R.string.app_detail_delegation),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                text = if (state.delegationScopes.isEmpty()) {
+                                    stringResource(R.string.app_detail_delegation_empty)
+                                } else {
+                                    stringResource(
+                                        R.string.app_detail_delegation_desc,
+                                        state.delegationScopes.size
+                                    )
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        NeoEntryIndicator()
                     }
                 }
             }
@@ -386,11 +447,16 @@ fun AppDetailPage(
             }
 
             item("delete_authorization") {
-                OutlinedButton(
+                NeoButton(
                     onClick = { showDeleteConfirm = true },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer
                 ) {
-                    Text(stringResource(R.string.app_detail_delete_authorization))
+                    Text(
+                        stringResource(R.string.app_detail_delete_authorization),
+                        color = Color(0xFFE57373)
+                    )
                 }
             }
 

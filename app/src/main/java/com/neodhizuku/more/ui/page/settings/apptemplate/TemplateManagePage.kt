@@ -20,12 +20,12 @@ import androidx.compose.material.icons.twotone.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.neodhizuku.more.ui.component.NeoIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -89,15 +89,13 @@ fun TemplateManagePage(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                NeoTextButton(onClick = {
                     viewModel.add(newName)
                     showAdd = false
-                }) { Text(stringResource(R.string.app_detail_template_add_ok)) }
+                }, text = stringResource(R.string.app_detail_template_add_ok))
             },
             dismissButton = {
-                TextButton(onClick = { showAdd = false }) {
-                    Text(stringResource(R.string.system_manage_cancel))
-                }
+                NeoTextButton(onClick = { showAdd = false }, text = stringResource(R.string.system_manage_cancel))
             }
         )
     }
@@ -110,7 +108,7 @@ fun TemplateManagePage(
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
+                    NeoIconButton(onClick = { navController.navigateUp() }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.TwoTone.ArrowBack,
                             contentDescription = null
@@ -177,7 +175,7 @@ fun TemplateManagePage(
                                     modifier = Modifier.weight(1f),
                                     style = MaterialTheme.typography.bodyMedium
                                 )
-                                IconButton(onClick = openEditor) {
+                                NeoIconButton(onClick = openEditor) {
                                     Icon(
                                         Icons.TwoTone.Edit,
                                         contentDescription = stringResource(
@@ -185,7 +183,7 @@ fun TemplateManagePage(
                                         )
                                     )
                                 }
-                                IconButton(onClick = { viewModel.remove(tpl.id) }) {
+                                NeoIconButton(onClick = { viewModel.remove(tpl.id) }) {
                                     Icon(
                                         Icons.TwoTone.Delete,
                                         contentDescription = stringResource(
@@ -196,7 +194,7 @@ fun TemplateManagePage(
                                 }
                             }
                         }
-                        TextButton(onClick = {
+                        NeoTextButton(onClick = {
                             newName = ""
                             showAdd = true
                         }) {

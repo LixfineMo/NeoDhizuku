@@ -21,6 +21,8 @@ import androidx.compose.material3.Icon as MaterialIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text as MaterialText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +39,9 @@ import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowListPopup
 
+/** 弹窗内下拉条目不做底色填充，避免和窗体色叠出一块亮色。 */
+private val LocalDropdownItemFlat = compositionLocalOf { false }
+
 @Composable
 fun NeoDropdownMenu(
     expanded: Boolean,
@@ -44,7 +49,10 @@ fun NeoDropdownMenu(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    if (LocalUiEngine.current == UiEngine.MIUIX) {
+    val inDialog = LocalDialogContainerColor.current != null
+    // 弹窗是独立窗口，再开 WindowListPopup 会把窗口内局部坐标当成屏幕坐标，
+    // 菜单直接落到左上角。弹窗内统一用 Compose 层 DropdownMenu 跟随锚点。
+    if (LocalUiEngine.current == UiEngine.MIUIX && !inDialog) {
         // WindowListPopup 是窗口级弹层，不依赖 miuix 的 Scaffold / MiuixPopupHost，
         // 正好适配本工程的 Material3 Scaffold；OverlayListPopup 在这里会不渲染。
         WindowListPopup(
@@ -65,11 +73,16 @@ fun NeoDropdownMenu(
             .widthIn(min = 220.dp)
             .heightIn(max = 420.dp),
         shape = RoundedCornerShape(20.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        containerColor = LocalDialogContainerColor.current
+            ?: MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 0.dp,
         shadowElevation = 10.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)),
-        content = { content() }
+        content = {
+            CompositionLocalProvider(LocalDropdownItemFlat provides inDialog) {
+                content()
+            }
+        }
     )
 }
 
@@ -89,9 +102,11 @@ fun NeoDropdownItem(
 ) {
     val miuix = LocalUiEngine.current == UiEngine.MIUIX
     // 容器与列由组件库提供，条目内只做排版与点击。
-    val dropdownColors = if (miuix) DropdownDefaults.dropdownColors() else null
+    val flatItem = LocalDropdownItemFlat.current
+    val dropdownColors = if (miuix && !flatItem) DropdownDefaults.dropdownColors() else null
     val primary = if (miuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
-    val onSurface = dropdownColors?.contentColor ?: MaterialTheme.colorScheme.onSurface
+    val onSurface = dropdownColors?.contentColor ?: if (miuix) MiuixTheme.colorScheme.onSurface
+    else MaterialTheme.colorScheme.onSurface
     // miuix 的 Colors 没有 onSurfaceVariant；用基础角色 onSurface 淡化，
     // 不依赖 0.9.4 才新增的语义槽位。
     val onSurfaceVariant = if (miuix) MiuixTheme.colorScheme.onSurface.copy(alpha = 0.6f)

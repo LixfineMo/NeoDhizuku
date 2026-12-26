@@ -35,13 +35,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material.icons.automirrored.twotone.Send
 import androidx.compose.material3.Icon
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.IconButton
+import com.neodhizuku.more.ui.component.NeoIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
+import com.neodhizuku.more.ui.component.NeoOutlinedButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontWeight
@@ -81,7 +82,7 @@ fun AboutPage(
             TopAppBar(
                 title = { Text(stringResource(R.string.about_title)) },
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
+                    NeoIconButton(onClick = { navController.navigateUp() }) {
                         Icon(
                             Icons.AutoMirrored.TwoTone.ArrowBack,
                             contentDescription = null
@@ -151,94 +152,7 @@ fun AboutPage(
             item("about_feedback") {
                 FeedbackCard()
             }
-
-            item("about_admin_residue") {
-                AdminResidueCard(navController)
-            }
         }
-    }
-}
-
-/**
- * 设备身份状态卡：显示系统报告的三项身份，并提供强制清除入口。
- * 转移设备所有者后，部分机型会残留本应用的设备管理员记录，导致卸载受阻；
- * 此时 [DhizukuState.state] 三项可能全为 false，因此该卡无条件显示，
- * 清除动作不依赖状态检测。
- */
-@Composable
-private fun AdminResidueCard(navController: NavController) {
-    val context = LocalContext.current
-    var result by remember { mutableStateOf<String?>(null) }
-    var confirmClear by remember { mutableStateOf(false) }
-    val state = DhizukuState.state
-
-    LaunchedEffect(Unit) { runCatching { DhizukuState.sync(context) } }
-
-    NeoCard(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                stringResource(R.string.about_admin_residue_title),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                stringResource(R.string.about_admin_residue_dsp),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                stringResource(
-                    R.string.about_admin_residue_state,
-                    state.isDeviceOwner.toString(),
-                    state.isProfileOwner.toString(),
-                    state.isDeviceAdmin.toString()
-                ),
-                style = MaterialTheme.typography.bodySmall
-            )
-            result?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall)
-            }
-            TextButton(onClick = { confirmClear = true }) {
-                Text(stringResource(R.string.about_admin_residue_clean))
-            }
-            TextButton(onClick = { navController.navigate(SettingsRoute.OwnerIdentity.route) }) {
-                Text(stringResource(R.string.owner_identity_entry))
-            }
-        }
-    }
-
-    // 清除动作不看当前状态、直接调三个清理接口，属于不可逆操作，必须二次确认。
-    if (confirmClear) {
-        AlertDialog(
-            onDismissRequest = { confirmClear = false },
-            title = { Text(stringResource(R.string.about_admin_residue_confirm_title)) },
-            text = { Text(stringResource(R.string.about_admin_residue_confirm_desc)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmClear = false
-                    val r = runCatching { DhizukuState.forceCleanup(context) }
-                        .getOrDefault(emptyMap())
-                    runCatching { DhizukuState.sync(context) }
-                    result = if (r.isEmpty()) {
-                        context.getString(R.string.about_admin_residue_failed)
-                    } else {
-                        r.entries.joinToString("  ") {
-                            "${it.key}=${if (it.value) "ok" else "fail"}"
-                        }
-                    }
-                }) {
-                    Text(stringResource(R.string.about_admin_residue_confirm_ok))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmClear = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            }
-        )
     }
 }
 
@@ -369,7 +283,7 @@ private fun UpdateCard(viewModel: AboutViewModel = koinViewModel()) {
                         else -> Unit
                     }
                 }
-                TextButton(
+                NeoOutlinedButton(
                     onClick = { viewModel.check() },
                     enabled = !checking
                 ) {
@@ -451,14 +365,10 @@ private fun UpdateDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDownload) {
-                Text(confirmLabel)
-            }
+            NeoTextButton(onClick = onDownload, text = confirmLabel)
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
+            NeoTextButton(onClick = onDismiss, text = stringResource(R.string.cancel))
         }
     )
 }

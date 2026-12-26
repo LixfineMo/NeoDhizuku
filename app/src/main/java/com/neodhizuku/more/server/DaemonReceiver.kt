@@ -20,7 +20,6 @@ class DaemonReceiver : BroadcastReceiver() {
         // 下面的启动动作本就在 onReceive 内同步完成，不依赖它。
         val pending = goAsync()
         try {
-            // 刷新 Dhizuku 的状态
             DhizukuState.sync(ctx)
 
             // 开机场景下协程可能还没轮到执行，进程就已经被回收，

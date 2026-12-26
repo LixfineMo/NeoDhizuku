@@ -1,5 +1,6 @@
 package com.neodhizuku.more.ui.page.settings.settings
 
+import com.neodhizuku.more.ui.widget.tvTextFieldNavigation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,19 +17,21 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
-import androidx.compose.material.icons.automirrored.twotone.ArrowForward
 import androidx.compose.material.icons.twotone.ArrowDropDown
+import com.neodhizuku.more.ui.component.NeoEntryIndicator
+import com.neodhizuku.more.ui.component.NeoAlertDialog as AlertDialog
 import com.neodhizuku.more.ui.component.NeoDropdownMenu
 import com.neodhizuku.more.ui.component.NeoDropdownItem
 import com.neodhizuku.more.ui.component.NeoCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.neodhizuku.more.ui.component.NeoIconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -74,6 +77,18 @@ fun SettingsPage(
         viewModel.collect()
     }
 
+    var showLogLimitDialog by remember { mutableStateOf(false) }
+    if (showLogLimitDialog) {
+        LogLimitDialog(
+            current = viewModel.state.appDailyLogLimit,
+            onDismiss = { showLogLimitDialog = false },
+            onSave = {
+                viewModel.setAppDailyLogLimit(it)
+                showLogLimitDialog = false
+            }
+        )
+    }
+
     Scaffold(
         modifier = Modifier
             .windowInsetsPadding(windowInsets.exclude(WindowInsetsSides.Bottom))
@@ -84,7 +99,7 @@ fun SettingsPage(
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = {
+                    NeoIconButton(onClick = {
                         navController.navigateUp()
                     }) {
                         Icon(
@@ -180,11 +195,44 @@ fun SettingsPage(
                         )
                         HorizontalDividerSafe()
                         ManageEntry(
-                            title = stringResource(R.string.biometric_protection),
+                            title = stringResource(R.string.device_auth_title),
                             desc = stringResource(R.string.settings_biometric_desc),
                             onClick = {
-                                NeoLog.d(NeoLog.NAV) { "settings -> biometric" }
-                                navController.navigate(SettingsRoute.Biometric.route)
+                                NeoLog.d(NeoLog.NAV) { "settings -> device_auth" }
+                                navController.navigate(SettingsRoute.DeviceAuth.route)
+                            }
+                        )
+                    }
+                }
+            }
+
+            // 账户与用户：经 Shizuku 执行，两个入口并列
+            if (isOwner) item("account_title") {
+                Text(
+                    stringResource(R.string.account_section_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            if (isOwner) item("account_card") {
+                NeoCard {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        ManageEntry(
+                            title = stringResource(R.string.account_manager_title),
+                            desc = stringResource(R.string.account_manager_entry_dsp),
+                            onClick = {
+                                NeoLog.d(NeoLog.NAV) { "settings -> account_manager" }
+                                navController.navigate(SettingsRoute.AccountManager.route)
+                            }
+                        )
+                        HorizontalDividerSafe()
+                        ManageEntry(
+                            title = stringResource(R.string.user_manager_title),
+                            desc = stringResource(R.string.user_manager_entry_dsp),
+                            onClick = {
+                                NeoLog.d(NeoLog.NAV) { "settings -> user_manager" }
+                                navController.navigate(SettingsRoute.UserManager.route)
                             }
                         )
                     }
@@ -211,6 +259,25 @@ fun SettingsPage(
                             }
                         )
                     }
+                }
+            }
+
+            item("log_limit_card") {
+                NeoCard {
+                    ManageEntry(
+                        title = stringResource(R.string.settings_app_daily_log_limit),
+                        desc = when {
+                            viewModel.state.appDailyLogLimit == 0 ->
+                                stringResource(R.string.call_log_disabled)
+                            viewModel.state.appDailyLogLimit < 0 ->
+                                stringResource(R.string.settings_app_daily_log_limit_unlimited)
+                            else -> stringResource(
+                                R.string.settings_app_daily_log_limit_value,
+                                viewModel.state.appDailyLogLimit
+                            )
+                        },
+                        onClick = { showLogLimitDialog = true }
+                    )
                 }
             }
 
@@ -312,6 +379,63 @@ fun SettingsPage(
     }
 }
 
+/** 应用单日最高日志上限：-1 不限，其余为非负整数，默认 1000。 */
+@Composable
+private fun LogLimitDialog(
+    current: Int,
+    onDismiss: () -> Unit,
+    onSave: (Int) -> Unit
+) {
+    var text by remember(current) { mutableStateOf(current.toString()) }
+    val value = text.toIntOrNull()
+    val valid = value != null && value >= -1
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_app_daily_log_limit)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { input ->
+                        // 只允许负号 + 数字，且负号只能出现在开头
+                        val cleaned = StringBuilder()
+                        for (c in input) {
+                            if (c.isDigit()) cleaned.append(c)
+                            else if (c == '-' && cleaned.isEmpty()) cleaned.append(c)
+                        }
+                        text = cleaned.toString().take(9)
+                    },
+                    modifier = Modifier.fillMaxWidth().tvTextFieldNavigation(),
+                    singleLine = true,
+                    isError = !valid
+                )
+                Text(
+                    text = stringResource(R.string.settings_app_daily_log_limit_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (!valid) {
+                    Text(
+                        text = stringResource(R.string.settings_app_daily_log_limit_invalid),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            NeoTextButton(
+                onClick = { if (valid) onSave(value) },
+                enabled = valid, text = stringResource(R.string.confirm)
+            )
+        },
+        dismissButton = {
+            NeoTextButton(onClick = onDismiss, text = stringResource(R.string.cancel))
+        }
+    )
+}
+
 @Composable
 private fun HorizontalDividerSafe() {
     androidx.compose.material3.HorizontalDivider(
@@ -350,11 +474,7 @@ private fun ManageEntry(
                     )
                 }
             }
-            Icon(
-                imageVector = Icons.AutoMirrored.TwoTone.ArrowForward,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            NeoEntryIndicator()
         }
     }
 }

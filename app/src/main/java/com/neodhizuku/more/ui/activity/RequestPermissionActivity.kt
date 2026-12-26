@@ -36,11 +36,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.neodhizuku.more.ui.component.NeoAlertDialog as AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import com.neodhizuku.more.ui.component.NeoButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -461,7 +460,6 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
             "result: 落库 uid=$uid allowApi=${if (blocked) false else finalAllow} " +
                 "blocked=$blocked 原blocked=${entity?.blocked} decided=$userDecided"
         }
-        // 授权变更后刷新首页「授权应用」计数
         if (NeoDhizuku.on(NeoDhizuku.UseHomeStatusCard)) {
             runCatching {
                 ServiceStatus.updateAuthorizedCount(
@@ -476,7 +474,6 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
         else PackageManager.PERMISSION_DENIED
         val token = snapshot.serverToken
         if (neoHardenedEntry && !token.isNullOrEmpty()) {
-            // 结果通过服务端持有的 listener 回传
             RequestPermissionToken.dispatchResult(token, result)
             return
         }
@@ -571,11 +568,8 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
         return true
     }
 
-    // 授权弹窗（底部抽屉）
     // 从底部升起、占半个屏幕；上方空白为半透明灰遮罩，点击等同于拒绝。
     // 顶部的小横条既是"可拖动"的暗示，也是真正的把手：向下拖过阈值松手即收起，
-    // 收起按「拒绝」处理。
-    // 布局自上而下：图标 → 应用名 → 包名（灰）→ 倒计时进度条 → 两个等宽按钮。
     // 与日常两个按钮平级摆在一起误触代价太高。
     // 它是判断"到底是谁在申请"的唯一可靠信息。
     @Composable
@@ -593,7 +587,7 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
             label = "countdown_progress"
         )
 
-        // 申请方信息：把原来中间那段空白用掉，让用户看清楚在给谁授权
+        // 申请方信息
         val versionName = packageInfo.versionName ?: "-"
         // versionCode 在 API 28 才升级为 long，走 compat 取，避免低版本崩
         val versionCode = PackageInfoCompat.getLongVersionCode(packageInfo)
@@ -688,7 +682,7 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
                             .clip(RoundedCornerShape(2.dp))
                             .background(handleColor)
                     )
-                    TextButton(
+                    NeoTextButton(
                         onClick = {
                             userDecided = true
                             blockCaller = true
@@ -696,7 +690,7 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
                             finish()
                         },
                         modifier = Modifier.align(Alignment.CenterEnd),
-                        colors = ButtonDefaults.textButtonColors(contentColor = gray)
+                        contentColor = gray
                     ) {
                         Text(
                             text = stringResource(R.string.add_to_blocklist),
@@ -827,7 +821,7 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
                         .padding(bottom = BOTTOM_BUTTON_MARGIN_DP.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Button(
+                    NeoButton(
                         onClick = {
                             userDecided = true
                             coroutineScope.launch {
@@ -839,16 +833,13 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = sheetColors.lightButton,
-                            contentColor = sheetColors.onLightButton
-                        )
+                        cornerRadius = 14.dp,
+                        containerColor = sheetColors.lightButton, contentColor = sheetColors.onLightButton
                     ) {
                         Text(text = stringResource(R.string.agree))
                     }
 
-                    Button(
+                    NeoButton(
                         onClick = {
                             userDecided = true
                             state = state.copy(allowApi = false, timedOut = true)
@@ -857,11 +848,8 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = sheetColors.deepButton,
-                            contentColor = sheetColors.onDeepButton
-                        )
+                        cornerRadius = 14.dp,
+                        containerColor = sheetColors.deepButton, contentColor = sheetColors.onDeepButton
                     ) {
                         Text(text = stringResource(R.string.refuse))
                     }

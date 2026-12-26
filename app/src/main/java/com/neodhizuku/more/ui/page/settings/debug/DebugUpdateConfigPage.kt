@@ -1,5 +1,6 @@
 package com.neodhizuku.more.ui.page.settings.debug
 
+import com.neodhizuku.more.ui.widget.tvTextFieldNavigation
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -13,14 +14,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Button
+import com.neodhizuku.more.ui.component.NeoButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.neodhizuku.more.ui.component.NeoOutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -76,12 +77,12 @@ fun DebugUpdateConfigPage(
                             sources.forEach { source ->
                                 val selected = viewModel.state.source == source
                                 if (selected) {
-                                    Button(
+                                    NeoButton(
                                         onClick = { viewModel.setSource(source) },
                                         modifier = Modifier.weight(1f)
                                     ) { Text(sourceLabel(source)) }
                                 } else {
-                                    OutlinedButton(
+                                    NeoOutlinedButton(
                                         onClick = { viewModel.setSource(source) },
                                         modifier = Modifier.weight(1f)
                                     ) { Text(sourceLabel(source)) }
@@ -123,18 +124,16 @@ fun DebugUpdateConfigPage(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Button(
+                            NeoButton(
                                 onClick = { viewModel.save() },
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Text(stringResource(R.string.debug_save))
                             }
-                            TextButton(
+                            NeoTextButton(
                                 onClick = { viewModel.reset() },
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(stringResource(R.string.debug_reset))
-                            }
+                                modifier = Modifier.weight(1f), text = stringResource(R.string.debug_reset)
+                            )
                         }
                         if (viewModel.message.isNotBlank()) {
                             Text(
@@ -163,7 +162,7 @@ fun DebugUpdateConfigPage(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Button(
+                        NeoButton(
                             onClick = { viewModel.fetchLatestBuild() },
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -251,7 +250,7 @@ private fun Field(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().tvTextFieldNavigation(),
         singleLine = true,
         label = { Text(label) }
     )

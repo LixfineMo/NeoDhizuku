@@ -31,6 +31,11 @@ class SettingsViewModel : ViewModel(), KoinComponent {
                 state = state.copy(dhizukuEnabled = dhizukuEnabled)
             }
         }
+        viewModelScope.launch(Dispatchers.IO) {
+            settingsRepo.flowAppDailyLogLimit().collect { limit ->
+                state = state.copy(appDailyLogLimit = limit)
+            }
+        }
     }
 
     fun setWhitelistMode(enabled: Boolean) {
@@ -42,6 +47,13 @@ class SettingsViewModel : ViewModel(), KoinComponent {
     fun setDhizukuEnabled(enabled: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             settingsRepo.isDhizukuEnabled = enabled
+        }
+    }
+
+    /** -1 表示不限；其余只接受非负整数 */
+    fun setAppDailyLogLimit(value: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            settingsRepo.appDailyLogLimit = value
         }
     }
 

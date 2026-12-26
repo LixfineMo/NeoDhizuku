@@ -1,5 +1,6 @@
 package com.neodhizuku.more.ui.page.settings.owneridentity
 
+import com.neodhizuku.more.ui.widget.tvTextFieldNavigation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,12 +16,12 @@ import com.neodhizuku.more.ui.component.NeoAlertDialog as AlertDialog
 import com.neodhizuku.more.ui.component.NeoCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.neodhizuku.more.ui.component.NeoIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -79,7 +80,7 @@ fun OwnerIdentityPage(
             TopAppBar(
                 title = { Text(stringResource(R.string.owner_identity_title)) },
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
+                    NeoIconButton(onClick = { navController.navigateUp() }) {
                         Icon(Icons.AutoMirrored.TwoTone.ArrowBack, contentDescription = null)
                     }
                 }
@@ -107,10 +108,10 @@ fun OwnerIdentityPage(
                         value = raw,
                         onValueChange = { raw = it },
                         label = { Text(stringResource(R.string.owner_identity_hint)) },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().tvTextFieldNavigation(),
                         singleLine = true
                     )
-                    TextButton(onClick = {
+                    NeoTextButton(onClick = {
                         val c = OwnerIdentityTools.parse(raw)
                         if (c == null) {
                             result = "invalid component"
@@ -125,7 +126,7 @@ fun OwnerIdentityPage(
                             result = "added " + c.flattenToShortString()
                             raw = ""
                         }
-                    }) { Text(stringResource(R.string.owner_identity_add)) }
+                    }, text = stringResource(R.string.owner_identity_add))
                 }
             }
             if (entries.isEmpty()) item("empty") {
@@ -204,7 +205,7 @@ fun OwnerIdentityPage(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
+                NeoTextButton(onClick = {
                     if (pendingStage == 1) {
                         pendingStage = 2
                     } else {
@@ -212,15 +213,13 @@ fun OwnerIdentityPage(
                         pendingStage = 1
                         runAction(e, action)
                     }
-                }) { Text(confirmText) }
+                }, text = confirmText)
             },
             dismissButton = {
-                TextButton(onClick = {
+                NeoTextButton(onClick = {
                     pending = null
                     pendingStage = 1
-                }) {
-                    Text(stringResource(R.string.cancel))
-                }
+                }, text = stringResource(R.string.cancel))
             }
         )
     }
@@ -256,16 +255,10 @@ private fun EntryCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = onRemove) {
-                    Text(stringResource(R.string.owner_identity_remove))
-                }
-                TextButton(onClick = onShell) {
-                    Text(stringResource(R.string.owner_identity_remove_shell))
-                }
+                NeoTextButton(onClick = onRemove, text = stringResource(R.string.owner_identity_remove))
+                NeoTextButton(onClick = onShell, text = stringResource(R.string.owner_identity_remove_shell))
             }
-            TextButton(onClick = onTransfer) {
-                Text(stringResource(R.string.owner_identity_transfer))
-            }
+            NeoTextButton(onClick = onTransfer, text = stringResource(R.string.owner_identity_transfer))
         }
     }
 }

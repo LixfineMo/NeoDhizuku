@@ -30,8 +30,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import com.neodhizuku.more.ui.component.NeoButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -214,7 +213,6 @@ class SingleExecutionConfirmActivity : FragmentActivity(), KoinComponent {
         return finished && granted.get()
     }
 
-    // 布局自上而下：图标 → 应用名 → 包名（灰）→ 倒计时进度条 → 两个等宽按钮。
     @Composable
     private fun showDialog(): Boolean {
         val packageInfo = packageManager.getPackageInfoForUid(uid) ?: return false
@@ -441,9 +439,9 @@ class SingleExecutionConfirmActivity : FragmentActivity(), KoinComponent {
                         .padding(bottom = BOTTOM_BUTTON_MARGIN_DP.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Button(
+                    NeoButton(
                         onClick = {
-                            if (!processing.compareAndSet(false, true)) return@Button
+                            if (!processing.compareAndSet(false, true)) return@NeoButton
                             coroutineScope.launch {
                                 val allowed = when {
                                     !needVerify -> true
@@ -458,25 +456,19 @@ class SingleExecutionConfirmActivity : FragmentActivity(), KoinComponent {
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = sheetColors.lightButton,
-                            contentColor = sheetColors.onLightButton
-                        )
+                        cornerRadius = 14.dp,
+                        containerColor = sheetColors.lightButton, contentColor = sheetColors.onLightButton
                     ) {
                         Text(text = stringResource(R.string.single_exec_confirm))
                     }
 
-                    Button(
+                    NeoButton(
                         onClick = { deny() },
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = sheetColors.deepButton,
-                            contentColor = sheetColors.onDeepButton
-                        )
+                        cornerRadius = 14.dp,
+                        containerColor = sheetColors.deepButton, contentColor = sheetColors.onDeepButton
                     ) {
                         Text(text = stringResource(R.string.single_exec_deny))
                     }

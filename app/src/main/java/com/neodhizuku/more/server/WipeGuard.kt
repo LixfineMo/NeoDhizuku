@@ -41,7 +41,6 @@ object WipeGuard {
 
     @Synchronized
     fun isGranted(uid: Int): Boolean {
-        // 回收全部过期标记
         purgeExpired()
         val until = grants[uid] ?: return false
         if (SystemClock.uptimeMillis() > until) return false
@@ -66,6 +65,11 @@ object WipeGuard {
 
     @Synchronized
     fun consume(uid: Int) {
+        grants.remove(uid)
+    }
+
+    @Synchronized
+    fun revoke(uid: Int) {
         grants.remove(uid)
     }
 

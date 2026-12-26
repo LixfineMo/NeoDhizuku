@@ -19,6 +19,7 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 
 import java.util.ArrayDeque
+import java.util.Calendar
 
 /**
  * 统一调试日志。
@@ -79,6 +80,9 @@ object NeoLog : KoinComponent {
 
     private val room: DhizukuRoom?
         get() = runCatching { get<DhizukuRoom>() }.getOrNull()
+
+    private val settingsRepo: SettingsRepo?
+        get() = runCatching { get<SettingsRepo>() }.getOrNull()
 
     private fun enabled(): Boolean = NeoDhizuku.on(NeoDhizuku.DebugLog)
 
@@ -223,8 +227,25 @@ object NeoLog : KoinComponent {
             items
         }
         if (batch.isEmpty()) return
-        runCatching { room?.runtimeLogDao?.insertAll(batch) }
-            .onFailure { Log.w(TAG, "[Boot] runtime log flush failed: ${it.message}") }
+        runCatching {
+            val dao = room?.runtimeLogDao ?: return
+            // 单日上限对运行日志同样生效：按「当天全局」计数（无应用维度），
+            // 达到上限先删最旧再写新批次，永远保留最近 limit 条。
+            // 0 只关闭调用记录日志功能，运行日志仍照常落库，便于排查未激活问题。
+            val limit = settingsRepo?.appDailyLogLimit ?: 0
+            if (limit > 0) {
+                val from = Calendar.getInstance().apply {
+                    set(Calendar.HOUR_OF_DAY, 0)
+                    set(Calendar.MINUTE, 0)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }.timeInMillis
+                val count = dao.countSince(from)
+                val overflow = count + batch.size - limit
+                if (overflow > 0) dao.deleteOldestSince(from, overflow)
+            }
+            dao.insertAll(batch)
+        }.onFailure { Log.w(TAG, "[Boot] runtime log flush failed: ${it.message}") }
     }
 
     @JvmStatic

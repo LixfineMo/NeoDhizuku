@@ -1,5 +1,6 @@
 package com.neodhizuku.more.ui.page.settings.debug
 
+import com.neodhizuku.more.ui.widget.tvTextFieldNavigation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,18 +14,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
-import androidx.compose.material.icons.automirrored.twotone.ArrowForward
+import com.neodhizuku.more.ui.component.NeoEntryIndicator
 import com.neodhizuku.more.ui.component.NeoAlertDialog as AlertDialog
 import com.neodhizuku.more.ui.component.NeoCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.neodhizuku.more.ui.component.NeoIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,7 +56,7 @@ fun DebugScaffold(
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    NeoIconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.TwoTone.ArrowBack,
                             contentDescription = null
@@ -107,11 +108,7 @@ fun DebugMenuCard(
                     }
                 }
                 if (!danger) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.TwoTone.ArrowForward,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    NeoEntryIndicator()
                 }
             }
         }
@@ -162,7 +159,7 @@ fun DebugValueDialog(
             OutlinedTextField(
                 value = draft,
                 onValueChange = { draft = it },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().tvTextFieldNavigation(),
                 singleLine = true,
                 label = { Text("value") },
                 // 直接给可组合 lambda：写成 `if (...) null else { { ... } }`
@@ -171,17 +168,13 @@ fun DebugValueDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = {
+            NeoTextButton(onClick = {
                 onConfirm(draft)
                 onDismiss()
-            }) {
-                Text("OK")
-            }
+            }, text = "OK")
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancel")
-            }
+            NeoTextButton(onClick = onDismiss, text = "Cancel")
         }
     )
 }

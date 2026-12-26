@@ -15,7 +15,11 @@ import com.neodhizuku.more.server.DpmApiCatalog
 import com.neodhizuku.more.server.RequestPermissionToken
 import com.neodhizuku.more.server.SingleExecutionStore
 import com.neodhizuku.more.server.ServiceStatus
+import com.neodhizuku.more.dish.DishPrefs
 import com.neodhizuku.more.ui.theme.ThemeConfig
+import com.neodhizuku.more.ui.theme.ThemeMode
+import com.neodhizuku.more.ui.theme.UiEngine
+import com.neodhizuku.more.ui.theme.UiEngineStore
 
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -105,6 +109,22 @@ object RuntimeParamCatalog : KoinComponent {
         hint = hint
     )
 
+    private fun float(
+        name: String,
+        get: () -> Float,
+        set: (Float) -> Unit,
+        hint: String = "float"
+    ) = RuntimeParam(
+        name = name,
+        kind = ParamKind.STRING,
+        read = { get().toString() },
+        write = { raw ->
+            val v = raw.trim().toFloatOrNull()
+            if (v == null) false else runCatching { set(v) }.isSuccess
+        },
+        hint = hint
+    )
+
     private fun str(
         name: String,
         get: () -> String,
@@ -115,6 +135,19 @@ object RuntimeParamCatalog : KoinComponent {
         kind = ParamKind.STRING,
         read = get,
         write = { raw -> runCatching { set(raw) }.isSuccess },
+        hint = hint
+    )
+
+    private fun strChecked(
+        name: String,
+        get: () -> String,
+        set: (String) -> Boolean,
+        hint: String = ""
+    ) = RuntimeParam(
+        name = name,
+        kind = ParamKind.STRING,
+        read = get,
+        write = set,
         hint = hint
     )
 
@@ -151,7 +184,9 @@ object RuntimeParamCatalog : KoinComponent {
                 str("biometricOnceMode", { settingsRepo.biometricOnceMode }, { settingsRepo.biometricOnceMode = it }, "disabled / unauthorized / always"),
                 bool("isBiometricOnceWriteOnly", { settingsRepo.isBiometricOnceWriteOnly }, { settingsRepo.isBiometricOnceWriteOnly = it }, "true = verify writes only"),
                 bool("isExperimentalAllowUnauthorizedOnce", { settingsRepo.isExperimentalAllowUnauthorizedOnce }, { settingsRepo.isExperimentalAllowUnauthorizedOnce = it }),
-                bool("isExperimentalTransparentPermissionSheet", { settingsRepo.isExperimentalTransparentPermissionSheet }, { settingsRepo.isExperimentalTransparentPermissionSheet = it }, "true = translucent permission sheet")
+                bool("isExperimentalTransparentPermissionSheet", { settingsRepo.isExperimentalTransparentPermissionSheet }, { settingsRepo.isExperimentalTransparentPermissionSheet = it }, "true = translucent permission sheet"),
+                int("appDailyLogLimit", { settingsRepo.appDailyLogLimit }, { settingsRepo.appDailyLogLimit = it }, "-1 = unlimited, 0 = disable audit logs"),
+                str("authMode", { settingsRepo.authMode }, { settingsRepo.authMode = it }, "off / confirm / entry / both")
             )
         ),
         ParamGroup(
@@ -234,10 +269,83 @@ object RuntimeParamCatalog : KoinComponent {
         ParamGroup(
             "ThemeConfig",
             listOf(
+                strChecked("themeMode",
+                    { ThemeConfig.getThemeMode(appContext).value.toString() },
+                    { raw ->
+                        val v = raw.trim().toIntOrNull()
+                        if (v == null) false else
+                            runCatching { ThemeConfig.setThemeMode(appContext, ThemeMode.fromValue(v)) }.isSuccess
+                    }, "0=system 1=light 2=dark 3=amoled"),
+                bool("useMonet",
+                    { ThemeConfig.getUseMonet(appContext) },
+                    { ThemeConfig.setUseMonet(appContext, it) }),
+                bool("floatingNavBar",
+                    { ThemeConfig.getFloatingNavBar(appContext) },
+                    { ThemeConfig.setFloatingNavBar(appContext, it) }),
+                bool("buttonKeepBorder",
+                    { ThemeConfig.getButtonKeepBorder(appContext) },
+                    { ThemeConfig.setButtonKeepBorder(appContext, it) }),
+                bool("buttonFollowThemeColor",
+                    { ThemeConfig.getButtonFollowThemeColor(appContext) },
+                    { ThemeConfig.setButtonFollowThemeColor(appContext, it) }),
+                bool("useLiquidGlass",
+                    { ThemeConfig.getUseLiquidGlass(appContext) },
+                    { ThemeConfig.setUseLiquidGlass(appContext, it) }),
+                bool("hideFromRecents",
+                    { ThemeConfig.getHideFromRecents(appContext) },
+                    { ThemeConfig.setHideFromRecents(appContext, it) }),
+                bool("backgroundImageSet",
+                    { ThemeConfig.getBackgroundImageSet(appContext) },
+                    { ThemeConfig.setBackgroundImageSet(appContext, it) }),
+                bool("tabletShowPill",
+                    { ThemeConfig.getTabletShowPill(appContext) },
+                    { ThemeConfig.setTabletShowPill(appContext, it) }),
                 bool("gaussianBlur",
                     { ThemeConfig.getGaussianBlur(appContext) },
                     { ThemeConfig.setGaussianBlur(appContext, it) },
-                    "true = 背景/卡片/侧栏启用真高斯模糊")
+                    "true = 背景/卡片/侧栏启用真高斯模糊"),
+                int("customColor",
+                    { ThemeConfig.getCustomColor(appContext) },
+                    { ThemeConfig.setCustomColor(appContext, it) }, "ARGB int"),
+                float("backgroundBlur",
+                    { ThemeConfig.getBackgroundBlur(appContext) },
+                    { ThemeConfig.setBackgroundBlur(appContext, it) }),
+                float("backgroundDim",
+                    { ThemeConfig.getBackgroundDim(appContext) },
+                    { ThemeConfig.setBackgroundDim(appContext, it) }),
+                float("cardBlur",
+                    { ThemeConfig.getCardBlur(appContext) },
+                    { ThemeConfig.setCardBlur(appContext, it) }),
+                strChecked("backgroundTransform",
+                    { listOf(
+                        ThemeConfig.getBackgroundScale(appContext),
+                        ThemeConfig.getBackgroundOffsetX(appContext),
+                        ThemeConfig.getBackgroundOffsetY(appContext)
+                    ).joinToString(",") },
+                    { raw ->
+                        val parts = raw.split(",").map { it.trim().toFloatOrNull() }
+                        if (parts.size != 3 || parts.any { it == null }) false else runCatching {
+                            ThemeConfig.setBackgroundTransform(appContext, parts[0]!!, parts[1]!!, parts[2]!!)
+                        }.isSuccess
+                    }, "scale,offsetX,offsetY")
+            )
+        ),
+        ParamGroup(
+            "UiEngine",
+            listOf(
+                strChecked("engine",
+                    { UiEngineStore.engine.value.key },
+                    { runCatching { UiEngineStore.set(appContext, UiEngine.from(it)) }.isSuccess },
+                    "original / miuix")
+            )
+        ),
+        ParamGroup(
+            "DishPrefs",
+            listOf(
+                bool("enabled", { DishPrefs.enabled }, { DishPrefs.enabled = it }),
+                bool("dangerousEnabled", { DishPrefs.dangerousEnabled }, { DishPrefs.dangerousEnabled = it }),
+                bool("unlimitedRequests", { DishPrefs.unlimitedRequests }, { DishPrefs.unlimitedRequests = it }),
+                bool("showLabel", { DishPrefs.showLabel }, { DishPrefs.showLabel = it })
             )
         ),
         ParamGroup(

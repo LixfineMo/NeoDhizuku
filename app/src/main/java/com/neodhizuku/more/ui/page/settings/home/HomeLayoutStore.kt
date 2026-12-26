@@ -17,6 +17,8 @@ enum class HomeCardId(val key: String, val labelRes: Int, val resizable: Boolean
     BADGES("badges", R.string.layout_card_badges, false),
     SETTINGS("settings", R.string.settings),
     APP_MANAGEMENT("app_management", R.string.home_app_management_title),
+    DISH("dish", R.string.layout_card_dish),
+    ADB_TCP("adb_tcp", R.string.layout_card_adb_tcp),
     DHIZUKU("dhizuku", R.string.home_dhizuku_title),
     SHIZUKU("shizuku", R.string.home_shizuku_title),
     QUICK_ACTIVATE("quick_activate", R.string.quick_activate_entry_title),
@@ -151,8 +153,14 @@ object HomeLayoutStore : KoinComponent {
         }
         val distinct = parsed.distinctBy { it.id }.toMutableList()
         val known = distinct.map { it.id }.toHashSet()
-        for (id in HomeCardId.entries) {
-            if (id !in known) distinct.add(HomeCardEntry(id))
+        val order = HomeCardId.entries
+        for (id in order) {
+            if (id in known) continue
+            // 新增卡片插到「默认顺序里排在它后面、且用户已保存的第一张卡」之前，
+            // 既不打乱自定义顺序，也不会一律掉到列表末尾。
+            val next = distinct.indexOfFirst { order.indexOf(it.id) > order.indexOf(id) }
+            if (next >= 0) distinct.add(next, HomeCardEntry(id))
+            else distinct.add(HomeCardEntry(id))
         }
         distinct
     }.getOrDefault(defaults())

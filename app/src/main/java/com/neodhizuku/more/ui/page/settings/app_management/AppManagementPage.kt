@@ -24,10 +24,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.twotone.Block
 import androidx.compose.material3.CardDefaults
+import com.neodhizuku.more.dish.DishRegistry
 import com.neodhizuku.more.ui.component.NeoCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.neodhizuku.more.ui.component.NeoIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -58,6 +59,8 @@ import com.neodhizuku.more.ui.component.NeoDropdownItem
 import com.neodhizuku.more.ui.component.NeoDropdownMenu
 import com.neodhizuku.more.ui.component.FullAccessBadge
 import com.neodhizuku.more.ui.component.rememberBiometricModifyGate
+import com.neodhizuku.more.ui.component.NeoTextButton
+import com.neodhizuku.more.ui.component.NeoAlertDialog as AlertDialog
 import com.neodhizuku.more.ui.theme.AppIconCache
 import com.neodhizuku.more.ui.theme.exclude
 import com.neodhizuku.more.ui.theme.combine
@@ -76,6 +79,24 @@ fun AppManagementPage(
         viewModel.collect()
     }
     var menuExpanded by remember { mutableStateOf(false) }
+    var showDeleteAllConfirm by remember { mutableStateOf(false) }
+
+    if (showDeleteAllConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteAllConfirm = false },
+            text = { Text(stringResource(R.string.app_management_delete_all_records_confirm)) },
+            confirmButton = {
+                NeoTextButton(onClick = {
+                    showDeleteAllConfirm = false
+                    viewModel.deleteAllRecords()
+                }, text = stringResource(R.string.confirm))
+            },
+            dismissButton = {
+                NeoTextButton(onClick = { showDeleteAllConfirm = false }, text = stringResource(R.string.cancel))
+            }
+        )
+    }
+
     Scaffold(
         modifier = Modifier
             .windowInsetsPadding(windowInsets.exclude(WindowInsetsSides.Bottom))
@@ -89,7 +110,7 @@ fun AppManagementPage(
                     Text(stringResource(R.string.home_app_management_title))
                 },
                 actions = {
-                    IconButton(onClick = { menuExpanded = true }) {
+                    NeoIconButton(onClick = { menuExpanded = true }) {
                         Icon(
                             imageVector = Icons.Filled.MoreVert,
                             contentDescription = stringResource(R.string.app_management_more_options)
@@ -105,6 +126,13 @@ fun AppManagementPage(
                             onClick = {
                                 menuExpanded = false
                                 viewModel.setShowDeclared(!viewModel.state.showDeclared)
+                            }
+                        )
+                        NeoDropdownItem(
+                            text = stringResource(R.string.app_management_delete_all_records),
+                            onClick = {
+                                menuExpanded = false
+                                showDeleteAllConfirm = true
                             }
                         )
                     }
@@ -156,7 +184,7 @@ private fun ItemsWidget(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(viewModel.state.data, key = { it.applicationInfo.uid }) {
+        items(viewModel.state.data, key = { it.applicationInfo.packageName }) {
             ItemWidget(
                 data = it,
                 onOpenDetail = onOpenDetail,
@@ -198,7 +226,10 @@ private fun LazyItemScope.ItemWidget(
                 verticalAlignment = Alignment.Top
             ) {
                 val imageBitmap = AppIconCache.rememberImageBitmapState(applicationInfo)
-                val label = applicationInfo.loadLabel(LocalContext.current.packageManager).toString()
+                val label = DishRegistry.mark(
+                    applicationInfo.uid,
+                    applicationInfo.loadLabel(LocalContext.current.packageManager).toString()
+                )
                 val version = ClientApiVersion.ofPackage(packageName)
 
                 Image(

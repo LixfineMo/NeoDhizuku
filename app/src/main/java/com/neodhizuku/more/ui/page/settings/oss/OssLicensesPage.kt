@@ -1,5 +1,6 @@
 package com.neodhizuku.more.ui.page.settings.oss
 
+import com.neodhizuku.more.ui.widget.tvTextFieldNavigation
 import android.content.Context
 
 import androidx.compose.foundation.layout.Arrangement
@@ -18,13 +19,13 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
-import androidx.compose.material.icons.automirrored.twotone.ArrowForwardIos
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.neodhizuku.more.ui.component.NeoEntryIndicator
+import com.neodhizuku.more.ui.component.NeoIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -106,7 +107,7 @@ fun OssLicensesPage(
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
+                    NeoIconButton(onClick = { navController.navigateUp() }) {
                         Icon(Icons.AutoMirrored.TwoTone.ArrowBack, contentDescription = null)
                     }
                 },
@@ -143,7 +144,7 @@ fun OssLicensesPage(
                     OutlinedTextField(
                         value = query,
                         onValueChange = { query = it },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().tvTextFieldNavigation(),
                         placeholder = { Text(stringResource(R.string.oss_licenses_search)) },
                         leadingIcon = {
                             Icon(Icons.Filled.Search, contentDescription = null)
@@ -235,12 +236,7 @@ private fun LibraryRow(library: OssLibrary, onClick: () -> Unit) {
                     )
                 }
             }
-            Icon(
-                Icons.AutoMirrored.TwoTone.ArrowForwardIos,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            NeoEntryIndicator()
         }
     }
 }

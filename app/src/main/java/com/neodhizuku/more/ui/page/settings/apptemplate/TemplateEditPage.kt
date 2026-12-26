@@ -18,13 +18,13 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.neodhizuku.more.ui.component.NeoIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -74,7 +74,7 @@ fun TemplateEditPage(
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
+                    NeoIconButton(onClick = { navController.navigateUp() }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.TwoTone.ArrowBack,
                             contentDescription = null
@@ -83,12 +83,10 @@ fun TemplateEditPage(
                 },
                 title = { Text(stringResource(R.string.template_edit_title)) },
                 actions = {
-                    TextButton(
+                    NeoTextButton(
                         onClick = { viewModel.save() },
-                        enabled = state.loaded && !state.missing
-                    ) {
-                        Text(stringResource(R.string.template_edit_save))
-                    }
+                        enabled = state.loaded && !state.missing, text = stringResource(R.string.template_edit_save)
+                    )
                 }
             )
         }
@@ -153,12 +151,8 @@ fun TemplateEditPage(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Row {
-                        TextButton(onClick = { viewModel.setAllRules(true) }) {
-                            Text(stringResource(R.string.template_edit_all_on))
-                        }
-                        TextButton(onClick = { viewModel.setAllRules(false) }) {
-                            Text(stringResource(R.string.template_edit_all_off))
-                        }
+                        NeoTextButton(onClick = { viewModel.setAllRules(true) }, text = stringResource(R.string.template_edit_all_on))
+                        NeoTextButton(onClick = { viewModel.setAllRules(false) }, text = stringResource(R.string.template_edit_all_off))
                     }
                 }
             }

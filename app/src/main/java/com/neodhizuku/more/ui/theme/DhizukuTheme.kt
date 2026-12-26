@@ -11,6 +11,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.SideEffect
@@ -20,6 +21,8 @@ import androidx.compose.ui.platform.LocalContext
 
 import com.neodhizuku.more.NeoDhizuku
 import com.neodhizuku.more.NeoLog
+import com.neodhizuku.more.ui.component.ButtonStyle
+import com.neodhizuku.more.ui.component.LocalButtonStyle
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
@@ -83,7 +86,6 @@ fun DhizukuTheme(
     val context = LocalContext.current
     val uiEngine = LocalUiEngine.current
 
-    // 未显式传入且开关打开时，从配置流读取
     val flowSettings = if (themeSettings == null && NeoDhizuku.on(NeoDhizuku.UseThemePage)) {
         remember(context) { ThemeConfig.getThemeFlow(context) }
             .collectAsState(initial = ThemeSettings()).value
@@ -145,6 +147,14 @@ fun DhizukuTheme(
         colorScheme = engineScheme,
         typography = engineTypography
     ) {
+        CompositionLocalProvider(
+            LocalButtonStyle provides if (uiEngine == UiEngine.MIUIX && settings != null) {
+                ButtonStyle(
+                    keepBorder = settings.buttonKeepBorder,
+                    followThemeColor = settings.buttonFollowThemeColor
+                )
+            } else ButtonStyle()
+        ) {
         if (uiEngine == UiEngine.MIUIX) {
             // miuix 的 Card / 下拉 / 按钮读的是 MiuixTheme.colorScheme；
             // 不注入就会回落到组件库默认蓝，用户自定义主题色会被盖掉。
@@ -153,6 +163,7 @@ fun DhizukuTheme(
             }
         } else {
             content()
+        }
         }
     }
 }

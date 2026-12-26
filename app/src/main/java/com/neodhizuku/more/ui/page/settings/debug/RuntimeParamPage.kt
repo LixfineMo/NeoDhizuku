@@ -1,5 +1,6 @@
 package com.neodhizuku.more.ui.page.settings.debug
 
+import com.neodhizuku.more.ui.widget.tvTextFieldNavigation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,14 +11,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
+import com.neodhizuku.more.ui.component.NeoButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.neodhizuku.more.ui.component.NeoOutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -58,9 +59,7 @@ fun RuntimeParamPage(
         windowInsets = windowInsets,
         onBack = { navController.navigateUp() },
         actions = {
-            TextButton(onClick = { viewModel.refresh() }) {
-                Text(stringResource(R.string.debug_info_refresh))
-            }
+            NeoTextButton(onClick = { viewModel.refresh() }, text = stringResource(R.string.debug_info_refresh))
         }
     ) { padding ->
         LazyColumn(
@@ -79,7 +78,7 @@ fun RuntimeParamPage(
                 OutlinedTextField(
                     value = viewModel.query,
                     onValueChange = { viewModel.updateQuery(it) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().tvTextFieldNavigation(),
                     singleLine = true,
                     label = { Text(stringResource(R.string.debug_search)) }
                 )
@@ -189,7 +188,7 @@ private fun UiOverrideCard(onChanged: () -> Unit) {
                 kinds.forEach { kind ->
                     val selected = DebugUiOverrides.forceActivationKind == kind
                     if (selected) {
-                        Button(
+                        NeoButton(
                             onClick = {
                                 DebugUiOverrides.applyForceActivationKind(kind)
                                 onChanged()
@@ -197,7 +196,7 @@ private fun UiOverrideCard(onChanged: () -> Unit) {
                             modifier = Modifier.weight(1f)
                         ) { Text(kind, style = MaterialTheme.typography.labelSmall) }
                     } else {
-                        OutlinedButton(
+                        NeoOutlinedButton(
                             onClick = {
                                 DebugUiOverrides.applyForceActivationKind(kind)
                                 onChanged()
@@ -207,12 +206,10 @@ private fun UiOverrideCard(onChanged: () -> Unit) {
                     }
                 }
             }
-            TextButton(onClick = {
+            NeoTextButton(onClick = {
                 DebugUiOverrides.reset()
                 onChanged()
-            }) {
-                Text(stringResource(R.string.debug_params_ui_reset))
-            }
+            }, text = stringResource(R.string.debug_params_ui_reset))
         }
     }
 }

@@ -15,18 +15,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.neodhizuku.more.ui.component.NeoAlertDialog as AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import com.neodhizuku.more.ui.component.NeoButton
 import androidx.compose.material3.CardDefaults
 import com.neodhizuku.more.ui.component.NeoCard
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.neodhizuku.more.ui.component.NeoOutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -111,7 +109,6 @@ private fun WipeConfirmScreen(
     var stage by remember { mutableIntStateOf(0) }
     var confirmed by remember { mutableStateOf(false) }
 
-    // 第一级警告
     if (stage == 0) {
         WarnDialog(
             title = stringResource(R.string.wipe_warn1_title),
@@ -123,7 +120,6 @@ private fun WipeConfirmScreen(
         )
     }
 
-    // 第二级警告
     if (stage == 1) {
         WarnDialog(
             title = stringResource(R.string.wipe_warn2_title),
@@ -207,13 +203,13 @@ private fun WipeConfirmScreen(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            OutlinedButton(
+            NeoOutlinedButton(
                 onClick = onFinish,
                 modifier = Modifier.weight(1f)
             ) {
                 Text(stringResource(R.string.wipe_confirm_reject))
             }
-            Button(
+            NeoButton(
                 onClick = {
                     val grant = {
                         WipeGuard.grant(uid)
@@ -229,9 +225,7 @@ private fun WipeConfirmScreen(
                     }
                 },
                 enabled = stage >= 2 && confirmed,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error
-                ),
+                containerColor = MaterialTheme.colorScheme.error,
                 modifier = Modifier.weight(1f)
             ) {
                 Text(stringResource(R.string.wipe_confirm_allow))
@@ -269,12 +263,12 @@ private fun WarnDialog(
         title = { Text(title) },
         text = { Text(text) },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            NeoTextButton(onClick = onConfirm) {
                 Text(confirmText, color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(dismissText) }
+            NeoTextButton(onClick = onDismiss, text = dismissText)
         }
     )
 }

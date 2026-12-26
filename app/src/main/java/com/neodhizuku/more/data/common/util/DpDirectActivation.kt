@@ -644,7 +644,7 @@ echo "RC=${'$'}RC OUT=${'$'}OUT"
 
         val log = mutableListOf<String>()
         try {
-            // ④ 同步内存态（双向赋值：把 Settings 的真实值搬进 DPM 内存）
+            // 同步内存态（双向赋值：把 Settings 的真实值搬进 DPM 内存）
             val setupOk = invokeForceUpdateUserSetupComplete(dpm, 0)
             log += "forceUpdateUserSetupComplete(0): ${if (setupOk) "成功" else "失败（不阻断）"}"
 
@@ -654,7 +654,7 @@ echo "RC=${'$'}RC OUT=${'$'}OUT"
                 return StepResult(false, "无法注册为设备管理员", log.joinToString("\n"))
             }
 
-            // ⑥ 反射返回 void，必须复查实际状态
+            // 反射返回 void，必须复查实际状态
             invokeSetDeviceOwnerV1(dpm, admin)
             val nowOwner = runCatching { dpm.isDeviceOwnerApp(pkg) }.getOrDefault(false)
             log += "isDeviceOwnerApp 复查：$nowOwner"
@@ -710,7 +710,7 @@ echo "RC=${'$'}RC OUT=${'$'}OUT"
         val log = mutableListOf<String>()
         var result = StepResult(false, "未知结果", "")
         try {
-            // ④ 只是"把 Settings 的真实值搬进内存"，
+            // 只是"把 Settings 的真实值搬进内存"，
             // 若当前值是 1，搬进去就是 1，闸仍关闭，⑥ 必被拒。
             // 所以这里先回读，不为 0 就自行补做 ③。
             val current = readSetupCompleteNow(context)
@@ -761,13 +761,11 @@ echo "RC=${'$'}RC OUT=${'$'}OUT"
         pkg: String,
         log: MutableList<String>
     ): StepResult {
-        // ④ 同步内存态。
         // userId 传死 0 在副用户/工作资料下会错，改用自身 uid 推导。
         val userId = Process.myUid() / 100000
         val setupOk = invokeForceUpdateUserSetupComplete(dpm, userId)
         log += "forceUpdateUserSetupComplete($userId): ${if (setupOk) "成功" else "失败（不阻断）"}"
 
-        // ⑤ 运行期扫描候选签名
         val adminResult = invokeSetActiveAdminV2(dpm, admin, userId)
         log += "setActiveAdmin: ${adminResult.status} ${adminResult.note}"
         if (adminResult.status != InvokeStatus.OK) {
@@ -780,7 +778,7 @@ echo "RC=${'$'}RC OUT=${'$'}OUT"
             )
         }
 
-        // ⑥ 反射返回 void，必须复查实际状态
+        // 反射返回 void，必须复查实际状态
         val ownerResult = invokeSetDeviceOwnerV2(dpm, admin, userId)
         log += "setDeviceOwner: ${ownerResult.status} ${ownerResult.note}"
         val nowOwner = runCatching { dpm.isDeviceOwnerApp(pkg) }.getOrDefault(false)
@@ -1003,7 +1001,6 @@ echo "RC=${'$'}RC OUT=${'$'}OUT"
     private fun invokeSetDeviceOwnerV1(dpm: DevicePolicyManager, admin: ComponentName) {
         val userId = Process.myUid() / 100000
 
-        // 两参：Android 14 及以上
         val twoArg = runCatching {
             DevicePolicyManager::class.java.getMethod(
                 "setDeviceOwner", ComponentName::class.java, Integer.TYPE
@@ -1017,7 +1014,6 @@ echo "RC=${'$'}RC OUT=${'$'}OUT"
             "setDeviceOwner 两参失败：${twoArg.exceptionOrNull()?.let { rootCause(it) }}"
         }
 
-        // 三参：Android 13
         val threeArg = runCatching {
             DevicePolicyManager::class.java.getMethod(
                 "setDeviceOwner",
@@ -1059,7 +1055,6 @@ echo "RC=${'$'}RC OUT=${'$'}OUT"
                 m.isAccessible = true
                 m.invoke(dpm, *args)
             }
-            // 走到这里说明方法存在且被真正调用了
             invoked = true
             if (r.isSuccess) {
                 NeoLog.i(NeoLog.ACTIVATE) {

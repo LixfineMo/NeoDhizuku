@@ -16,12 +16,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import com.neodhizuku.more.ui.component.NeoButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -170,22 +170,18 @@ fun BackgroundCropDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TextButton(onClick = {
+                    NeoTextButton(onClick = {
                         scale = 1f
                         offsetX = 0f
                         offsetY = 0f
-                    }) {
-                        Text(stringResource(R.string.theme_background_reset))
-                    }
+                    }, text = stringResource(R.string.theme_background_reset))
                     Row(
                         modifier = Modifier.weight(1f),
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TextButton(onClick = onDismiss) {
-                            Text(stringResource(R.string.cancel))
-                        }
-                        Button(onClick = {
+                        NeoTextButton(onClick = onDismiss, text = stringResource(R.string.cancel))
+                        NeoButton(onClick = {
                             ThemeConfig.setBackgroundTransform(context, scale, offsetX, offsetY)
                             onDismiss()
                         }) {

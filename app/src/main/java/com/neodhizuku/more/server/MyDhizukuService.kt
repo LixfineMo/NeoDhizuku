@@ -843,6 +843,8 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         AuditLogStore.record(uid, label, "remote_transact", detail)
 
         if (!NeoDhizuku.on(NeoDhizuku.UseCallLogPersist)) return
+        // 上限设为 0 即关闭调用记录日志：连片段截取与落库协程都不再发起
+        if (settingsRepo.appDailyLogLimit == 0) return
         auditScope.launch {
             // 传入的是本次请求专属片段时直接用；为空（例如 remote_process 的
             // onAudit）才回退到全局最近若干行。避免把邻近请求的日志串进来。
@@ -867,7 +869,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
     override fun onAudit(callingUid: Int, api: String, detail: String) {
         if (!NeoDhizuku.on(NeoDhizuku.HardenRemoteProcessAudit)) return
         Log.i("Dhizuku", "audit uid=$callingUid api=$api detail=$detail")
-        // 写入内存审计，供「调用记录」页展示
         if (!NeoDhizuku.on(NeoDhizuku.UseCallLogPage)) return
         val packageName = runCatching {
             context.packageManager.getNameForUid(callingUid)
@@ -875,6 +876,7 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         AuditLogStore.record(callingUid, packageName, api, detail)
 
         if (!NeoDhizuku.on(NeoDhizuku.UseCallLogPersist)) return
+        if (settingsRepo.appDailyLogLimit == 0) return
         // 落库在 IO 协程里做：onAudit 跑在 binder 线程，不能阻塞
         auditScope.launch {
             val lines = NeoLog.snapshot(LOG_EXCERPT_LINES)
@@ -945,7 +947,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         val method = DpmApiCatalog.methodName(code)
         val human = DpmApiCatalog.describe(descriptor, code, data, context)
 
-        // 本次请求的日志片段，随审计一并落库
         val requestLog = ArrayList<String>(8)
         fun note(level: String, sub: String, text: String) {
             requestLog.add("${formatTime(System.currentTimeMillis())} $level/$sub $text")
@@ -998,7 +999,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
                 "wipe guard: uid=$callerUid ($callerLabel) granted=$granted")
             if (!granted) {
                 WipeGuard.noteRejected(callerUid, callerLabel)
-                // 拦截意图写入审计
                 auditRemoteTransact(
                     callerUid, callerLabel, descriptor, code,
                     extraDetail = "【已拦截】$human",
@@ -1031,7 +1031,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
                     "能力不足: uid=$callerUid ($callerLabel) " +
                         "接口=${DpmApiCatalog.interfaceLabel(context, descriptor, code)} " +
                         "当前=${level} 需要=${required} 处理=${mode} 描述=$human")
-                // 无论放行还是拒绝，意图都完整入账
                 auditRemoteTransact(
                     callerUid, callerLabel, descriptor, code,
                     extraDetail = "【能力不足(${level}→${required})】$human",

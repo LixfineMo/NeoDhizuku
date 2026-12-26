@@ -22,12 +22,12 @@ import androidx.compose.material.icons.automirrored.twotone.ArrowBack
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.neodhizuku.more.ui.component.NeoIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -102,7 +102,7 @@ fun HookConfigPage(windowInsets: WindowInsets, navController: NavController) {
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
+                    NeoIconButton(onClick = { navController.navigateUp() }) {
                         Icon(Icons.AutoMirrored.TwoTone.ArrowBack, contentDescription = null)
                     }
                 },
@@ -194,9 +194,7 @@ fun HookConfigPage(windowInsets: WindowInsets, navController: NavController) {
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error
                             )
-                            TextButton(onClick = { restartNotice = false }) {
-                                Text(stringResource(R.string.hook_config_restart_dismiss))
-                            }
+                            NeoTextButton(onClick = { restartNotice = false }, text = stringResource(R.string.hook_config_restart_dismiss))
                         }
                     }
                 }
@@ -314,7 +312,7 @@ fun HookConfigPage(windowInsets: WindowInsets, navController: NavController) {
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        TextButton(onClick = {
+                        NeoTextButton(onClick = {
                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             cm.setPrimaryClip(ClipData.newPlainText("queries", QUERIES_SNIPPET))
                             Toast.makeText(
@@ -322,7 +320,7 @@ fun HookConfigPage(windowInsets: WindowInsets, navController: NavController) {
                                 context.getString(R.string.hook_config_copy_done),
                                 Toast.LENGTH_SHORT
                             ).show()
-                        }) { Text(stringResource(R.string.hook_config_copy_queries)) }
+                        }, text = stringResource(R.string.hook_config_copy_queries))
                     }
                 }
             }

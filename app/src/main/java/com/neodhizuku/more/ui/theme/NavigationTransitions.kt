@@ -6,8 +6,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.ui.unit.IntOffset
@@ -57,33 +55,33 @@ private fun originalMotion(dir: Int): NavMotion {
 }
 
 /**
- * miuix：MIUI 的整页推入。新页整幅滑入，下层只左移 1/4、微缩，保持接近不透明；
- * 返回时上层整幅右移 + 缩小 + 淡出，下层反向归位。
- * 淡出只做很浅的渐变：下层一旦明显变暗，底栏从页面层 drawBackdrop 取到的就是暗场，
- * 这条 popExit 同时也是预见式返回的预览动画，跟随手势进度逐帧定位。
+ * miuix：MIUI 的整页推入。新页整幅滑入，下层只左移 1/4，保持接近不透明；
+ * 返回时上层整幅滑出，下层从 1/4 处反向归位。
+ *
+ * popExit 只保留一条整幅水平位移：预见式返回手势按进度逐帧定位它，
+ * 位移必须是线性的、1:1 跟手，不能再叠缩放或淡出，否则手指拖动时
+ * 页面会一边滑一边缩/变暗，不是 miuix 的滑出观感。
+ * 淡出只在下层做很浅的渐变：下层一旦明显变暗，底栏从页面层 drawBackdrop
+ * 取到的就是暗场。
  */
 private fun miuixMotion(dir: Int): NavMotion {
     val fade = tween<Float>(durationMillis = 320, easing = FastOutSlowInEasing)
     val slide = tween<IntOffset>(durationMillis = 320, easing = FastOutSlowInEasing)
-    val scale = tween<Float>(durationMillis = 320, easing = FastOutSlowInEasing)
     return NavMotion(
         enter = {
             slideInHorizontally(slide) { it * dir } + fadeIn(fade, initialAlpha = 0.85f)
         },
         exit = {
             slideOutHorizontally(slide) { (-it / 4f * dir).roundToInt() } +
-                fadeOut(fade, targetAlpha = 0.92f) +
-                scaleOut(scale, targetScale = 0.94f)
+                fadeOut(fade, targetAlpha = 0.92f)
         },
         popEnter = {
             slideInHorizontally(slide) { (-it / 4f * dir).roundToInt() } +
-                fadeIn(fade, initialAlpha = 0.92f) +
-                scaleIn(scale, initialScale = 0.94f)
+                fadeIn(fade, initialAlpha = 0.92f)
         },
+        // 预见式返回 / 程序化返回共用：整幅滑出，不缩放、不淡出
         popExit = {
-            slideOutHorizontally(slide) { it * dir } +
-                fadeOut(fade, targetAlpha = 0.90f) +
-                scaleOut(scale, targetScale = 0.92f)
+            slideOutHorizontally(slide) { it * dir }
         },
     )
 }

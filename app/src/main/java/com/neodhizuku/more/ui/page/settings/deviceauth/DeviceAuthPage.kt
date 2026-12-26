@@ -1,4 +1,4 @@
-package com.neodhizuku.more.ui.page.settings.biometric
+package com.neodhizuku.more.ui.page.settings.deviceauth
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
@@ -23,12 +23,12 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.neodhizuku.more.ui.component.NeoIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.neodhizuku.more.ui.component.NeoTextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,6 +48,9 @@ import com.neodhizuku.more.R
 import com.neodhizuku.more.data.common.util.BiometricAuth
 import com.neodhizuku.more.data.common.util.BiometricOnceMode
 import com.neodhizuku.more.data.common.util.BiometricScope
+import com.neodhizuku.more.data.settings.repo.AuthMode
+import com.neodhizuku.more.security.rememberAuthGate
+import com.neodhizuku.more.ui.page.settings.biometric.BiometricViewModel
 import com.neodhizuku.more.ui.component.NeoAlertDialog
 import com.neodhizuku.more.ui.component.NeoCard
 import com.neodhizuku.more.ui.component.NeoDropdownItem
@@ -60,12 +63,12 @@ import top.yukonga.miuix.kmp.basic.ListPopupColumn
 import top.yukonga.miuix.kmp.window.WindowListPopup
 
 /**
- * 生物保护配置。总开关控制是否启用，逐项开关决定哪些操作需要验证。
+ * 设备认证页面：上半部是设备认证时机（设备凭据闸门），下半部是原生物识别保护配置。
  * 两套 UI 引擎共用 NeoCard 与 NeoAlertDialog。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BiometricPage(
+fun DeviceAuthPage(
     windowInsets: WindowInsets,
     navController: NavController,
     viewModel: BiometricViewModel = koinViewModel()
@@ -74,20 +77,30 @@ fun BiometricPage(
     val context = LocalContext.current
     val canProtect = remember(context) { BiometricAuth.canProtect(context) }
 
+    val authGate = rememberAuthGate()
+    var authMode by remember { mutableStateOf(authGate.mode) }
+    var showAuthModeDialog by remember { mutableStateOf(false) }
+    if (showAuthModeDialog) {
+        AuthModeDialog(
+            current = authMode,
+            onDismiss = { showAuthModeDialog = false },
+            onSelect = { mode ->
+                authGate.changeMode(mode) { authMode = mode }
+                showAuthModeDialog = false
+            }
+        )
+    }
+
     if (viewModel.showConsent) {
         NeoAlertDialog(
             onDismissRequest = viewModel::dismissConsent,
             title = { Text(stringResource(R.string.biometric_protection)) },
             text = { Text(stringResource(R.string.biometric_consent_text)) },
             confirmButton = {
-                TextButton(onClick = viewModel::confirmEnable) {
-                    Text(stringResource(R.string.confirm))
-                }
+                NeoTextButton(onClick = viewModel::confirmEnable, text = stringResource(R.string.confirm))
             },
             dismissButton = {
-                TextButton(onClick = viewModel::dismissConsent) {
-                    Text(stringResource(R.string.cancel))
-                }
+                NeoTextButton(onClick = viewModel::dismissConsent, text = stringResource(R.string.cancel))
             }
         )
     }
@@ -98,9 +111,7 @@ fun BiometricPage(
             title = { Text(stringResource(R.string.biometric_protection)) },
             text = { Text(stringResource(R.string.biometric_unavailable)) },
             confirmButton = {
-                TextButton(onClick = viewModel::clearUnavailable) {
-                    Text(stringResource(R.string.confirm))
-                }
+                NeoTextButton(onClick = viewModel::clearUnavailable, text = stringResource(R.string.confirm))
             }
         )
     }
@@ -113,14 +124,14 @@ fun BiometricPage(
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
+                    NeoIconButton(onClick = { navController.navigateUp() }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.TwoTone.ArrowBack,
                             contentDescription = null
                         )
                     }
                 },
-                title = { Text(stringResource(R.string.biometric_protection)) }
+                title = { Text(stringResource(R.string.device_auth_title)) }
             )
         }
     ) { padding ->
@@ -131,6 +142,53 @@ fun BiometricPage(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            item("device_auth_mode") {
+                NeoCard(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        androidx.compose.material3.Surface(
+                            onClick = { showAuthModeDialog = true },
+                            color = androidx.compose.ui.graphics.Color.Transparent,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Column {
+                                Text(
+                                    stringResource(R.string.device_auth_title),
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Text(
+                                    stringResource(authModeLabel(authMode)),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Switch(
+                            checked = authMode != AuthMode.Off,
+                            onCheckedChange = { on ->
+                                authGate.changeMode(
+                                    if (on) AuthMode.Confirm else AuthMode.Off
+                                ) { authMode = authGate.mode }
+                            }
+                        )
+                    }
+                }
+            }
+
+            item("biometric_section") {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    stringResource(R.string.biometric_protection),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
             item("master") {
                 NeoCard(modifier = Modifier.fillMaxWidth()) {
                     ScopeSwitch(
@@ -336,4 +394,44 @@ private fun OnceModePopup(
             )
         }
     }
+}
+
+/** 设备认证时机：四态单选，改动前按当前策略校验一次。 */
+@Composable
+private fun AuthModeDialog(
+    current: AuthMode,
+    onDismiss: () -> Unit,
+    onSelect: (AuthMode) -> Unit
+) {
+    NeoAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.device_auth_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                AuthMode.entries.forEach { mode ->
+                    val label = stringResource(authModeLabel(mode))
+                    NeoTextButton(
+                        onClick = { onSelect(mode) },
+                        text = if (mode == current) "$label  ✓" else label
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.device_auth_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        confirmButton = {
+            NeoTextButton(onClick = onDismiss, text = stringResource(R.string.cancel))
+        }
+    )
+}
+
+@androidx.annotation.StringRes
+private fun authModeLabel(mode: AuthMode): Int = when (mode) {
+    AuthMode.Off -> R.string.device_auth_off
+    AuthMode.Confirm -> R.string.device_auth_confirm
+    AuthMode.Entry -> R.string.device_auth_entry
+    AuthMode.Both -> R.string.device_auth_both
 }

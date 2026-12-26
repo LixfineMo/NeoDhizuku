@@ -1,5 +1,7 @@
 package com.neodhizuku.more.ui.component
 
+import com.neodhizuku.more.ui.theme.LocalUiEngine
+
 import androidx.compose.animation.core.EaseOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -286,7 +288,6 @@ fun SideNavRail(
                 .height(contentHeight)
                 .then(drag.modifier)
         ) {
-            // 竖排胶囊本体
             Box(
                 modifier = Modifier
                     .width(RailWidth)
@@ -378,7 +379,7 @@ private fun RailItem(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(
-                imageVector = if (current) destination.selectedIcon else destination.unselectedIcon,
+                imageVector = destination.iconFor(LocalUiEngine.current, current),
                 contentDescription = stringResource(destination.labelRes)
             )
             Text(

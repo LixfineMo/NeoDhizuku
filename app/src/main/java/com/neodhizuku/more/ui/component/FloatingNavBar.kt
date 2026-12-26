@@ -24,6 +24,13 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.twotone.Dashboard
+import androidx.compose.material.icons.twotone.History
+import androidx.compose.material.icons.twotone.Settings
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.History
+import com.neodhizuku.more.ui.theme.LocalUiEngine
+import com.neodhizuku.more.ui.theme.UiEngine
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -123,6 +130,29 @@ enum class NavDestination(
         selectedIcon = Icons.Filled.Settings,
         unselectedIcon = Icons.Outlined.Settings
     )
+}
+
+/**
+ * 两套引擎的底栏图标做区分：
+ * - M3：记录用历史时钟、设置用两色调齿轮（参考 M3 风格底栏）；
+ * - miuix：应用管理用 2×2 方块图标；
+ * 其余目的地沿用 [selectedIcon] / [unselectedIcon]，不改动。
+ */
+fun NavDestination.iconFor(engine: UiEngine, selected: Boolean): ImageVector {
+    if (engine == UiEngine.MIUIX) {
+        if (this == NavDestination.AppManagement) {
+            return if (selected) Icons.Filled.Dashboard else Icons.TwoTone.Dashboard
+        }
+    } else {
+        when (this) {
+            NavDestination.CallLog ->
+                return if (selected) Icons.Filled.History else Icons.TwoTone.History
+            NavDestination.Settings ->
+                return if (selected) Icons.Filled.Settings else Icons.TwoTone.Settings
+            else -> Unit
+        }
+    }
+    return if (selected) selectedIcon else unselectedIcon
 }
 
 /**
@@ -480,7 +510,7 @@ private fun NavTab(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(
-            imageVector = if (activeLook) destination.selectedIcon else destination.unselectedIcon,
+            imageVector = destination.iconFor(LocalUiEngine.current, activeLook),
             contentDescription = stringResource(destination.labelRes)
         )
         Text(

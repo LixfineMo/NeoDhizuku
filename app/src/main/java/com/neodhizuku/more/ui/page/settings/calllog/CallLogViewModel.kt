@@ -8,6 +8,7 @@ import com.neodhizuku.more.NeoLog
 import com.neodhizuku.more.data.settings.model.room.entity.AuditEntity
 import com.neodhizuku.more.data.settings.model.room.entity.RuntimeLogEntity
 import com.neodhizuku.more.data.settings.repo.LogRepo
+import com.neodhizuku.more.data.settings.repo.SettingsRepo
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,12 +30,15 @@ enum class LogRetention(val millis: Long?) {
 data class CallLogState(
     val audit: List<AuditEntity> = emptyList(),
     val runtime: List<RuntimeLogEntity> = emptyList(),
-    val loading: Boolean = true
+    val loading: Boolean = true,
+    /** 单日上限；0 表示调用记录日志已关闭，只影响 Audit 标签 */
+    val appDailyLogLimit: Int = 1000
 )
 
 class CallLogViewModel : ViewModel(), KoinComponent {
 
     private val logRepo by inject<LogRepo>()
+    private val settingsRepo by inject<SettingsRepo>()
 
     private val _state = MutableStateFlow(CallLogState())
     val state: StateFlow<CallLogState> = _state.asStateFlow()
@@ -54,6 +58,11 @@ class CallLogViewModel : ViewModel(), KoinComponent {
             launch {
                 logRepo.flowRuntimeLog().collect { list ->
                     _state.value = _state.value.copy(runtime = list)
+                }
+            }
+            launch {
+                settingsRepo.flowAppDailyLogLimit().collect { limit ->
+                    _state.value = _state.value.copy(appDailyLogLimit = limit)
                 }
             }
             trimAsync()

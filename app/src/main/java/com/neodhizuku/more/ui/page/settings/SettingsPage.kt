@@ -1,5 +1,7 @@
 package com.neodhizuku.more.ui.page.settings
 
+import com.neodhizuku.more.ui.page.settings.terminal.TerminalPage
+
 import android.os.Build
 
 import androidx.compose.animation.AnimatedVisibility
@@ -56,6 +58,10 @@ import com.neodhizuku.more.ui.component.NavDestination
 import com.neodhizuku.more.ui.component.RailTotalWidth
 import com.neodhizuku.more.ui.component.SideNavRail
 import com.neodhizuku.more.ui.component.glass.GlassNavBar
+import com.neodhizuku.more.ui.page.settings.adbtcp.AdbTcpPage
+import com.neodhizuku.more.ui.page.settings.dish.DishPage
+import com.neodhizuku.more.ui.page.settings.account.AccountManagerPage
+import com.neodhizuku.more.ui.page.settings.account.UserManagerPage
 import com.neodhizuku.more.ui.page.settings.activate.ActivatePage
 import com.neodhizuku.more.ui.page.settings.security.SecurityPage
 import com.neodhizuku.more.ui.page.settings.quickactivate.QuickActivatePage
@@ -76,7 +82,7 @@ import com.neodhizuku.more.ui.page.settings.calllog.CallLogPage
 import com.neodhizuku.more.ui.page.settings.delegation.DelegationPage
 import com.neodhizuku.more.ui.page.settings.apptemplate.TemplateEditPage
 import com.neodhizuku.more.ui.page.settings.apptemplate.TemplateManagePage
-import com.neodhizuku.more.ui.page.settings.biometric.BiometricPage
+import com.neodhizuku.more.ui.page.settings.deviceauth.DeviceAuthPage
 import com.neodhizuku.more.ui.page.settings.experimental.ExperimentalPage
 import com.neodhizuku.more.ui.page.settings.layoutmodify.LayoutModifyPage
 import com.neodhizuku.more.ui.page.settings.home.HomePage
@@ -87,6 +93,7 @@ import com.neodhizuku.more.ui.page.settings.hookconfig.HookConfigPage
 import com.neodhizuku.more.ui.page.settings.system_management.SystemAppManagementPage
 import com.neodhizuku.more.ui.page.settings.whitelist.WhitelistPage
 import com.neodhizuku.more.ui.theme.LocalUiEngine
+import com.neodhizuku.more.ui.theme.UiEngine
 import com.neodhizuku.more.ui.theme.ThemeConfig
 import com.neodhizuku.more.ui.theme.ThemeSettings
 import com.neodhizuku.more.ui.theme.navMotion
@@ -104,7 +111,10 @@ fun SettingsPage(windowInsets: WindowInsets) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current.applicationContext
 
-    val useNavBar = NeoDhizuku.on(NeoDhizuku.UseFloatingNavBar)
+    val themeSettings by remember(context) { ThemeConfig.getThemeFlow(context) }
+        .collectAsState(initial = ThemeSettings())
+    val floatingBarEnabled = NeoDhizuku.on(NeoDhizuku.UseFloatingNavBar)
+    val useNavBar = floatingBarEnabled && themeSettings.floatingNavBar
     // 设备管理员也算已激活，底栏与管理入口同样可用
     val isOwner = DebugUiOverrides.displayState().isActive
 
@@ -162,12 +172,18 @@ fun SettingsPage(windowInsets: WindowInsets) {
     }
 
     // 底栏四页之间走 Pager 翻页，其余路由照旧用 NavController。
-    // 翻页瞬时对齐：animateScrollToPage 跨多页会逐页跑弹簧动画并组合
-    // 中间页，四张重页面叠在一起就是「切页卡半秒」的来源。
+    // 用受控 tween 做整段滑动：默认弹簧跨多页会拖很久，而早先直接
+    // scrollToPage 瞬时对齐又完全丢了「页面滑动」的观感。tween 的固定时长
+    // 与跨了几页无关，配合 beyondViewportPageCount 不会叠出中间重页面。
     val settleJobBox = remember { arrayOfNulls<Job>(1) }
     val settleTab: (Int) -> Unit = { index ->
         settleJobBox[0]?.cancel()
-        settleJobBox[0] = scope.launch { pagerState.scrollToPage(index) }
+        settleJobBox[0] = scope.launch {
+            pagerState.animateScrollToPage(
+                page = index,
+                animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing)
+            )
+        }
     }
 
     val onSelectTab: (String) -> Unit = { route ->
@@ -182,13 +198,14 @@ fun SettingsPage(windowInsets: WindowInsets) {
         }
     }
 
-    val themeSettings by remember(context) { ThemeConfig.getThemeFlow(context) }
-        .collectAsState(initial = ThemeSettings())
 
     // 液态玻璃底栏：开启后走 miuix 的真实背景采样 + 折射，关闭时用常规悬浮底栏。
     // miuix-blur 内部依赖 RuntimeShader（API 33 起），低版本一律退回常规底栏，
     // 否则访问不到 android.graphics.RuntimeShader 会直接崩溃。
+    // M3 风格下液态玻璃永久不可开启；miuix-blur 又依赖 API 33 的 RuntimeShader
     val glassNavBar = themeSettings.useLiquidGlass &&
+        themeSettings.floatingNavBar &&
+        uiEngine == UiEngine.MIUIX &&
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
     LaunchedEffect(glassNavBar, themeSettings.useLiquidGlass) {
@@ -261,9 +278,9 @@ fun SettingsPage(windowInsets: WindowInsets) {
                                     .coerceIn(0f, (tabs.size - 1).coerceAtLeast(0).toFloat())
                             },
                             onNavigate = onSelectTab,
-                            // 拖动松手后直接对齐
                             onSettleTab = settleTab,
-                            liquidGlass = themeSettings.useLiquidGlass
+                            liquidGlass = themeSettings.useLiquidGlass &&
+                                themeSettings.floatingNavBar && uiEngine == UiEngine.MIUIX
                         )
                     }
                 }
@@ -382,8 +399,8 @@ fun SettingsPage(windowInsets: WindowInsets) {
                     navController = navController
                 )
             }
-            composable(route = SettingsRoute.Biometric.route) {
-                BiometricPage(
+            composable(route = SettingsRoute.DeviceAuth.route) {
+                DeviceAuthPage(
                     windowInsets = windowInsets,
                     navController = navController
                 )
@@ -476,8 +493,7 @@ fun SettingsPage(windowInsets: WindowInsets) {
                     navController = navController
                 )
             }
-            // 调试分区：五个二级页面。原来单页里的内容全部搬到
-            // DebugUpdateConfigPage，本页只留菜单与重置入口。
+            // 调试分区：二级页面的菜单与重置入口。
             composable(route = SettingsRoute.DebugUpdateConfig.route) {
                 DebugUpdateConfigPage(
                     windowInsets = windowInsets,
@@ -507,6 +523,36 @@ fun SettingsPage(windowInsets: WindowInsets) {
                     windowInsets = windowInsets,
                     navController = navController,
                     key = entry.arguments?.getString("key").orEmpty()
+                )
+            }
+            composable(route = SettingsRoute.AccountManager.route) {
+                AccountManagerPage(
+                    windowInsets = windowInsets,
+                    navController = navController
+                )
+            }
+            composable(route = SettingsRoute.UserManager.route) {
+                UserManagerPage(
+                    windowInsets = windowInsets,
+                    navController = navController
+                )
+            }
+            composable(route = SettingsRoute.Terminal.route) {
+                TerminalPage(
+                    windowInsets = windowInsets,
+                    navController = navController
+                )
+            }
+            composable(route = SettingsRoute.Dish.route) {
+                DishPage(
+                    windowInsets = windowInsets,
+                    navController = navController
+                )
+            }
+            composable(route = SettingsRoute.AdbTcp.route) {
+                AdbTcpPage(
+                    windowInsets = windowInsets,
+                    navController = navController
                 )
             }
             composable(route = SettingsRoute.QuickActivate.route) {

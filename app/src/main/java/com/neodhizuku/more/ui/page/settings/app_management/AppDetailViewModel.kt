@@ -11,15 +11,20 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.neodhizuku.more.NeoDhizuku
+import com.neodhizuku.more.NeoLog
+import com.neodhizuku.more.data.common.util.DelegationManager
 import com.neodhizuku.more.data.common.util.getPackageInfoForUid
 import com.neodhizuku.more.data.common.util.signature
 import com.neodhizuku.more.data.settings.model.room.entity.AppEntity
 import com.neodhizuku.more.data.settings.repo.ApiPolicyRepo
 import com.neodhizuku.more.data.settings.repo.AppRepo
+import com.neodhizuku.more.data.settings.repo.SettingsRepo
 import com.neodhizuku.more.server.AppConfigMode
 import com.neodhizuku.more.server.AppConfigStore
 import com.neodhizuku.more.server.AppProfile
 import com.neodhizuku.more.server.AppTemplate
+import com.neodhizuku.more.server.AuthorizationReset
+import com.neodhizuku.more.server.DhizukuState
 import com.neodhizuku.more.server.DpmPolicyCatalog
 import com.neodhizuku.more.server.FullAccessStore
 import com.neodhizuku.more.server.PermissionCache
@@ -47,7 +52,9 @@ data class AppDetailState(
     val templateId: String = "",
     val rules: Map<String, Boolean> = emptyMap(),
     val global: Map<String, Boolean> = emptyMap(),
-    val templates: List<AppTemplate> = emptyList()
+    val templates: List<AppTemplate> = emptyList(),
+    /** 该应用当前持有的 DPM 委派范围，与设置页「委托管理」读写同一份数据 */
+    val delegationScopes: List<String> = emptyList()
 )
 
 /**
@@ -60,6 +67,7 @@ class AppDetailViewModel : ViewModel(), KoinComponent {
     private val packageManager: PackageManager by lazy { context.packageManager }
     private val appRepo by inject<AppRepo>()
     private val apiPolicy by inject<ApiPolicyRepo>()
+    private val settingsRepo by inject<SettingsRepo>()
 
     var state by mutableStateOf(AppDetailState())
         private set
@@ -78,6 +86,7 @@ class AppDetailViewModel : ViewModel(), KoinComponent {
                 entity = appRepo.findByUID(uid)
             }
             val profile = AppConfigStore.profile(pkg)
+            val delegationScopes = readDelegation(pkg)
             val mode = profile.mode
             val templateId = profile.templateId
             val activeRules = when (mode) {
@@ -99,8 +108,49 @@ class AppDetailViewModel : ViewModel(), KoinComponent {
                 templateId = templateId,
                 rules = activeRules,
                 global = apiPolicy.globalSnapshot(),
-                templates = AppConfigStore.templates()
+                templates = AppConfigStore.templates(),
+                delegationScopes = delegationScopes
             )
+        }
+    }
+
+    /** 读取该应用当前持有的委派范围；只在所有者身份下有意义。 */
+    private fun readDelegation(pkg: String): List<String> {
+        if (!DhizukuState.state.isOwner || pkg.isEmpty()) return emptyList()
+        val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE)
+                as? android.app.admin.DevicePolicyManager ?: return emptyList()
+        return DelegationManager.readScopes(dpm, DhizukuState.admin, pkg)
+    }
+
+    /** 保存委派范围，写入后重新读一次系统值刷新界面。 */
+    fun saveDelegation(scopes: Set<String>) {
+        val pkg = state.pkg
+        if (!DhizukuState.state.isOwner || pkg.isEmpty()) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE)
+                    as? android.app.admin.DevicePolicyManager ?: return@launch
+            val ok = DelegationManager.writeScopes(dpm, DhizukuState.admin, pkg, scopes)
+            NeoLog.i(NeoLog.UI) { "应用详情委派：$pkg -> ${scopes.joinToString()} 结果=$ok" }
+            state = state.copy(delegationScopes = readDelegation(pkg))
+        }
+    }
+
+    /** 清空委派，还原行为与设置页保持一致。 */
+    fun clearDelegation() {
+        val pkg = state.pkg
+        if (!DhizukuState.state.isOwner || pkg.isEmpty()) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE)
+                    as? android.app.admin.DevicePolicyManager ?: return@launch
+            DelegationManager.clear(
+                context = context,
+                dpm = dpm,
+                admin = DhizukuState.admin,
+                pkg = pkg,
+                restore = settingsRepo.isExperimentalDelegationCleanup
+            )
+            NeoLog.i(NeoLog.UI) { "应用详情委派：清除 $pkg" }
+            state = state.copy(delegationScopes = readDelegation(pkg))
         }
     }
 
@@ -109,8 +159,19 @@ class AppDetailViewModel : ViewModel(), KoinComponent {
         if (uid < 0) return
         viewModelScope.launch(Dispatchers.IO) {
             val entity = appRepo.findByUID(uid) ?: return@launch
-            appRepo.delete(entity)
-            state = state.copy(allowApi = false, blocked = false)
+            val packages = runCatching {
+                packageManager.getPackagesForUid(uid)?.toList().orEmpty()
+            }.getOrDefault(emptyList())
+            AuthorizationReset.revoke(appRepo, apiPolicy, entity, packages)
+            state = state.copy(
+                allowApi = false,
+                blocked = false,
+                fullAccess = false,
+                mode = AppConfigMode.FOLLOW_GLOBAL,
+                templateId = "",
+                rules = emptyMap(),
+                delegationScopes = emptyList()
+            )
             refreshCounts(uid)
         }
     }
