@@ -57,6 +57,12 @@ import com.neodhizuku.more.ui.theme.exclude
 import com.neodhizuku.more.ui.theme.combine
 
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.collectAsState
+import androidx.compose.foundation.clickable
+import com.neodhizuku.more.ui.theme.ThemeConfig
+import com.neodhizuku.more.ui.theme.ThemeSettings
+import com.neodhizuku.more.ui.widget.tvFocusBorder
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,6 +82,10 @@ fun SettingsPage(
     LaunchedEffect(Unit) {
         viewModel.collect()
     }
+
+    val context = LocalContext.current
+    val themeSettings by remember(context) { ThemeConfig.getThemeFlow(context) }
+        .collectAsState(initial = ThemeSettings())
 
     var showLogLimitDialog by remember { mutableStateOf(false) }
     if (showLogLimitDialog) {
@@ -313,6 +323,35 @@ fun SettingsPage(
                                 navController.navigate(SettingsRoute.LayoutModify.route)
                             }
                         )
+                        androidx.compose.material3.HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .tvFocusBorder()
+                                .clickable { ThemeConfig.setTvAssist(context, !themeSettings.tvAssist) }
+                                .padding(16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    stringResource(R.string.tv_assist_title),
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Text(
+                                    stringResource(R.string.tv_assist_desc),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Switch(
+                                checked = themeSettings.tvAssist,
+                                onCheckedChange = null
+                            )
+                        }
                     }
                 }
             }

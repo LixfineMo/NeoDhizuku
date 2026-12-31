@@ -85,34 +85,39 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
     /** 审计落库用的后台作用域，不阻塞 binder 线程 */
     private val auditScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    /**
-     * 返回给客户端的版本名。
-     * 默认返回上游 Dhizuku 的版本（[Variables.SERVICE_VERSION_NAME]）：部分客户端会
-     * 校验版本，返回本项目的版本可能被判定为不兼容。用户可在「服务」页关闭该兼容模式，
-     * 届时返回本项目自身的版本名。
-     * `FixVersionName` 关闭时回退到上游行为（用版本码凑数），不读本开关。
-     */
-    // 能单独配置的是系统接口本身（见 DpmPolicyCatalog / enforceDpmPolicy）。
     override fun getVersionCode(): Int = super.getVersionCode()
 
     private fun enforceDpmPolicy(
         method: String?,
+        code: Int,
         uid: Int,
         pkg: String?,
         label: String,
         reply: Parcel?,
         fullAccess: Boolean
     ): Boolean {
-        if (method == null) return true
         if (uid == Process.myUid()) return true
         if (fullAccess) return true
         if (runCatching { settingsRepo.isServiceStoppedByUser }.getOrDefault(false)) return true
-        val def = DpmPolicyCatalog.byId(method) ?: return true
-        val decision = apiPolicyRepo.decide(pkg, def.id, def.defaultAllowed)
+
+        // 两套规则都要过：方法名规则沿用 DpmPolicyCatalog，事务码规则覆盖
+        // 清单之外或反射表新增的方法；任一明确拒绝即拦下。
+        val def = method?.let { DpmPolicyCatalog.byId(it) }
+        val byName = def?.let {
+            apiPolicyRepo.decide(pkg, it.id, it.defaultAllowed)
+        }
+        val txnId = DpmApiCatalog.txnRuleId(code)
+        val byCode = apiPolicyRepo.decide(pkg, txnId, true)
+        val decision = when {
+            byName != null && !byName.allowed -> byName
+            !byCode.allowed -> byCode
+            byName != null -> byName
+            else -> byCode
+        }
         if (decision.allowed) return true
         val from = if (decision.fromApp) "本应用配置" else "全局配置"
-        val shown = DpmPolicyStrings.name(context, def.id)
-        val readable = DpmPolicyStrings.readable(context, def.id)
+        val readable = def?.let { DpmPolicyStrings.name(context, it.id) }
+            ?: DpmApiCatalog.transactionLabel(context, DpmApiCatalog.DPM_DESCRIPTOR, code)
         val mode = runCatching { DenyMode.from(settingsRepo.denyMode) }
             .getOrDefault(DenyMode.DEFAULT)
         NeoLog.w(NeoLog.PERM) {
@@ -125,7 +130,7 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         if (!serviceUnavailable &&
             runCatching { settingsRepo.isApiDeniedNotificationEnabled }.getOrDefault(true)
         ) {
-            runCatching { AlertNotifier.apiDenied(context, pkg, shown) }
+            runCatching { AlertNotifier.apiDenied(context, pkg, readable) }
                 .onFailure { NeoLog.w(NeoLog.PERM) { "单项策略通知发送失败：${it.message}" } }
         }
         return when (mode) {
@@ -450,6 +455,18 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         val pkg = runCatching { context.packageManager.getNameForUid(callingUid) }.getOrNull()
         return try {
 
+        /** 本次调用放行后结算临时授权；返回 true 仅为简化各分支的返回。 */
+        fun pass(): Boolean {
+            SingleExecutionGrant.consumeIf(
+                uid = callingUid,
+                func = func,
+                writeOperation = func !in READ_ONLY_FUNCS_WHEN_STOPPED,
+                writeOnly = runCatching { settingsRepo.isBiometricOnceWriteOnly }
+                    .getOrDefault(true)
+            )
+            return true
+        }
+
         // 把判定依赖的关键状态一次打全。
         // 两条权限名的持有情况一并打出：硬编码客户端只持有上游权限名，
         // 若这里看到 legacy=-1，说明它连补声明的那条都没拿到（多半是
@@ -537,7 +554,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
             return true
         }
 
-        // 优先走内存缓存，缓存未就绪时回退到原来的 runBlocking 查询
         val entity = if (NeoDhizuku.on(NeoDhizuku.FixPermissionMemoryCache)) {
             PermissionCache.get(callingUid)
                 ?: runBlocking { appRepo.findByUID(callingUid)?.also { PermissionCache.put(it) } }
@@ -565,6 +581,7 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
                     .getOrDefault(BiometricOnceMode.DEFAULT)
             )
             if (mode == BiometricOnceMode.DISABLED) return skip("模式=禁用")
+            if (SingleExecutionGrant.isActive(callingUid)) return skip("临时授权生效中")
             val writeOperation = func !in READ_ONLY_FUNCS_WHEN_STOPPED
             val writeOnly = runCatching { settingsRepo.isBiometricOnceWriteOnly }
                 .getOrDefault(true)
@@ -596,14 +613,12 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         }
         if (gate == true) confirmedByUser = true
 
-        // 「允许未授权应用识别后单次执行」：实验开关开启时，未授权调用方的请求先登记，
-        // 拉起确认页等待用户决定；确认后本次调用继续执行。验证由上方闸门统一负责。
+        // 未授权调用方的请求先登记，拉起确认页等待用户决定；验证通过后先写入
+        // 临时授权，本次调用继续执行，随后由 pass() 按开关收回。
         // 等待只占用当前 binder 线程，登记数量受 SingleExecutionStore 限制，
         // 超时按拒绝处理。设备策略层的擦除、转移守卫仍然保留。
         fun singleExecution(reason: String): Boolean {
             if (confirmedByUser) return true
-            if (!runCatching { settingsRepo.isExperimentalAllowUnauthorizedOnce }
-                    .getOrDefault(false)) return false
             // 权限探测不占用确认机会，保持原有拒绝并登记的路径
             if (func == null) return false
             val writeOperation = func !in READ_ONLY_FUNCS_WHEN_STOPPED
@@ -624,7 +639,7 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         }
 
         if (entity == null) {
-            if (singleExecution("无授权记录")) return true
+            if (singleExecution("无授权记录")) return pass()
             NeoLog.w(NeoLog.PERM) { "check: 拒绝（无授权记录）uid=$callingUid pkg=$pkg" }
             ensureCallerVisible(callingUid, pkg)
             return false
@@ -632,7 +647,7 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
 
         if (!entity.allowApi || entity.blocked) {
             if (singleExecution("allowApi=${entity.allowApi} blocked=${entity.blocked}")) {
-                return true
+                return pass()
             }
             NeoLog.w(NeoLog.PERM) {
                 "check: 拒绝（allowApi=${entity.allowApi} blocked=${entity.blocked}）pkg=$pkg"
@@ -729,7 +744,7 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
             NeoLog.d(NeoLog.PERM) {
                 "check: 通过 uid=$callingUid pkg=$pkg 接口=${ApiPolicyCatalog.labelOf(func)}"
             }
-            return true
+            return pass()
         }
 
         val signature = this.signature
@@ -751,7 +766,7 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
                 }
             }
             NeoLog.i(NeoLog.PERM) { "check: 通过（补录空签名）uid=$callingUid pkg=$pkg" }
-            return true
+            return pass()
         }
 
         if (signature != entity.signature) {
@@ -762,9 +777,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         NeoLog.d(NeoLog.PERM) { "check: 通过 uid=$callingUid pkg=$pkg 接口=${ApiPolicyCatalog.labelOf(func)}" }
         return true
         } catch (t: Throwable) {
-            // isPermissionGranted() 只捕获 SecurityException；服务端若抛出其它异常，
-            // 且不会弹出授权窗，用户无从修复）。这里统一兜底为拒绝，
-            // 让它回落成正常的 SecurityException -> false -> 走授权流程。
             NeoLog.w(NeoLog.PERM) {
                 "check: 异常兜底 uid=$callingUid pkg=$pkg " +
                     "${t.javaClass.simpleName}: ${t.message}"
@@ -803,6 +815,7 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
                 // 单次执行确认还在等待时，只保留确认通知，不叠加标准授权通知
                 if (NeoDhizuku.on(NeoDhizuku.HardenPermissionEntry)
                     && SingleExecutionStore.current(callingUid) == null
+                    && !SingleExecutionGrant.isActive(callingUid)
                 ) {
                     AlertNotifier.permissionRequest(context, callingUid, null)
                 }
@@ -812,7 +825,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         }
     }
 
-    /** 拉起单次执行确认页；后台启动可能静默失败，通知作为兜底入口 */
     private fun launchSingleExecutionUi(uid: Int) {
         val intent = Intent(context, SingleExecutionConfirmActivity::class.java)
             .putExtra(DhizukuVariables.PARAM_CLIENT_UID, uid)
@@ -967,7 +979,7 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
             val pkg = runCatching {
                 context.packageManager.getPackagesForUid(callerUid)?.firstOrNull()
             }.getOrNull()
-            if (!enforceDpmPolicy(method, callerUid, pkg, callerLabel, reply, fullAccess)) {
+            if (!enforceDpmPolicy(method, code, callerUid, pkg, callerLabel, reply, fullAccess)) {
                 auditRemoteTransact(
                     callerUid, callerLabel, descriptor, code,
                     extraDetail = "【已拦截：单项策略】$human",
@@ -1126,7 +1138,6 @@ class MyDhizukuService(context: Context, admin: ComponentName?, client: IDhizuku
         /** 停服后是否已撤销过擦除放行标记（恢复服务时重置） */
         val wipeGrantsRevoked = java.util.concurrent.atomic.AtomicBoolean(false)
 
-        /** 兜底通知的判定延迟：够弹窗起来，又不至于让用户等太久 */
         const val FALLBACK_NOTIFY_DELAY_MILLIS = 3000L
     }
 }

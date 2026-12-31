@@ -125,7 +125,6 @@ class WhitelistViewModel : ViewModel(), KoinComponent {
     }
 
     private companion object {
-        /** 上游 Dhizuku 的权限名：硬编码客户端只认这一个 */
         const val PERMISSION_LEGACY = "com.rosan.dhizuku.permission.API"
     }
 }

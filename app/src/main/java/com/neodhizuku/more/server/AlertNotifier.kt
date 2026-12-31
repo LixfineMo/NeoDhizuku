@@ -29,7 +29,6 @@ object AlertNotifier {
 
     private val CHANNEL_NAME_RES = R.string.notifier_channel_security
 
-    /** 资源缺失时的兜底渠道名，保证通知渠道一定能建起来。 */
     private const val CHANNEL_NAME_FALLBACK = "NeoDhizuku 安全警示"
 
     private fun str(context: Context, res: Int, fallback: String, vararg args: Any): String =
@@ -40,7 +39,6 @@ object AlertNotifier {
     /** 转移被拦截 */
     private const val ID_TRANSFER_BLOCKED = 2001
 
-    /** 授权请求（弹窗未出现时的兜底入口） */
     private const val ID_PERMISSION_REQUEST = 2100
     private const val ID_WIPE_BLOCKED = 2200
 
@@ -141,7 +139,6 @@ object AlertNotifier {
         )
     }
 
-    /** 未授权应用请求单次执行：通知是后台启动被拦时的兜底入口 */
     fun singleExecutionRequest(context: Context, uid: Int) {
         val label = runCatching {
             val pm = context.packageManager

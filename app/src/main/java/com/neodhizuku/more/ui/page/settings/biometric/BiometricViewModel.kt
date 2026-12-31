@@ -23,7 +23,6 @@ data class BiometricState(
     val scopes: Set<String> = BiometricScope.ALL.toSet(),
     val onceMode: String = BiometricOnceMode.DEFAULT,
     val writeOnly: Boolean = true,
-    val allowUnauthorizedOnce: Boolean = false,
     val unavailable: Boolean = false
 )
 
@@ -61,11 +60,6 @@ class BiometricViewModel : ViewModel(), KoinComponent {
         viewModelScope.launch(Dispatchers.IO) {
             settingsRepo.flowBiometricOnceWriteOnly().collect { enabled ->
                 state = state.copy(writeOnly = enabled)
-            }
-        }
-        viewModelScope.launch(Dispatchers.IO) {
-            settingsRepo.flowExperimentalAllowUnauthorizedOnce().collect { enabled ->
-                state = state.copy(allowUnauthorizedOnce = enabled)
             }
         }
     }

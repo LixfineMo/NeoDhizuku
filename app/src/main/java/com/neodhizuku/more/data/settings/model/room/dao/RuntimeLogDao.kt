@@ -19,6 +19,19 @@ interface RuntimeLogDao {
     @Query("select * from runtime_log order by timestamp desc")
     fun flowAll(): Flow<List<RuntimeLogEntity>>
 
+    /** 只取时间戳，按天分组用；完整行等展开时再读。 */
+    @Query("select timestamp from runtime_log order by timestamp desc")
+    fun flowTimestamps(): Flow<List<Long>>
+
+    @Query(
+        "select * from runtime_log where timestamp >= :from and timestamp < :until " +
+            "order by timestamp desc limit :limit"
+    )
+    suspend fun between(from: Long, until: Long, limit: Int): List<RuntimeLogEntity>
+
+    @Query("select * from runtime_log order by timestamp desc")
+    suspend fun all(): List<RuntimeLogEntity>
+
     /** 当天已落库的条数：运行日志无应用维度，按全局每日上限判定。 */
     @Query("select count(*) from runtime_log where timestamp >= :from")
     suspend fun countSince(from: Long): Int

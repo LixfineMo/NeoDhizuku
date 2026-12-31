@@ -156,8 +156,6 @@ class SettingsActivity : FragmentActivity(), KoinComponent {
         if (!unlocked) finish()
     }
 
-    // 从多任务返回、或在设置里刚改过开关，都要重新套一次：
-    // setExcludeFromRecents 只作用于当时存在的任务，新任务不继承。
     override fun onResume() {
         super.onResume()
         RecentsVisibility.apply(this, ThemeConfig.getHideFromRecents(this))
@@ -178,7 +176,6 @@ class SettingsActivity : FragmentActivity(), KoinComponent {
     @SuppressLint("BatteryLife")
     fun requestIgnoreBatteryOptimization() {
         if (NeoDhizuku.on(NeoDhizuku.FixBatteryOptimizationPrompt)) {
-            // 只引导一次；用户从系统设置里改回来后不反复打扰。
             if (appPrefs.getBoolean(batteryPromptShownKey, false)) return
             appPrefs.edit { putBoolean(batteryPromptShownKey, true) }
         }

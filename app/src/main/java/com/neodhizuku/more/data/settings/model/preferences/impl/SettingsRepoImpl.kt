@@ -195,11 +195,11 @@ class SettingsRepoImpl : SettingsRepo, KoinComponent {
     override fun flowBiometricOnceWriteOnly(): Flow<Boolean> =
         prefs.asFlow("biometric_once_write_only", true)
 
-    override fun flowExperimentalAllowUnauthorizedOnce(): Flow<Boolean> =
-        prefs.asFlow("exp_allow_unauthorized_once", false)
-
     override fun flowExperimentalTransparentPermissionSheet(): Flow<Boolean> =
         prefs.asFlow("exp_transparent_permission_sheet", false)
+
+    override fun flowExperimentalMemoryOptimize(): Flow<Boolean> =
+        prefs.asFlow("exp_memory_optimize", false)
 
     override fun flowUpdateAllowPreRelease(): Flow<Boolean> =
         prefs.asFlow("update_allow_pre_release", false)
@@ -363,16 +363,16 @@ class SettingsRepoImpl : SettingsRepo, KoinComponent {
             putBoolean("biometric_once_write_only", value)
         }
 
-    override var isExperimentalAllowUnauthorizedOnce: Boolean
-        get() = prefs.getBoolean("exp_allow_unauthorized_once", false)
-        set(value) = prefs.edit(true) {
-            putBoolean("exp_allow_unauthorized_once", value)
-        }
-
     override var isExperimentalTransparentPermissionSheet: Boolean
         get() = prefs.getBoolean("exp_transparent_permission_sheet", false)
         set(value) = prefs.edit(true) {
             putBoolean("exp_transparent_permission_sheet", value)
+        }
+
+    override var isExperimentalMemoryOptimize: Boolean
+        get() = prefs.getBoolean("exp_memory_optimize", false)
+        set(value) = prefs.edit(true) {
+            putBoolean("exp_memory_optimize", value)
         }
 
 }

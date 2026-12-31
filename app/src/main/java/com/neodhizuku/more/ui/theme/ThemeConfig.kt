@@ -80,7 +80,9 @@ data class ThemeSettings(
     /** 背景图水平偏移，归一化到 -1~1 */
     val backgroundOffsetX: Float = 0f,
     /** 背景图垂直偏移，归一化到 -1~1 */
-    val backgroundOffsetY: Float = 0f
+    val backgroundOffsetY: Float = 0f,
+    /** TV 辅助：无触屏设备上用方向键选中页签，默认关闭 */
+    val tvAssist: Boolean = false
 )
 
 const val DEFAULT_CUSTOM_COLOR = 0xFF6650A4.toInt()
@@ -127,6 +129,8 @@ object ThemeConfig {
     private const val KEY_BACKGROUND_SCALE = "background_scale"
     private const val KEY_BACKGROUND_OFFSET_X = "background_offset_x"
     private const val KEY_BACKGROUND_OFFSET_Y = "background_offset_y"
+    private const val KEY_TV_ASSIST = "tv_assist"
+    private const val KEY_TV_ASSIST_PROMPT_SHOWN = "tv_assist_prompt_shown"
 
     fun isMonetSupported(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
@@ -174,6 +178,21 @@ object ThemeConfig {
 
     fun getTabletShowPill(context: Context): Boolean =
         prefs(context).getBoolean(KEY_TABLET_SHOW_PILL, false)
+
+    fun getTvAssist(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_TV_ASSIST, false)
+
+    fun setTvAssist(context: Context, enabled: Boolean) {
+        NeoLog.d(NeoLog.THEME) { "tvAssist -> $enabled" }
+        prefs(context).edit().putBoolean(KEY_TV_ASSIST, enabled).apply()
+    }
+
+    fun isTvAssistPromptShown(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_TV_ASSIST_PROMPT_SHOWN, false)
+
+    fun setTvAssistPromptShown(context: Context) {
+        prefs(context).edit().putBoolean(KEY_TV_ASSIST_PROMPT_SHOWN, true).apply()
+    }
 
     fun setTabletShowPill(context: Context, enabled: Boolean) {
         NeoLog.d(NeoLog.THEME) { "tabletShowPill -> $enabled" }
@@ -300,7 +319,10 @@ object ThemeConfig {
         val dimFlow = p.asFlow(KEY_BACKGROUND_DIM, DEFAULT_BACKGROUND_DIM)
         val hideFlow = p.asFlow(KEY_HIDE_FROM_RECENTS, false)
         val predictiveFlow = p.asFlow(KEY_PREDICTIVE_BACK, false)
-        val extrasFlow = combine(hideFlow, predictiveFlow) { hide, predictive -> hide to predictive }
+        val tvAssistFlow = p.asFlow(KEY_TV_ASSIST, false)
+        val extrasFlow = combine(hideFlow, predictiveFlow, tvAssistFlow) { hide, predictive, tv ->
+            Triple(hide, predictive, tv)
+        }
 
         val cardFlow = p.asFlow(KEY_CARD_BLUR, DEFAULT_CARD_BLUR)
         val gaussianFlow = p.asFlow(KEY_GAUSSIAN_BLUR, DEFAULT_GAUSSIAN_BLUR)
@@ -328,7 +350,8 @@ object ThemeConfig {
                     backgroundBlur = blur,
                     backgroundDim = dim,
                     hideFromRecents = extras.first,
-                    predictiveBack = extras.second
+                    predictiveBack = extras.second,
+                    tvAssist = extras.third
                 )
             },
             cardAndGaussianFlow,

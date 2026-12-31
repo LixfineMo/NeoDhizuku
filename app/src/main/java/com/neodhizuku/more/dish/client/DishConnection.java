@@ -62,16 +62,23 @@ final class DishConnection {
                 CallbackBinder cb = new CallbackBinder();
                 Bundle bundle = new Bundle();
                 bundle.putBinder("cb", cb);
+                String pkg = DishProtocol.appPackage();
                 Intent intent = new Intent();
-                intent.setComponent(new ComponentName(
-                        DishProtocol.appPackage(),
-                        "com.neodhizuku.more.dish.DishReceiver"));
+                intent.setComponent(new ComponentName(pkg, DishProtocol.RECEIVER_CLASS));
                 intent.addFlags(DishProtocol.BROADCAST_FLAGS);
                 intent.putExtra("dish", bundle);
 
                 DishProtocol.log("connect attempt " + attempt + "/" + attempts
                         + " sdk=" + sdk() + " pkg=" + DishProtocol.appPackage());
                 sendBroadcast(intent);
+                // 清单相对名的展开规则随构建工具而异，补发一次按 applicationId
+                // 拼接的候选；不存在的组件不会收到广播，不会造成重复回调。
+                String altClass = pkg + ".dish.DishReceiver";
+                if (!altClass.equals(DishProtocol.RECEIVER_CLASS)) {
+                    Intent alt = new Intent(intent);
+                    alt.setComponent(new ComponentName(pkg, altClass));
+                    sendBroadcast(alt);
+                }
 
                 long timeoutSec = baseTimeout + (attempt - 1) * 5L;
                 if (cb.latch.await(timeoutSec, TimeUnit.SECONDS)) {

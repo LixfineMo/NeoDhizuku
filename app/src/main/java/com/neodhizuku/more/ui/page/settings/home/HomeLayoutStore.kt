@@ -31,11 +31,6 @@ enum class HomeCardId(val key: String, val labelRes: Int, val resizable: Boolean
     }
 }
 
-/**
- * 三档大小只改上下留白，不设最小高度：卡片高度按内部文字实际行数自适应，
- * 文字少就不会凭空撑高，文字多也不会裁切。横向尺寸始终不变。
- * STANDARD 的 16dp 与原卡片默认内边距一致，即默认观感零变化。
- */
 enum class HomeCardSize(val key: String, val verticalPaddingDp: Int) {
     SMALL("small", 8),
     STANDARD("standard", 16),

@@ -23,34 +23,11 @@ fun loadKeystoreProps(vararg names: String): Properties? {
 /** 调试用签名：只在 debug 构建上使用 */
 val debugKeystoreProps: Properties? = loadKeystoreProps("r0s.properties", "debug.properties")
 
-/**
- * 发布签名：自己的密钥，不是 test / debug 那一份。
- *
- * 在 keystore/release.properties 里写：
- *   storeFile=release.jks
- *   storePassword=...
- *   keyAlias=...
- *   keyPassword=...
- *
- * 但正式发布前必须配好，否则用户升级时会因签名不一致而安装失败。
- */
+/** 发布签名配置：keystore/release.properties */
 val releaseKeystoreProps: Properties? = loadKeystoreProps("release.properties", "r0s.properties")
 
-/**
- * TEST ONLY 总开关（默认关闭）。
- * 打开：gradle.properties 里设 neoTestOnly=true 后重新编译。
- * 一处同时驱动 AndroidManifest 的 android:testOnly、BuildConfig.TEST_ONLY
- * 与关于页的「测试版」徽标。
- * 或 Android Studio 安装；应用内「下载 APK → 点开安装」会因普通安装器
- * 不带 INSTALL_ALLOW_TEST 而失败。正式发布前务必改回 false。
- */
 val testOnlyFlag: Boolean = (project.findProperty("neoTestOnly") as? String)?.toBoolean() ?: false
 
-/**
- * 签名白名单归一化。放在 android { defaultConfig { } } 之外，
- * 免得 Gradle Kotlin DSL 把链上的 Iterable 扩展按 ApplicationDefaultConfig
- * 的 receiver 去解析（IDE 报 "Suspicious receiver type"，不影响编译）。
- */
 fun normalizeSignatureAllowlist(raw: String?): String {
     val source = raw.orEmpty()
     if (source.isEmpty()) return ""
@@ -72,6 +49,19 @@ val signatureAllowlist: String = normalizeSignatureAllowlist(
         ?: project.findProperty("dhizukuSignatureSha256")?.toString()
 )
 
+/** original flavor 的 applicationId；可用 -PneoOfficialPackage=xxx 覆盖。 */
+val officialPackageName: String = (project.findProperty("neoOfficialPackage") as? String)
+    ?.takeIf { it.isNotBlank() } ?: "com.rosan.dhizuku"
+
+/** provider authority 列表：保留原有三项并补当前 applicationId 派生项，去重后交给 manifest 占位符。 */
+fun dhizukuAuthorities(appId: String): String = linkedSetOf(
+    "com.neodhizuku.more.dhizuku_server.provider",
+    "com.neodhizuku.more.server.provider",
+    "com.rosan.dhizuku.server.provider",
+    "$appId.dhizuku_server.provider",
+    "$appId.server.provider"
+).joinToString(";")
+
 
 
 android {
@@ -79,32 +69,20 @@ android {
     compileSdk = 37
     buildToolsVersion = "37.0.0"
 
-    // 包名固定为 com.neodhizuku.more（namespace、R 类、BuildConfig 都在其下）。
-    //
-    // provider 注册三个 authority：
-    //
-    // 第 3 项让硬编码官方包名的客户端（如 amarok、爱玩机工具箱）也能连到本应用。
-    // ContentProvider authority 全局唯一，因此原版 Dhizuku 必须卸载，
-    // 否则安装时报 INSTALL_FAILED_CONFLICTING_PROVIDER。
-    //
-    // 授权 action 同理，见 AndroidManifest.xml 中的 RequestPermissionOfficialEntry。
+    // namespace 固定为 com.neodhizuku.more（R 类、BuildConfig 都在其下），
+    // applicationId 由下方两个 flavor 决定；清单用 ${applicationId} 占位符自动跟随。
 
     defaultConfig {
         minSdk = 26
         targetSdk = compileSdk
 
         applicationId = "com.neodhizuku.more"
-        manifestPlaceholders["dhizukuAuthorities"] =
-            "com.neodhizuku.more.dhizuku_server.provider;" +
-            "com.neodhizuku.more.server.provider;" +
-            "com.rosan.dhizuku.server.provider"
+        manifestPlaceholders["dhizukuAuthorities"] = dhizukuAuthorities("com.neodhizuku.more")
 
         val versionProps: Properties = org.jetbrains.kotlin.konan.file.File("$rootDir/version.properties").loadProperties()
         versionCode = versionProps.getProperty("versionCode").toInt()
         versionName = versionProps.getProperty("versionName")
 
-        // D-04：构建期注入自身签名白名单，供启动时完整性校验使用。
-        // 未配置时为空字符串，ManagerIntegrity 会自动跳过校验（方便自行编译调试）。
         buildConfigField("String", "SIGNATURE_SHA256_ALLOWLIST", "\"$signatureAllowlist\"")
 
         // TEST ONLY：manifest 属性与关于页测试版徽标共用这一个构建期开关
@@ -115,6 +93,23 @@ android {
             getDefaultProguardFile("proguard-android-optimize.txt"),
             "proguard-rules.pro"
         )
+    }
+
+    // 一次 assemble 同时产出两个包名；Android Studio 可在 Build Variants 里切换。
+    flavorDimensions += "package"
+    productFlavors {
+        create("modern") {
+            dimension = "package"
+            val id = "com.neodhizuku.more"
+            applicationId = id
+            manifestPlaceholders["dhizukuAuthorities"] = dhizukuAuthorities(id)
+        }
+        create("original") {
+            dimension = "package"
+            val id = officialPackageName
+            applicationId = id
+            manifestPlaceholders["dhizukuAuthorities"] = dhizukuAuthorities(id)
+        }
     }
 
     signingConfigs {
@@ -210,15 +205,11 @@ ksp {
 dependencies {
     compileOnly(project(":hidden-api"))
 
-    // DAX 化 Xposed 模块：只编译、不打包。
-    // de.robv.android.xposed.* 由 LSPosed / LSPatch 框架在运行时提供；
-    // 优先用随仓库附带的编译桩：完全离线，不依赖 version catalog / Maven 仓库。
-    // 桩类只在编译期可见，运行时由 LSPosed / LSPatch 框架提供真实实现。
+    // Xposed API 桩：编译期可见，运行时由框架提供。
     val xposedStub = file("libs/xposed-api-82-stub.jar")
     if (xposedStub.exists()) {
         compileOnly(files(xposedStub))
     } else {
-        // 兜底：官方 API 82（仓库在 settings.gradle.kts 的 api.xposed.info）
         compileOnly("de.robv.android.xposed:api:82")
     }
     // com.rosan.dhizuku.api.Dhizuku 等客户端类已经通过
@@ -257,7 +248,6 @@ dependencies {
 
     implementation(project(":Dhizuku-SERVER_API"))
 
-    // C-05：compose ui tooling 只应在 debug 构建中存在，原先打进了 release APK
     debugImplementation(libs.compose.ui.tooling)
 }
 

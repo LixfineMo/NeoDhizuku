@@ -22,7 +22,7 @@ import de.robv.android.xposed.XposedHelpers;
 public final class DpmsRedirect {
 
     private static final String DESCRIPTOR = "android.app.admin.IDevicePolicyManager";
-    private static final String SELF_PKG = "com.neodhizuku.more";
+    private static final String SELF_PKG = com.neodhizuku.more.BuildConfig.APPLICATION_ID;
     /** 两个激活子命令归一到同一操作名，与 AIDL 路径共用授权记录。 */
     private static final String OWNER_OP = "setDeviceOwner";
     /**
@@ -135,7 +135,6 @@ public final class DpmsRedirect {
             if (grant == null && decision != null) grant = decision.grant(uid);
             // uid 反查失败、或事务自带包名与 key 不一致时，按包名再找一次。
             if (grant == null) grant = NeoSystemService.grantForPackage(readStringArg(data));
-            // getDeviceOwnerComponent 之类不带包名，单接管应用时用唯一授权兜底。
             if (grant == null) grant = NeoSystemService.soleGrant();
 
             String query = NeoSystemService.queryOp(code);
@@ -362,8 +361,6 @@ public final class DpmsRedirect {
 
     private static void handleShellCommand(XC_MethodHook.MethodHookParam param,
                                            Parcel data, Parcel reply, int callerUid) {
-        // 进入函数即留诊断行；shell 事务 Parcel 布局因 ROM 而异，
-        // 按原始字节扫描其中的 UTF-16 字符串。
         List<String> strings;
         try {
             strings = parcelStrings(data);

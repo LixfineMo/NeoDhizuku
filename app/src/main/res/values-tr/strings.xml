@@ -65,10 +65,8 @@
 
     <string name="daemon_service_notification_title">NeoDhizuku Servisi</string>
     <string name="daemon_service_notification_text">Bu, hizmetin her zaman kullanılabilir olmasını sağlayan bir NeoDhizuku bildirimidir. Bu bildirimi gizlemek için uzun basabilirsiniz.</string>
-    <!-- NeoDhizuku: A-11 -->
     <string name="home_shizuku_not_installed">Shizuku / Sui çalışmıyor. İndirme sayfası açılıyor…</string>
 
-    <!-- NeoDhizuku: A-10 激活错误诊断 -->
     <string name="activate_err_account_exists">Bu cihazda hesaplar var</string>
     <string name="activate_err_account_exists_advice">Android, cihaz sahibi ayarlamadan önce tüm hesapların kaldırılmasını gerektirir. Lütfen sistem ayarlarından kaldırıp tekrar deneyin.</string>
     <string name="activate_err_owner_exists">Bir cihaz sahibi veya profil sahibi zaten ayarlanmış</string>
@@ -85,22 +83,17 @@
     <string name="activate_err_unknown_advice">Beklenmeyen bir hata oluştu. Tanılama bilgisini kopyalayın ve başka bir etkinleştirme yöntemi deneyin.</string>
     <string name="activate_err_view_detail">Ayrıntıları görüntüle</string>
 
-    <!-- NeoDhizuku: A-13 -->
     <string name="provisioning_finalized">Sağlama tamamlandı</string>
 
-    <!-- NeoDhizuku: A-19 -->
     <string name="home_deactivate_failed">Sahip kaldırılamadı. Sistem ayarlarından elle kaldırabilirsiniz.</string>
-    <!-- NeoDhizuku: UI-01 底栏 -->
     <string name="nav_home">Ana sayfa</string>
     <string name="nav_app_management">Uygulamalar</string>
     <string name="nav_call_log">Çağrı kaydı</string>
     <string name="nav_settings">Ayarlar</string>
 
-    <!-- NeoDhizuku: UI-02 首页状态卡 -->
     <string name="home_status_owner_granted_short">Etkinleştirildi</string>
     <string name="home_status_tap_to_manage">Etkinleştirme ve devir seçeneklerini açmak için dokunun</string>
 
-    <!-- NeoDhizuku: UI-03 软件管理标签 -->
     <string name="app_tab_authorized">Yetkili</string>
     <string name="app_tab_unauthorized">Yetkisiz</string>
     <string name="app_tab_blocked">Engel listesi</string>
@@ -108,24 +101,19 @@
     <string name="app_empty_unauthorized">Bekleyen uygulama yok</string>
     <string name="app_empty_blocked">Engellenen uygulama yok</string>
 
-    <!-- NeoDhizuku: UI-04 授权弹窗 -->
     <string name="add_to_blocklist">Engelle</string>
     <string name="request_permission_scope_hint">Bu uygulama cihaz sahibi yeteneklerini kullanabilecek</string>
 
-    <!-- NeoDhizuku: UI-05 调用记录 -->
     <string name="call_log_empty">Henüz çağrı kaydı yok</string>
     <string name="call_log_times">%1$d kez</string>
     <string name="call_log_footer">Yalnızca bellekte, yeniden başlatma sonrası temizlenir</string>
-    <!-- NeoDhizuku: UI-06 首页服务状态 -->
     <string name="home_stat_authorized_apps">Yetkili uygulamalar</string>
     <string name="home_stat_uptime">Çalışma süresi</string>
     <string name="home_status_version">Sürüm: %1$s</string>
-    <!-- NeoDhizuku: UI-07 设置页管理分区 -->
     <string name="settings_manage_section">Yönetim</string>
     <string name="settings_manage_apps_desc">%1$d yetkili uygulama</string>
     <string name="settings_manage_blocklist_desc">Engellenen uygulamalar istem almaz</string>
     <string name="settings_manage_calllog_desc">Uygulamaların NeoDhizuku üzerinden ne yaptığını inceleyin</string>
-    <!-- NeoDhizuku: UI-09 主题页 -->
     <string name="theme_title">Tema</string>
     <string name="settings_appearance_section">Görünüm</string>
     <string name="theme_mode_section">Karanlık mod</string>
@@ -226,7 +214,6 @@
 
     <string name="use_legacy_version">Eski uyumlu sürüm adını kullan</string>
     <string name="use_legacy_version_desc">İstemcilere özgün Dhizuku sürümünü bildir. Bazı uygulamalar sürümü denetler; kapatıldığında bu uygulamanın sürümü bildirilir.</string>
-    <!-- NeoDhizuku: 液态玻璃底栏与内置取色板 -->
     <string name="theme_navbar_section">Alt çubuk</string>
     <string name="theme_liquid_glass">Liquid glass</string>
     <string name="theme_liquid_glass_desc">Alt çubuğa temayı izleyen yarı saydam cam görünümü kazandırır</string>
@@ -706,7 +693,7 @@
 
     <!-- Device identity: dynamic package name -->
     <string name="owner_identity_title">Device identity</string>
-    <string name="owner_identity_desc">Remove or transfer a device admin component even when its package name was changed. Candidates come from the system, not from the current applicationId. Transfer requires this instance to be the device owner.</string>
+    <string name="owner_identity_desc">Remove or transfer a device admin component even when its package name was changed. Candidates come from the system, not from the current applicationId. Transfer requires this instance to be the device owner or profile owner.</string>
     <string name="owner_identity_entry">Remove / transfer owner (any package)</string>
     <string name="owner_identity_same_project">same project</string>
     <string name="owner_identity_self">current package</string>
@@ -775,6 +762,11 @@
     <string name="theme_tablet_pill_desc">When off, the navigation bar sits flush against the screen edge and marks the current page with color only</string>
     <string name="owner_identity_transfer_title">Transfer device owner?</string>
     <string name="owner_identity_transfer_warning">Device owner will be transferred to the app below. This app loses device owner rights immediately and the change cannot be undone. If the target app has no authorization entry, ownership may be unrecoverable. Check the app name and package name carefully.</string>
+    <string name="owner_identity_kind_do">Current identity: device owner</string>
+    <string name="owner_identity_kind_po">Current identity: profile owner</string>
+    <string name="owner_identity_kind_none">Current identity: not an owner (transfer unavailable)</string>
+    <string name="owner_identity_transfer_title_profile">Transfer profile owner?</string>
+    <string name="owner_identity_transfer_warning_profile">Profile owner will be transferred to the app below. Only a new profile owner in the same managed profile can take over; the target must be an active admin that declares support-transfer-ownership. This app loses profile owner rights immediately and the change cannot be undone. Check the app name and package name carefully.</string>
     <string name="owner_identity_transfer_final_warning">Confirm again: the transfer cannot be undone inside NeoDhizuku. Check the app below once more.</string>
     <string name="owner_transfer_pkg_label">Package: %1$s</string>
     <string name="full_access_badge">Full</string>
@@ -859,17 +851,15 @@
     <string name="app_detail_full_access_help">This is a dangerous service. Its permission level is unrestricted except for service denial. Taking over with Lsposed works even better.</string>
     <string name="biometric_once_always">Always</string>
     <string name="biometric_once_disabled">Disabled</string>
-    <string name="biometric_once_requires_switch">This mode requires the switch “Allow unauthorized apps a single execution after identification” to be enabled</string>
     <string name="biometric_once_unauthorized">Unauthorized apps</string>
     <string name="biometric_once_verify_title">Verification for single execution</string>
     <string name="biometric_scope_modify">Modifying permissions</string>
-    <string name="experimental_allow_unauthorized_once">Allow unauthorized apps a single execution after identification</string>
-    <string name="experimental_allow_unauthorized_once_desc">When an app without permission is identified, allow it to execute once. Whether verification is required first is set on the biometric protection page.</string>
     <string name="single_exec_confirm">Confirm execution</string>
     <string name="single_exec_deny">Deny execution</string>
     <string name="single_exec_notice_title">Single execution request</string>
     <string name="single_exec_notice_text">%1$s requested one-time execution</string>
     <string name="biometric_once_write_only">Verify write operations only</string>
+    <string name="biometric_once_write_only_warning">Most clients perform many read operations. If you turn this off, verification will be requested frequently. Keeping it on is recommended.</string>
     <string name="settings_security_desc">Service and permission controls</string>
     <string name="settings_biometric_desc">Verify identity before sensitive actions</string>
     <string name="settings_theme_desc">Colors, dark mode and background</string>
@@ -1022,4 +1012,15 @@
     <string name="debug_export_diag_empty">No failed exports so far</string>
     <string name="terminal_hint_header">Hakkında</string>
     <string name="terminal_settings_header">Ayarlar</string>
+    <string name="api_policy_txn_section">API transaction codes</string>
+    <string name="api_policy_txn_count">%1$d codes</string>
+    <string name="api_policy_txn_search">Filter by code or method name</string>
+    <string name="api_policy_txn_code">transaction %1$d</string>
+    <string name="api_policy_txn_empty">No matching transaction code</string>
+    <string name="experimental_memory_optimize">Memory usage optimization</string>
+    <string name="experimental_memory_optimize_desc">Shrinks log buffers and the icon cache; clears cached icons after a day without opening app management or granting a new authorization</string>
+    <string name="tv_assist_title">TV assist</string>
+    <string name="tv_assist_desc">Use the D-pad to select tabs on devices without a touchscreen instead of dragging the nav bar</string>
+    <string name="tv_assist_prompt_title">TV device detected</string>
+    <string name="tv_assist_prompt_desc">This device appears to be operated with a remote. Enable TV assist in Settings &gt; Appearance to switch tabs with the D-pad.</string>
 </resources>

@@ -200,12 +200,6 @@ class ActivateViewModel : ViewModel(), KoinComponent {
     @SuppressLint("PrivateApi")
     private suspend fun activateAsDeviceOwnerByShizuku(who: ComponentName) =
         requireShizukuPermissionGranted() {
-            // 默认与上游 Dhizuku 一致：setActiveAdmin / setDeviceOwner 前后
-            // 临时绕过 user_setup_complete，finally 恢复。开启「分离」开关后
-            // 只走纯激活，改值交给独立免删流程。
-            // 已经是设备所有者就直接返回，避免 setDeviceOwner 抛
-            // IllegalStateException("Trying to set the device owner, but device owner is already set")。
-            // 激活已完成但状态未刷新时同样按成功处理。
             if (isAlreadyDeviceOwner(who)) {
                 DhizukuState.sync(context)
                 return@requireShizukuPermissionGranted
@@ -260,9 +254,6 @@ class ActivateViewModel : ViewModel(), KoinComponent {
     @SuppressLint("PrivateApi")
     private suspend fun activateAsProfileOwnerByShizuku(who: ComponentName) =
         requireShizukuPermissionGranted() {
-            // 默认与上游 Dhizuku 一致：setActiveAdmin / setProfileOwner 前后
-            // 临时绕过 user_setup_complete，finally 恢复。开启「分离」开关后
-            // 只走纯激活，改值交给独立免删流程。
             if (isAlreadyProfileOwner(who)) {
                 DhizukuState.sync(context)
                 return@requireShizukuPermissionGranted
@@ -300,11 +291,6 @@ class ActivateViewModel : ViewModel(), KoinComponent {
             DhizukuState.sync(context)
         }
 
-    /**
-     * 默认（合并模式）按上游 Dhizuku 的做法：只在 user_setup_complete
-     * 当前为 1 时临时置 0、刷新 DPMS 缓存，调用方在 finally 里恢复。
-     * 「分离 Shizuku 激活与免删激活逻辑」开启时不读写该值，免删交给独立流程。
-     */
     private suspend fun upstreamSetupBypass(): Boolean {
         if (DpDirectActivation.isFixEnabled()) return false
         return runCatching {

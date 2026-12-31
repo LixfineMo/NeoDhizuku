@@ -246,6 +246,7 @@ class AppManagementViewModel : ViewModel(), KoinComponent {
 
     fun setEnabled(uid: Int, bool: Boolean) {
         NeoLog.d(NeoLog.APPS) { "setEnabled: uid=$uid -> $bool" }
+        if (bool) com.neodhizuku.more.ui.theme.AppIconCache.markUsed()
         viewModelScope.launch(Dispatchers.IO) {
             val signature = packageManager.getPackageInfoForUid(uid)?.signature ?: return@launch
             val entity = repo.findByUID(uid)

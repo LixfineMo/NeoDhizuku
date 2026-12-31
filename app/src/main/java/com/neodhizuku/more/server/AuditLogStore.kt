@@ -6,14 +6,21 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * 调用记录（授权审计）。
- * 设计取舍：
  * - 上限 200 条，超出滚动丢弃最旧的；
  * - 展示文案全部映射为中文短句，不暴露 API 名称（见 [describe]）。
  * 数据来源：MyDhizukuService.onAudit()。
  */
 object AuditLogStore {
 
-    private const val MAX_ENTRIES = 200
+    @Volatile
+    private var maxEntries = 200
+
+    /** 开启内存占用优化时收紧内存审计条目上限。 */
+    fun setCompact(enabled: Boolean) {
+        maxEntries = if (enabled) 50 else 200
+        val current = _entries.value
+        if (current.size > maxEntries) _entries.value = current.take(maxEntries)
+    }
 
     data class Entry(
         val uid: Int,
@@ -29,7 +36,7 @@ object AuditLogStore {
     fun record(uid: Int, packageName: String, api: String, detail: String) {
         val next = ArrayList<Entry>(_entries.value)
         next.add(0, Entry(uid, packageName, api, detail))
-        while (next.size > MAX_ENTRIES) next.removeAt(next.lastIndex)
+        while (next.size > maxEntries) next.removeAt(next.lastIndex)
         _entries.value = next
     }
 

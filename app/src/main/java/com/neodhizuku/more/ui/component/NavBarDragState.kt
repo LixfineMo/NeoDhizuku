@@ -139,10 +139,6 @@ internal class NavBarDragState(
         scope.launch { value.animateTo(v, valueSpec) }
     }
 
-    /**
-     * 点击后药丸自己滑向目标页，与 Pager 的翻页动画同时启动、规格一致。
-     * 这是兜底驱动源：若 Pager 逐帧回传位置，[followToSync] 会在下一帧接管并
-     */
     fun glideTo(target: Float, stiffness: Float = 200f) {
         val v = target.coerceIn(valueRange)
         val spec = if (stiffness == 200f) glideSpec else

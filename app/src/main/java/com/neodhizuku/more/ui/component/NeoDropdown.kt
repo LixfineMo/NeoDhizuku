@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.neodhizuku.more.ui.theme.LocalUiEngine
+import com.neodhizuku.more.ui.widget.tvFocusBorder
 import com.neodhizuku.more.ui.theme.UiEngine
 import top.yukonga.miuix.kmp.basic.DropdownDefaults
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
@@ -53,8 +54,8 @@ fun NeoDropdownMenu(
     // 弹窗是独立窗口，再开 WindowListPopup 会把窗口内局部坐标当成屏幕坐标，
     // 菜单直接落到左上角。弹窗内统一用 Compose 层 DropdownMenu 跟随锚点。
     if (LocalUiEngine.current == UiEngine.MIUIX && !inDialog) {
-        // WindowListPopup 是窗口级弹层，不依赖 miuix 的 Scaffold / MiuixPopupHost，
-        // 正好适配本工程的 Material3 Scaffold；OverlayListPopup 在这里会不渲染。
+        // 弹层必须与锚点在同一父容器里组合，位置才按锚点算；
+        // 弹窗内是独立窗口，上面已排除，不会再落到屏幕左上角。
         WindowListPopup(
             show = expanded,
             onDismissRequest = onDismissRequest
@@ -116,6 +117,7 @@ fun NeoDropdownItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .tvFocusBorder(RoundedCornerShape(if (miuix) 14.dp else 12.dp))
             .heightIn(min = if (miuix) 48.dp else 54.dp)
             .clip(RoundedCornerShape(if (miuix) 14.dp else 12.dp))
             .then(

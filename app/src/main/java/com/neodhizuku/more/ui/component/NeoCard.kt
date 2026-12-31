@@ -47,7 +47,6 @@ val LocalCardGlassBackdrop = staticCompositionLocalOf<Backdrop?> { null }
 /** 卡片背后的模糊半径（dp）。0 表示关闭局部模糊。 */
 val LocalCardBlurDp = staticCompositionLocalOf { 0f }
 
-/** 不支持真模糊时，用接近实色的卡片兜底，避免背景图直接透进文字。 */
 val LocalCardSolidFallback = staticCompositionLocalOf { false }
 
 /** 模糊算法：true 用 RenderEffect 真高斯，false 用组件库的常规模糊。 */
@@ -207,7 +206,10 @@ fun NeoCard(
         else -> colors
     }
 
-    val cardModifier = modifier.then(glassModifier)
+    // 与 miuix 分支同口径：卡片型入口在 M3 下也要有遥控器可见的焦点框。
+    val cardModifier = modifier
+        .then(glassModifier)
+        .tvFocusBorder(shape as? RoundedCornerShape ?: RoundedCornerShape(16.dp))
     val wrapped: @Composable ColumnScope.() -> Unit = {
         CompositionLocalProvider(LocalContainedSurface provides true) {
             content()

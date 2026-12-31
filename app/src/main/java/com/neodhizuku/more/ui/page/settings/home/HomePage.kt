@@ -153,6 +153,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 import org.koin.compose.koinInject
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import com.neodhizuku.more.ui.widget.tvFocusBorder
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -178,8 +185,6 @@ fun HomePage(
 
     val layoutEntries by HomeLayoutStore.snapshot().collectAsState()
 
-    // 「分离」开关：默认关闭时首页与上游 Dhizuku 一致，只保留 Shizuku / ADB；
-    // 开启后把独立免删流程的入口放回来。
     val settingsRepo = koinInject<SettingsRepo>()
     val separatedShizuku by settingsRepo.flowExperimentalQuickActivateFix()
         .collectAsState(initial = settingsRepo.isExperimentalQuickActivateFix)
@@ -255,9 +260,6 @@ fun HomePage(
                         }
                     }
 
-                    // 仅设备管理员时 isActive 为 true，但那不是真正的所有者：
-                    // 用 isActive 判断会立刻把 Shizuku / ADB 两条升级路径藏掉，
-                    // 只留下"通过其他实现转移"这一条在设备管理员下根本走不通的入口。
                     HomeCardId.SETTINGS -> if (dhizukuState.isActive) item("settings") {
                         SettingsWidget(navController, onSelectTab, pad)
                     }
@@ -283,8 +285,6 @@ fun HomePage(
                         ShizukuWidget(navController, pad)
                     }
 
-                    // 默认与上游 Dhizuku 一样，首页不放独立免删卡；
-                    // 「分离」开关开启，或向导值待恢复需要手动恢复时才显示。
                     HomeCardId.QUICK_ACTIVATE ->
                         if (setupPendingRestore || (separatedShizuku && !dhizukuState.isOwner))
                             item("quick_activate") {
@@ -816,7 +816,18 @@ private fun MiuixStatusCard(modifier: Modifier = Modifier, onClick: () -> Unit) 
     val glassActive = miuixGlassActive()
 
     MiuixCard(
-        modifier = modifier.then(longTapModifier),
+        modifier = modifier
+            .then(longTapModifier)
+            .tvFocusBorder()
+            .onKeyEvent { event ->
+                val activation = event.key == Key.Enter ||
+                    event.key == Key.NumPadEnter || event.key == Key.Spacebar
+                if (activation && event.type == KeyEventType.KeyUp) {
+                    onClick()
+                    true
+                } else activation
+            }
+            .focusable(),
         onClick = { },
         showIndication = true,
         pressFeedbackType = PressFeedbackType.Tilt,

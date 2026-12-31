@@ -54,7 +54,6 @@ data class ButtonStyle(
 
 val LocalButtonStyle = compositionLocalOf { ButtonStyle() }
 
-/** 当前按钮的背景：跟随主题色时为引擎主色，否则完全透明。 */
 @Composable
 private fun buttonBackground(): Color =
     if (!LocalButtonStyle.current.followThemeColor) Color.Transparent

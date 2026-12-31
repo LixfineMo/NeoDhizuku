@@ -254,7 +254,6 @@ data class SecurityViewState(
     val whitelistMode: Boolean = false,
     /** 能力不足时的处理 */
     val insufficientMode: InsufficientMode = InsufficientMode.DEFAULT,
-    /** 返回上游 Dhizuku 的版本号，默认开启 */
     val useLegacyVersion: Boolean = true,
     /** 更严格的服务校验，默认关闭 */
     val strictServiceCheck: Boolean = false,

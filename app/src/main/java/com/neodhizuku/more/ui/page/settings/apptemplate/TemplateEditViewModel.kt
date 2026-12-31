@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.neodhizuku.more.data.settings.repo.ApiPolicyRepo
 import com.neodhizuku.more.server.AppConfigStore
 import com.neodhizuku.more.server.AppTemplate
+import com.neodhizuku.more.server.DpmApiCatalog
 import com.neodhizuku.more.server.DpmPolicyCatalog
 
 import kotlinx.coroutines.Dispatchers
@@ -62,6 +63,10 @@ class TemplateEditViewModel : ViewModel(), KoinComponent {
     private fun completeRules(tpl: AppTemplate): TemplateEditState {
         val rules = DpmPolicyCatalog.ALL.associate { def ->
             def.id to (tpl.rules[def.id] ?: def.defaultAllowed)
+        }.toMutableMap().apply {
+            tpl.rules.forEach { (key, value) ->
+                if (DpmApiCatalog.txnRuleCode(key) != null) put(key, value)
+            }
         }
         return TemplateEditState(
             loaded = true,

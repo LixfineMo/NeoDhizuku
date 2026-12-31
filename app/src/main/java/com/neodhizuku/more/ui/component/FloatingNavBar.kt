@@ -74,6 +74,16 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sign
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import com.neodhizuku.more.ui.widget.tvFocusBorder
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 
 /** 底栏整体高度，药丸比它矮一圈，上下各留出 4dp。 */
 private val NavBarHeight: Dp = 64.dp
@@ -173,6 +183,8 @@ fun FloatingNavBar(
     selectedPosition: () -> Float = { selectedIndex().toFloat() },
     /** 拖动松手后让 Pager 立即对齐到落点，避免药丸与 Pager 位置对不上。 */
     onSettleTab: ((Int) -> Unit)? = null,
+    /** TV 辅助开启时改用方向键选页，不再挂载拖动手势 */
+    tvAssist: Boolean = false,
     liquidGlass: Boolean = false,
     modifier: Modifier = Modifier
 ) {
@@ -217,6 +229,10 @@ fun FloatingNavBar(
     val onNavigateState by rememberUpdatedState(onNavigate)
     val onSettleTabState by rememberUpdatedState(onSettleTab)
     var currentIndex by remember { mutableIntStateOf(selectedIndex().coerceIn(0, count - 1)) }
+    val currentTabFocus = remember { FocusRequester() }
+    LaunchedEffect(tvAssist, currentIndex) {
+        if (tvAssist) runCatching { currentTabFocus.requestFocus() }
+    }
 
     // 逐帧跟随 Pager 的连续位置，页面与药丸共用同一个驱动源。
     LaunchedEffect(drag, count) {
@@ -252,8 +268,6 @@ fun FloatingNavBar(
 
     LaunchedEffect(drag, tabWidthPx, isLtr, count, tabs) {
         drag.onPress = { position ->
-            // 页面瞬时切换，药丸由 Pager 位置驱动。
-            // 慢弹簧预览是「切页要等半秒」的观感来源之一。
             pressIndexBox[0] = indexAt(
                 position.x, tabWidthPx, count, isLtr, totalWidthPx,
                 with(density) { NavBarInset.toPx() }
@@ -319,8 +333,6 @@ fun FloatingNavBar(
         Modifier
             .shadow(elevation = 16.dp, shape = CircleShape, clip = false)
             .glassSurface(
-                // 明显低于不透明：滚动时能看到内容从底栏后面穿过，这是玻璃和实心最直观的区别。
-                // 与真玻璃底栏同一套通透口径：薄底色 + 淡高光，不糊成一块雾面板。
                 tintTop = scheme.surfaceContainer.copy(alpha = if (dark) 0.20f else 0.26f),
                 tintBottom = scheme.surfaceContainer.copy(alpha = if (dark) 0.13f else 0.18f),
                 specularAlpha = if (dark) 0.26f else 0.44f,
@@ -355,7 +367,7 @@ fun FloatingNavBar(
                     .onGloballyPositioned { totalWidthPx = it.size.width.toFloat() }
                     .offset { IntOffset(shiftPx().roundToInt(), 0) }
                     .then(barSurface)
-                    .then(drag.modifier)
+                    .then(if (tvAssist) Modifier else drag.modifier)
                     .height(NavBarHeight)
                     .padding(NavBarInset),
                 verticalAlignment = Alignment.CenterVertically
@@ -368,7 +380,14 @@ fun FloatingNavBar(
                         scale = tabScale,
                         // 被药丸接管的那一份按比例让出去，任何时刻都不会凭空消失
                         alpha = { 1f - coverageAt(index) },
-                        modifier = Modifier.weight(1f)
+                        focusAssist = tvAssist,
+                        modifier = Modifier
+                            .weight(1f)
+                            .then(
+                                if (tvAssist && index == currentIndex)
+                                    Modifier.focusRequester(currentTabFocus)
+                                else Modifier
+                            )
                     ) {
                         NeoLog.d(NeoLog.NAV) { "底栏点击 -> ${destination.route}" }
                         onNavigateState(destination.route)
@@ -480,6 +499,7 @@ private fun NavTab(
     activeLook: Boolean = false,
     scale: () -> Float = { 1f },
     alpha: () -> Float = { 1f },
+    focusAssist: Boolean = false,
     modifier: Modifier = Modifier,
     onSelect: (() -> Unit)? = null
 ) {
@@ -499,6 +519,20 @@ private fun NavTab(
     Column(
         modifier = modifier
             .then(semanticsModifier)
+            .then(
+                if (focusAssist && onSelect != null) Modifier
+                    .tvFocusBorder(RoundedCornerShape(16.dp))
+                    .onKeyEvent { event ->
+                        val activation = event.key == Key.Enter ||
+                            event.key == Key.NumPadEnter || event.key == Key.Spacebar
+                        if (activation && event.type == KeyEventType.KeyUp) {
+                            onSelect()
+                            true
+                        } else activation
+                    }
+                    .focusable()
+                else Modifier
+            )
             .fillMaxHeight()
             .graphicsLayer {
                 val s = scale()

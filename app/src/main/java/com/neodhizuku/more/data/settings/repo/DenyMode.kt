@@ -15,7 +15,7 @@ enum class DenyMode {
 
     /**
      * 拒绝危险服务，返回成功。
-     * 第三方以为操作生效了，实际什么都没发生。
+     * 返回成功，操作不执行。
      */
     DENY_DANGEROUS_SUCCESS,
 

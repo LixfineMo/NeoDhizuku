@@ -103,9 +103,23 @@ enum class CapabilityLevel(
          * 某方法所需的最低等级。
          * @param method 方法名；为 null（无法识别）时按最严格要求处理
          */
+        /**
+         * 资料所有者同样能调用的方法。
+         * AOSP 的 transferOwnership 走 enforceProfileOrDeviceOwner：
+         * 资料所有者只能转移到新的资料所有者，设备所有者只能转移到新的设备所有者，
+         * 因此该方法不该按 DEVICE_OWNER 门槛一刀切。
+         */
+        private val PROFILE_OWNER_ALLOWED_METHODS: Set<String> = setOf(
+            "transferOwnership"
+        )
+
         fun requiredLevel(method: String?): CapabilityLevel {
             if (method == null) return DEVICE_OWNER
-            return if (method in ADMIN_ALLOWED_METHODS) DEVICE_ADMIN else DEVICE_OWNER
+            return when {
+                method in ADMIN_ALLOWED_METHODS -> DEVICE_ADMIN
+                method in PROFILE_OWNER_ALLOWED_METHODS -> PROFILE_OWNER
+                else -> DEVICE_OWNER
+            }
         }
 
         fun canExecute(level: CapabilityLevel, method: String?): Boolean =

@@ -109,7 +109,7 @@
 
     <!-- Device identity: dynamic package name -->
     <string name="owner_identity_title">Device identity</string>
-    <string name="owner_identity_desc">Remove or transfer a device admin component even when its package name was changed. Candidates come from the system, not from the current applicationId. Transfer requires this instance to be the device owner.</string>
+    <string name="owner_identity_desc">Remove or transfer a device admin component even when its package name was changed. Candidates come from the system, not from the current applicationId. Transfer requires this instance to be the device owner or profile owner.</string>
     <string name="owner_identity_entry">Remove / transfer owner (any package)</string>
     <string name="owner_identity_same_project">same project</string>
     <string name="owner_identity_self">current package</string>
@@ -178,6 +178,11 @@
     <string name="theme_tablet_pill_desc">When off, the navigation bar sits flush against the screen edge and marks the current page with color only</string>
     <string name="owner_identity_transfer_title">Transfer device owner?</string>
     <string name="owner_identity_transfer_warning">Device owner will be transferred to the app below. This app loses device owner rights immediately and the change cannot be undone. If the target app has no authorization entry, ownership may be unrecoverable. Check the app name and package name carefully.</string>
+    <string name="owner_identity_kind_do">Current identity: device owner</string>
+    <string name="owner_identity_kind_po">Current identity: profile owner</string>
+    <string name="owner_identity_kind_none">Current identity: not an owner (transfer unavailable)</string>
+    <string name="owner_identity_transfer_title_profile">Transfer profile owner?</string>
+    <string name="owner_identity_transfer_warning_profile">Profile owner will be transferred to the app below. Only a new profile owner in the same managed profile can take over; the target must be an active admin that declares support-transfer-ownership. This app loses profile owner rights immediately and the change cannot be undone. Check the app name and package name carefully.</string>
     <string name="owner_identity_transfer_final_warning">Confirm again: the transfer cannot be undone inside NeoDhizuku. Check the app below once more.</string>
     <string name="owner_transfer_pkg_label">Package: %1$s</string>
     <string name="full_access_badge">Full</string>
@@ -262,17 +267,15 @@
     <string name="app_detail_full_access_help">This is a dangerous service. Its permission level is unrestricted except for service denial. Taking over with Lsposed works even better.</string>
     <string name="biometric_once_always">Always</string>
     <string name="biometric_once_disabled">Disabled</string>
-    <string name="biometric_once_requires_switch">This mode requires the switch “Allow unauthorized apps a single execution after identification” to be enabled</string>
     <string name="biometric_once_unauthorized">Unauthorized apps</string>
     <string name="biometric_once_verify_title">Verification for single execution</string>
     <string name="biometric_scope_modify">Modifying permissions</string>
-    <string name="experimental_allow_unauthorized_once">Allow unauthorized apps a single execution after identification</string>
-    <string name="experimental_allow_unauthorized_once_desc">When an app without permission is identified, allow it to execute once. Whether verification is required first is set on the biometric protection page.</string>
     <string name="single_exec_confirm">Confirm execution</string>
     <string name="single_exec_deny">Deny execution</string>
     <string name="single_exec_notice_title">Single execution request</string>
     <string name="single_exec_notice_text">%1$s requested one-time execution</string>
     <string name="biometric_once_write_only">Verify write operations only</string>
+    <string name="biometric_once_write_only_warning">Most clients perform many read operations. If you turn this off, verification will be requested frequently. Keeping it on is recommended.</string>
     <string name="settings_security_desc">Service and permission controls</string>
     <string name="settings_biometric_desc">Verify identity before sensitive actions</string>
     <string name="settings_theme_desc">Colors, dark mode and background</string>
@@ -430,4 +433,15 @@
     <string name="debug_export_diag_empty">No failed exports so far</string>
     <string name="terminal_hint_header">Par</string>
     <string name="terminal_settings_header">Iestatījumi</string>
+    <string name="api_policy_txn_section">API transaction codes</string>
+    <string name="api_policy_txn_count">%1$d codes</string>
+    <string name="api_policy_txn_search">Filter by code or method name</string>
+    <string name="api_policy_txn_code">transaction %1$d</string>
+    <string name="api_policy_txn_empty">No matching transaction code</string>
+    <string name="experimental_memory_optimize">Memory usage optimization</string>
+    <string name="experimental_memory_optimize_desc">Shrinks log buffers and the icon cache; clears cached icons after a day without opening app management or granting a new authorization</string>
+    <string name="tv_assist_title">TV assist</string>
+    <string name="tv_assist_desc">Use the D-pad to select tabs on devices without a touchscreen instead of dragging the nav bar</string>
+    <string name="tv_assist_prompt_title">TV device detected</string>
+    <string name="tv_assist_prompt_desc">This device appears to be operated with a remote. Enable TV assist in Settings &gt; Appearance to switch tabs with the D-pad.</string>
 </resources>

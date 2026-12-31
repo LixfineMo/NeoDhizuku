@@ -3,6 +3,7 @@ package com.neodhizuku.more.ui.page.settings.deviceauth
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
 import androidx.compose.material.icons.twotone.Check
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -54,13 +54,11 @@ import com.neodhizuku.more.ui.page.settings.biometric.BiometricViewModel
 import com.neodhizuku.more.ui.component.NeoAlertDialog
 import com.neodhizuku.more.ui.component.NeoCard
 import com.neodhizuku.more.ui.component.NeoDropdownItem
-import com.neodhizuku.more.ui.theme.LocalUiEngine
-import com.neodhizuku.more.ui.theme.UiEngine
+import com.neodhizuku.more.ui.component.NeoDropdownMenu
+import com.neodhizuku.more.ui.widget.tvFocusBorder
 import com.neodhizuku.more.ui.theme.exclude
 
 import org.koin.androidx.compose.koinViewModel
-import top.yukonga.miuix.kmp.basic.ListPopupColumn
-import top.yukonga.miuix.kmp.window.WindowListPopup
 
 /**
  * 设备认证页面：上半部是设备认证时机（设备凭据闸门），下半部是原生物识别保护配置。
@@ -211,44 +209,38 @@ fun DeviceAuthPage(
                     .coerceAtLeast(0)
                 NeoCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onceMenu = true }
-                                .padding(16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    stringResource(R.string.biometric_once_verify_title),
-                                    style = MaterialTheme.typography.titleSmall
-                                )
-                                if (state.onceMode == BiometricOnceMode.UNAUTHORIZED &&
-                                    !state.allowUnauthorizedOnce
-                                ) {
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .tvFocusBorder()
+                                    .clickable { onceMenu = true }
+                                    .padding(16.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        stringResource(R.string.biometric_once_requires_switch),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        stringResource(R.string.biometric_once_verify_title),
+                                        style = MaterialTheme.typography.titleSmall
                                     )
                                 }
+                                Text(
+                                    onceLabels[selected],
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
                             }
-                            Text(
-                                onceLabels[selected],
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.primary
+                            OnceModePopup(
+                                expanded = onceMenu,
+                                onDismiss = { onceMenu = false },
+                                labels = onceLabels,
+                                selected = selected,
+                                onSelect = { index ->
+                                    viewModel.setOnceMode(BiometricOnceMode.ALL[index])
+                                }
                             )
                         }
-                        OnceModePopup(
-                            expanded = onceMenu,
-                            onDismiss = { onceMenu = false },
-                            labels = onceLabels,
-                            selected = selected,
-                            onSelect = { index ->
-                                viewModel.setOnceMode(BiometricOnceMode.ALL[index])
-                            }
-                        )
                         AnimatedVisibility(
                             visible = state.onceMode != BiometricOnceMode.DISABLED
                         ) {
@@ -262,6 +254,18 @@ fun DeviceAuthPage(
                                     checked = state.writeOnly,
                                     onChange = viewModel::setWriteOnly
                                 )
+                                AnimatedVisibility(visible = !state.writeOnly) {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.biometric_once_write_only_warning
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(
+                                            horizontal = 16.dp, vertical = 8.dp
+                                        )
+                                    )
+                                }
                                 if (!canProtect) {
                                     Text(
                                         text = stringResource(R.string.single_exec_no_credential),
@@ -326,6 +330,8 @@ private fun ScopeSwitch(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .tvFocusBorder()
+            .clickable(enabled = enabled) { onChange(!checked) }
             .padding(16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -342,7 +348,7 @@ private fun ScopeSwitch(
         }
         Switch(
             checked = checked,
-            onCheckedChange = onChange,
+            onCheckedChange = null,
             enabled = enabled
         )
     }
@@ -356,37 +362,11 @@ private fun OnceModePopup(
     selected: Int,
     onSelect: (Int) -> Unit
 ) {
-    if (LocalUiEngine.current == UiEngine.MIUIX) {
-        WindowListPopup(show = expanded, onDismissRequest = onDismiss) {
-            ListPopupColumn {
-                labels.forEachIndexed { index, label ->
-                    NeoDropdownItem(
-                        text = label,
-                        selected = index == selected,
-                        onClick = {
-                            onDismiss()
-                            onSelect(index)
-                        }
-                    )
-                }
-            }
-        }
-        return
-    }
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+    NeoDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         labels.forEachIndexed { index, label ->
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        label,
-                        fontSize = 16.sp,
-                        fontWeight = if (index == selected) FontWeight.Bold
-                        else FontWeight.Normal
-                    )
-                },
-                leadingIcon = if (index == selected) {
-                    { Icon(Icons.TwoTone.Check, contentDescription = null) }
-                } else null,
+            NeoDropdownItem(
+                text = label,
+                selected = index == selected,
                 onClick = {
                     onDismiss()
                     onSelect(index)
@@ -396,7 +376,6 @@ private fun OnceModePopup(
     }
 }
 
-/** 设备认证时机：四态单选，改动前按当前策略校验一次。 */
 @Composable
 private fun AuthModeDialog(
     current: AuthMode,

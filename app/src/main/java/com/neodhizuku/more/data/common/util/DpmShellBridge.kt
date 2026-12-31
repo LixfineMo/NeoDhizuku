@@ -17,18 +17,6 @@ import java.lang.reflect.Field
 
 import rikka.shizuku.ShizukuBinderWrapper
 
-/**
- * 以 Shizuku（shell / root）身份调用 DevicePolicyManager 的隐藏接口。
- *
-  * 复用上游 Dhizuku 的 `activateAsDeviceOwnerByShizuku` 通道：把
- * `DevicePolicyManager.mService` 临时替换为经 `ShizukuBinderWrapper` 包装的
- * `IDevicePolicyManager`，使 `forceUpdateUserSetupComplete` / `setActiveAdmin` /
- *
- * 调用会做额外的身份与权限校验（MANAGE_DEVICE_ADMINS / Role 等在部分厂商实现上
- * 并不随 `cmd role` 落到应用进程），shell uid 则不受这层限制。
-  * 该通道不依赖 `DEVICE_POLICY_MANAGEMENT` Role，避开了
- * `cmd role set-bypassing-role-qualification` 在部分 ROM 上不可用或静默失败的问题。
- */
 object DpmShellBridge {
 
     /** 执行结果，`detail` 逐行记录反射签名与调用结果，供日志框输出。 */

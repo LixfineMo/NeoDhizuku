@@ -38,6 +38,7 @@ fun GlassNavBar(
     onSettleTab: ((Int) -> Unit)? = null,
     backgroundTranslucency: Float = 1f,
     backdrop: Backdrop? = null,
+    tvAssist: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     if (tabs.isEmpty()) return
@@ -83,6 +84,7 @@ fun GlassNavBar(
                 FloatingBottomBarItem(
                     selected = index == currentIndex,
                     onClick = { activateTab(index) },
+                    tvAssist = tvAssist,
                     modifier = Modifier.defaultMinSize(minWidth = 76.dp)
                 ) {
                     Icon(

@@ -18,23 +18,6 @@ import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-/**
- * 免删账号激活设备所有者。
-  * 主路径复用上游 Dhizuku 的 `activateAsDeviceOwnerByShizuku`：
- * 通过 [DpmShellBridge] 把 `DevicePolicyManager.mService` 临时换成
- * `ShizukuBinderWrapper` 包装的 `IDevicePolicyManager`，让所有隐藏接口
- * （forceUpdateUserSetupComplete / setActiveAdmin / setDeviceOwner）
- * 以 shell uid 发往 system_server。DPMS 判定「设备是否已有账户」读缓存，
- * 或角色权限没同步到应用进程导致的激活失败。
- *
- * 失败时自动回退到原有的应用自身 uid 反射路径（V1 / V2，由 [isFixEnabled]
- * 选择）：授予 DP Role → 临时置 0 → 应用自身反射调用 → 恢复。
- *
- * 前置条件：Android 13（API 33）及以上、Shizuku 或 root。
- * `settings` 命令一律带 `--user <userId>`，避免多用户 / 工作资料下
- * 把闸门开在错误的用户上。
- * ③ 与 ④ 必须配对：只做 ③ 不做 ④ 无效，内存态不变，闸仍关闭。
- */
 object DpDirectActivation : KoinComponent {
 
     /** `DEVICE_POLICY_MANAGEMENT` Role，自 Android 13（API 33）引入。 */
@@ -115,11 +98,6 @@ object DpDirectActivation : KoinComponent {
     /** shell 等待上限，避免 `waitFor()` 卡死整条链路 */
     private const val SHELL_WAIT_TIMEOUT_MILLIS = 15_000L
 
-    /**
-     * 上游 Dhizuku 的启动自愈：设备已完成开机向导却遗留
-     * user_setup_complete=0 时写回 1，并刷新 DPMS 缓存。
-     * 只在应用进程启动时调用一次，Shizuku 未就绪时静默跳过。
-     */
     suspend fun restoreStuckUserSetupComplete(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
         val userId = Process.myUid() / 100000
@@ -155,7 +133,7 @@ object DpDirectActivation : KoinComponent {
     /** `setDeviceOwner` 的调用结果，用于区分"被拒"与"接口不存在" */
     private enum class InvokeStatus {
         OK,
-        /** 方法根本不存在，未调进系统 */
+        /** 方法不存在，未调用系统接口 */
         METHOD_UNAVAILABLE,
         /** 调进去了，被系统拒绝 */
         REJECTED
@@ -172,12 +150,6 @@ object DpDirectActivation : KoinComponent {
 
     private fun buildGrantRoleScriptV2(pkg: String): String = buildRoleScript(pkg, true)
 
-    /**
-     * 授予 DP Role 的 shell 脚本。三种 `add-role-holder` 写法依次尝试，
-     * 每次 add 后回读 `get-role-holders`，以回读命中为准（部分 ROM 退出码为 0
-     * 却静默失败）。输出 NEO_* 诊断行便于定位被拒的环节。
-     * bypass 是全局开关，结束时无条件复位；withTrap 时用 trap 兜底中断场景。
-     */
     private fun buildRoleScript(pkg: String, withTrap: Boolean): String {
         val body = """ROLE='android.app.role.DEVICE_POLICY_MANAGEMENT'
 PKG='__PKG__'
@@ -350,7 +322,6 @@ echo "RC=${'$'}RC OUT=${'$'}OUT"
                 log += "当前已是 0，按新版逻辑不改写、收尾也不恢复。"
             }
             else -> {
-                // 读不到时保留旧兜底：自行置 0 并回读确认。
                 val set = ShizukuShell.exec(
                     buildSetSetupCompleteScript(0, userId), SHELL_WAIT_TIMEOUT_MILLIS
                 )
@@ -573,9 +544,6 @@ echo "RC=${'$'}RC OUT=${'$'}OUT"
         // 先等账户缓存刷新。
         DpmShellBridge.waitAccountCache()
 
-        // 只在当前值为 1 时改写；原本为 0 则既不改写也不恢复。
-        // 第 1 步可能已经把值置 0 并留下 pending 标记：本次即使没有 bypass，
-        // 收尾也必须恢复，否则 user_setup_complete 会长期停在 0。
         val pendingBefore = isPendingRestore(context)
         var bypassed = DpmShellBridge.bypassUserSetupComplete(userId, context)
         log += "bypassUserSetupComplete($userId)：$bypassed（跨步骤遗留=$pendingBefore）"

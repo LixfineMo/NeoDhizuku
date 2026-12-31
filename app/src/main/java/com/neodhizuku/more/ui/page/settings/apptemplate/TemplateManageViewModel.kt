@@ -53,7 +53,6 @@ class TemplateManageViewModel : ViewModel(), KoinComponent {
         }
     }
 
-    /** 删除后把原先引用它的应用已展开规则清掉，回落到全局配置。 */
     fun remove(id: String) {
         viewModelScope.launch(Dispatchers.IO) {
             val affected = AppConfigStore.removeTemplate(id)

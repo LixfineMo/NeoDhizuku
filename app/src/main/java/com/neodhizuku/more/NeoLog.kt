@@ -21,21 +21,6 @@ import org.koin.core.component.get
 import java.util.ArrayDeque
 import java.util.Calendar
 
-/**
- * 统一调试日志。
- * - 单一 TAG `NeoDhizuku`，用 `adb logcat -s NeoDhizuku:V` 可以只看本项目输出；
- * - 每个分类有独立子标签（如 `Nav`、`Perm`），便于过滤；
- * - 消息用 lambda 传入，关闭日志时不产生字符串拼接开销；
- * - 受 `NeoDhizuku.DebugLog` 开关控制；总开关关闭则完全静默；
- * - 同时维护一个内存环形缓冲，供调用记录截取「日志片段」；
- * - W / E / I 级日志会批量落库，可在「调用记录 → 运行日志」中长期查看。
- * 用法：
- * ```
- * NeoLog.d(NeoLog.NAV, "navigate to $route")
- * NeoLog.w(NeoLog.THEME, "unsupported monet")
- * NeoLog.e(NeoLog.PERM, "persist failed", throwable)
- * ```
- */
 object NeoLog : KoinComponent {
 
     private const val TAG = "NeoDhizuku"
@@ -52,8 +37,9 @@ object NeoLog : KoinComponent {
     const val UI = "UI"
     const val BOOT = "Boot"
 
-    /** 内存环形缓冲容量 */
-    private const val BUFFER_SIZE = 300
+    /** 内存环形缓冲容量；开启内存占用优化后压到 64 行 */
+    @Volatile
+    private var bufferSize = 300
 
     /** 落库批量阈值 */
     private const val FLUSH_THRESHOLD = 64
@@ -73,7 +59,7 @@ object NeoLog : KoinComponent {
     private val pendingMutex = Mutex()
 
     /** 环形缓冲：最新的在末尾 */
-    private val buffer = ArrayDeque<Line>(BUFFER_SIZE)
+    private val buffer = ArrayDeque<Line>(bufferSize)
 
     /** 待落库队列 */
     private val pending = ArrayDeque<RuntimeLogEntity>()
@@ -196,7 +182,7 @@ object NeoLog : KoinComponent {
         ioScope.launch {
             bufferMutex.withLock {
                 buffer.addLast(line)
-                while (buffer.size > BUFFER_SIZE) buffer.removeFirst()
+                while (buffer.size > bufferSize) buffer.removeFirst()
             }
             if (!shouldPersist) return@launch
             val reached = pendingMutex.withLock {
@@ -208,10 +194,30 @@ object NeoLog : KoinComponent {
                         timestamp = line.timestamp
                     )
                 )
-                while (pending.size > BUFFER_SIZE * 4) pending.removeFirst()
+                while (pending.size > bufferSize * 4) pending.removeFirst()
                 pending.size >= FLUSH_THRESHOLD
             }
             if (reached) flushAsync()
+        }
+    }
+
+    /** 开启内存占用优化时缩小内存缓冲，并立刻裁一次。 */
+    @JvmStatic
+    fun setCompact(enabled: Boolean) {
+        bufferSize = if (enabled) 64 else 300
+        ioScope.launch {
+            bufferMutex.withLock {
+                while (buffer.size > bufferSize) buffer.removeFirst()
+            }
+        }
+    }
+
+    /** 后台驻留过久时释放内存缓冲与待落库队列；已落库的数据不动。 */
+    @JvmStatic
+    fun clearMemory() {
+        ioScope.launch {
+            bufferMutex.withLock { buffer.clear() }
+            pendingMutex.withLock { pending.clear() }
         }
     }
 

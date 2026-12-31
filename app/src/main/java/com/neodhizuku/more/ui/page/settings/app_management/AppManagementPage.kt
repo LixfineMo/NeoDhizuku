@@ -21,11 +21,14 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.twotone.Refresh
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.twotone.Block
 import androidx.compose.material3.CardDefaults
 import com.neodhizuku.more.dish.DishRegistry
 import com.neodhizuku.more.ui.component.NeoCard
+import com.neodhizuku.more.ui.component.NeoEntryIndicator
+import com.neodhizuku.more.ui.widget.tvFocusBorder
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import com.neodhizuku.more.ui.component.NeoIconButton
@@ -76,6 +79,7 @@ fun AppManagementPage(
     viewModel: AppManagementViewModel = koinViewModel()
 ) {
     LaunchedEffect(Unit) {
+        AppIconCache.markUsed()
         viewModel.collect()
     }
     var menuExpanded by remember { mutableStateOf(false) }
@@ -110,6 +114,12 @@ fun AppManagementPage(
                     Text(stringResource(R.string.home_app_management_title))
                 },
                 actions = {
+                    NeoIconButton(onClick = { viewModel.collectRepo() }) {
+                        Icon(
+                            imageVector = Icons.TwoTone.Refresh,
+                            contentDescription = stringResource(R.string.debug_info_refresh)
+                        )
+                    }
                     NeoIconButton(onClick = { menuExpanded = true }) {
                         Icon(
                             imageVector = Icons.Filled.MoreVert,
@@ -207,12 +217,8 @@ private fun LazyItemScope.ItemWidget(
     NeoCard(
         modifier = Modifier
             .animateItem()
-            .fillMaxWidth()
-            // 不显示按压波纹。
-            .clickable(
-                indication = null,
-                interactionSource = null
-            ) { onOpenDetail(applicationInfo.uid, packageName) },
+            .fillMaxWidth(),
+        onClick = { onOpenDetail(applicationInfo.uid, packageName) },
         colors = if (data.blocked) CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
         ) else CardDefaults.cardColors()
@@ -280,6 +286,7 @@ private fun LazyItemScope.ItemWidget(
                 Box(
                     modifier = Modifier
                         .align(Alignment.CenterVertically)
+                        .tvFocusBorder(RoundedCornerShape(50))
                         .clickable(indication = null, interactionSource = null) { }
                 ) {
                     Switch(
@@ -288,6 +295,14 @@ private fun LazyItemScope.ItemWidget(
                         enabled = !data.blocked
                     )
                 }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                NeoEntryIndicator()
             }
 
             // 屏蔽状态只做展示，实际操作移到详细配置页。

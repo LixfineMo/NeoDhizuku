@@ -125,9 +125,6 @@ object DpmApiCatalog {
         ),
         "setApplicationSuspended" to MethodSpec("暂停 / 恢复应用"),
         "isApplicationSuspended" to MethodSpec("查询应用是否被暂停"),
-        "setPackagesSuspended" to MethodSpec("暂停 / 恢复应用"),
-        "getMeteredDataDisabledPackages" to MethodSpec("读取按流量计费受限的应用名单"),
-        "getUserControlDisabledPackages" to MethodSpec("读取用户控制受限的应用名单"),
         "setUninstallBlocked" to MethodSpec(
             "禁止 / 允许卸载应用「%1」",
             args = listOf(ArgType.STRING)
@@ -190,7 +187,7 @@ object DpmApiCatalog {
         "setProfileEnabled" to MethodSpec("启用 / 停用工作资料"),
         "setProfileOwner" to MethodSpec("设置资料管理员", dangerous = true),
         "setDeviceOwner" to MethodSpec("设置设备所有者", dangerous = true),
-        "transferOwnership" to MethodSpec("转移设备所有者", dangerous = true),
+        "transferOwnership" to MethodSpec("转移设备/资料所有者", dangerous = true),
         "clearDeviceOwnerApp" to MethodSpec("清除设备所有者", dangerous = true),
 
         "reboot" to MethodSpec("重启设备", dangerous = true),
@@ -215,9 +212,108 @@ object DpmApiCatalog {
 
         "getDeviceOwnerComponentOnUser" to MethodSpec("读取指定用户的设备所有者"),
         "getProfileOwnerAsUser" to MethodSpec("读取指定用户的资料管理员"),
-        "getDelegatePackages" to MethodSpec("读取已委派的应用列表"),
         "getDelegatedScopes" to MethodSpec("读取已委派的能力"),
         "isProvisioningAllowed" to MethodSpec("查询是否允许初始化设备"),
+        "resetPasswordWithToken" to MethodSpec("用令牌重置锁屏密码"),
+        "setResetPasswordToken" to MethodSpec("设置密码重置令牌"),
+        "clearResetPasswordToken" to MethodSpec("清除密码重置令牌"),
+        "isResetPasswordTokenActive" to MethodSpec("查询密码重置令牌状态"),
+        "getPasswordExpirationTimeout" to MethodSpec("读取密码有效期"),
+        "getPasswordHistoryLength" to MethodSpec("读取密码历史长度"),
+        "setPasswordHistoryLength" to MethodSpec("修改密码历史长度"),
+        "getRequiredStrongAuthTimeout" to MethodSpec("读取强认证超时"),
+        "setKeyguardDisabled" to MethodSpec("禁用或恢复锁屏"),
+        "isUsingUnifiedPassword" to MethodSpec("查询是否使用统一密码"),
+        "setPackagesSuspended" to MethodSpec("暂停或恢复应用"),
+        "isPackageSuspended" to MethodSpec("查询应用是否被暂停"),
+        "setMeteredDataDisabledPackages" to MethodSpec("修改按流量计费受限的应用名单"),
+        "getMeteredDataDisabledPackages" to MethodSpec("读取按流量计费受限的应用名单"),
+        "setUserControlDisabledPackages" to MethodSpec("修改用户控制受限的应用名单"),
+        "getUserControlDisabledPackages" to MethodSpec("读取用户控制受限的应用名单"),
+        "addCrossProfileIntentFilter" to MethodSpec("添加跨资料意图过滤"),
+        "clearCrossProfileIntentFilters" to MethodSpec("清除跨资料意图过滤"),
+        "addCrossProfileWidgetProvider" to MethodSpec("允许跨资料小组件"),
+        "removeCrossProfileWidgetProvider" to MethodSpec("移除跨资料小组件"),
+        "getCrossProfileWidgetProviders" to MethodSpec("读取跨资料小组件列表"),
+        "setCrossProfilePackages" to MethodSpec("修改跨资料可用应用"),
+        "getCrossProfilePackages" to MethodSpec("读取跨资料可用应用"),
+        "setPersonalAppsSuspended" to MethodSpec("暂停或恢复个人应用"),
+        "getPersonalAppsSuspendedReasons" to MethodSpec("读取个人应用暂停原因"),
+        "setDefaultDialerApplication" to MethodSpec("修改默认拨号应用"),
+        "setDelegatedScopes" to MethodSpec("修改委派能力"),
+        "getDelegatePackages" to MethodSpec("读取已委派的应用列表"),
+        "setUserIcon" to MethodSpec("修改用户头像"),
+        "setPermittedAccessibilityServices" to MethodSpec("修改无障碍服务限制"),
+        "getPermittedAccessibilityServices" to MethodSpec("读取无障碍服务限制"),
+        "setLockTaskFeatures" to MethodSpec("修改锁定任务功能"),
+        "getLockTaskFeatures" to MethodSpec("读取锁定任务功能"),
+        "setLockTaskPackages" to MethodSpec("修改锁定任务应用名单"),
+        "getLockTaskPackages" to MethodSpec("读取锁定任务应用名单"),
+        "isLockTaskPermitted" to MethodSpec("查询锁定任务许可"),
+        "isNetworkLoggingEnabled" to MethodSpec("读取网络日志开关"),
+        "setSecurityLoggingEnabled" to MethodSpec("开关安全日志"),
+        "isSecurityLoggingEnabled" to MethodSpec("读取安全日志开关"),
+        "setAutoTimeEnabled" to MethodSpec("修改自动时间设置"),
+        "getAutoTimeEnabled" to MethodSpec("读取自动时间设置"),
+        "setAutoTimeZoneEnabled" to MethodSpec("修改自动时区设置"),
+        "getAutoTimeZoneEnabled" to MethodSpec("读取自动时区设置"),
+        "setMasterVolumeMuted" to MethodSpec("修改主音量静音状态"),
+        "isMasterVolumeMuted" to MethodSpec("读取主音量静音状态"),
+        "setBluetoothContactSharingDisabled" to MethodSpec("修改蓝牙联系人共享"),
+        "getBluetoothContactSharingDisabled" to MethodSpec("读取蓝牙联系人共享状态"),
+        "setCommonCriteriaModeEnabled" to MethodSpec("修改通用准则模式"),
+        "isCommonCriteriaModeEnabled" to MethodSpec("读取通用准则模式"),
+        "setContentProtectionPolicy" to MethodSpec("修改内容保护策略"),
+        "getContentProtectionPolicy" to MethodSpec("读取内容保护策略"),
+        "canUsbDataSignalingBeDisabled" to MethodSpec("查询 USB 数据 signaling 可否禁用"),
+        "uninstallAllUserCaCerts" to MethodSpec("移除全部用户证书"),
+        "setFactoryResetProtectionPolicy" to MethodSpec("修改出厂重置保护策略"),
+        "getFactoryResetProtectionPolicy" to MethodSpec("读取出厂重置保护策略"),
+        "setAffiliationIds" to MethodSpec("修改隶属编号"),
+        "getAffiliationIds" to MethodSpec("读取隶属编号"),
+        "setManagedProfileMaximumTimeOff" to MethodSpec("修改工作资料最长停用时间"),
+        "getManagedProfileMaximumTimeOff" to MethodSpec("读取工作资料最长停用时间"),
+        "setEndUserSessionMessage" to MethodSpec("修改会话结束提示"),
+        "getEndUserSessionMessage" to MethodSpec("读取会话结束提示"),
+        "setStartUserSessionMessage" to MethodSpec("修改会话开始提示"),
+        "getStartUserSessionMessage" to MethodSpec("读取会话开始提示"),
+        "setLongSupportMessage" to MethodSpec("修改长支持信息"),
+        "getLongSupportMessage" to MethodSpec("读取长支持信息"),
+        "setShortSupportMessage" to MethodSpec("修改短支持信息"),
+        "getShortSupportMessage" to MethodSpec("读取短支持信息"),
+        "setOrganizationId" to MethodSpec("修改组织编号"),
+        "setTime" to MethodSpec("修改设备时间"),
+        "setTimeZone" to MethodSpec("修改设备时区"),
+        "setGlobalPrivateDns" to MethodSpec("修改全局私人 DNS"),
+        "getGlobalPrivateDnsMode" to MethodSpec("读取全局私人 DNS 模式"),
+        "getGlobalPrivateDnsHost" to MethodSpec("读取全局私人 DNS 主机"),
+        "setRecommendedGlobalProxy" to MethodSpec("修改推荐全局代理"),
+        "setAlwaysOnVpnPackage" to MethodSpec("修改常驻 VPN"),
+        "getAlwaysOnVpnPackage" to MethodSpec("读取常驻 VPN"),
+        "isAlwaysOnVpnLockdownEnabled" to MethodSpec("读取 VPN 锁定状态"),
+        "setConfiguredNetworksLockdownState" to MethodSpec("修改网络锁定状态"),
+        "hasLockdownAdminConfiguredNetworks" to MethodSpec("查询网络锁定状态"),
+        "setOverrideApnsEnabled" to MethodSpec("修改 APN 覆盖开关"),
+        "isOverrideApnEnabled" to MethodSpec("读取 APN 覆盖开关"),
+        "addOverrideApn" to MethodSpec("添加 APN 覆盖"),
+        "removeOverrideApn" to MethodSpec("移除 APN 覆盖"),
+        "updateOverrideApn" to MethodSpec("更新 APN 覆盖"),
+        "getOverrideApns" to MethodSpec("读取 APN 覆盖列表"),
+        "startUserInBackground" to MethodSpec("后台启动用户"),
+        "stopUser" to MethodSpec("停止用户"),
+        "logoutUser" to MethodSpec("登出用户"),
+        "setLogoutEnabled" to MethodSpec("修改登出功能开关"),
+        "isEphemeralUser" to MethodSpec("查询临时用户"),
+        "isManagedProfile" to MethodSpec("查询工作资料"),
+        "getSecondaryUsers" to MethodSpec("读取次要用户列表"),
+        "wipeDevice" to MethodSpec("擦除设备数据"),
+        "requestBugreport" to MethodSpec("请求错误报告"),
+        "forceUpdateUserSetupComplete" to MethodSpec("强制完成用户初始化"),
+        "getPendingSystemUpdate" to MethodSpec("读取待安装系统更新"),
+        "getWifiMacAddress" to MethodSpec("读取 Wi-Fi MAC 地址"),
+        "getOrganizationName" to MethodSpec("读取组织名称"),
+        "isBackupServiceEnabled" to MethodSpec("读取备份服务状态"),
+        "setBackupServiceEnabled" to MethodSpec("修改备份服务开关"),
         "isCallingUserAffiliated" to MethodSpec("查询当前用户是否隶属于设备所有者")
     )
 
@@ -403,6 +499,43 @@ object DpmApiCatalog {
 
     fun methodName(code: Int): String? = codeToName.orElseLoadCodeToName()[code]
 
+    /** 事务码 -> 方法名，按码升序，供界面按事务码配置。 */
+    fun codeMap(): Map<Int, String> = codeToName.orElseLoadCodeToName().toSortedMap()
+
+    /** 方法名 -> 事务码。 */
+    fun codeOf(name: String): Int? = nameToCode.orElseLoadNameToCode()[name]
+
+    /** 单项接口策略里事务码规则的键前缀。 */
+    const val TXN_RULE_PREFIX = "txn_"
+
+    fun txnRuleId(code: Int): String = "$TXN_RULE_PREFIX$code"
+
+    fun txnRuleCode(id: String): Int? =
+        id.removePrefix(TXN_RULE_PREFIX).toIntOrNull()
+
+    /** 方法名的人话名称，找不到时回退到方法名本身。 */
+    fun readableName(context: Context?, name: String): String {
+        val human = context?.let { DpmPolicyStrings.name(it, name) } ?: name
+        if (human != name) return human
+        val spec = CATALOG[name]
+        if (spec != null) return barePattern(spec.pattern)
+        return EXTRA_LABELS[name] ?: name
+    }
+
+    /**
+     * 日志用的接口字段：把事务码翻译成方法名与人话名称。
+     * 反射表缺项时仍带上码，但明确写"未识别"，不再只说"事务 N"。
+     */
+    fun transactionLabel(context: Context?, descriptor: String?, code: Int): String {
+        val target = targetLabel(descriptor)
+        if (descriptor != DPM_DESCRIPTOR) return "$target（事务 $code）"
+        val name = methodName(code)
+            ?: return "$target · 未识别接口（事务 $code）"
+        val human = readableName(context, name)
+        return if (human == name) "系统接口「$name」（事务 $code）"
+        else "$human（$name · 事务 $code）"
+    }
+
     /**
      * 一句人话描述。
      * @param descriptor 目标 binder 的接口描述符；不是设备策略接口时直接回退
@@ -416,16 +549,16 @@ object DpmApiCatalog {
         context: Context? = null
     ): String {
         if (descriptor != DPM_DESCRIPTOR) {
-            return "调用 ${targetLabel(descriptor)} 的事务 $code"
+            return "调用 ${targetLabel(descriptor)} 接口（事务 $code）"
         }
         val name = methodName(code)
-            ?: return "调用设备策略接口的事务 $code"
+            ?: return "调用未识别的设备策略接口（事务 $code）"
         val spec = CATALOG[name]
         if (spec == null) {
             // 未写进参数对照表的方法，先用清单里的本地化名称，再用补充名称表
-            val human = context?.let { DpmPolicyStrings.name(it, name) } ?: name
-            return if (human != name) human
-            else EXTRA_LABELS[name] ?: "调用系统接口「$name」"
+            val human = readableName(context, name)
+            return if (human != name) "$human（$name · 事务 $code）"
+            else "调用系统接口「$name」（事务 $code）"
         }
         return if (data == null) barePattern(spec.pattern)
         else fillPattern(spec, data)
@@ -437,18 +570,8 @@ object DpmApiCatalog {
         else -> descriptor.substringAfterLast('.')
     }
 
-    fun interfaceLabel(context: Context, descriptor: String?, code: Int): String {
-        if (descriptor != DPM_DESCRIPTOR) {
-            return "${targetLabel(descriptor)}（事务 $code）"
-        }
-        val name = methodName(code)
-            ?: return "设备策略接口（事务 $code）"
-        val label = DpmPolicyStrings.readable(context, name)
-        if (label != name) return label
-        val spec = CATALOG[name]
-        return if (spec != null) barePattern(spec.pattern)
-        else EXTRA_LABELS[name] ?: "系统接口「$name」"
-    }
+    fun interfaceLabel(context: Context, descriptor: String?, code: Int): String =
+        transactionLabel(context, descriptor, code)
 
     /**
      * 供外部判定：某次调用是否为擦除设备数据。

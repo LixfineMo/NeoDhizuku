@@ -54,6 +54,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sign
+import com.neodhizuku.more.ui.widget.tvFocusBorder
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 /** 侧栏胶囊自身宽度（不含左右外边距）。 */
 private val RailWidth: Dp = 88.dp
@@ -248,8 +250,7 @@ fun SideNavRail(
     // 没设背景图 / 不支持真模糊时退回纯色，长按拖动零额外开销。
     val cardBackdrop = LocalCardGlassBackdrop.current
     val cardBlurDp = LocalCardBlurDp.current
-    // 导航条不是卡片：卡片模糊默认 18dp 会把整条侧栏糊成一片雾。
-    // 保留滑杆的低段响应，但钳在 3dp，与底栏的通透口径一致。
+    // 侧栏模糊半径上限 3dp。
     val railRadiusPx = with(density) { cardBlurDp.coerceIn(0f, 3f).dp.toPx() }
     val railBackdrop = cardBackdrop?.takeIf { cardBlurDp > 0f }
     val outline = scheme.outlineVariant.copy(alpha = if (dark) 0.12f else 0.24f)
@@ -367,6 +368,7 @@ private fun RailItem(
                 }
                 // 页签自己是真正的点击入口：父级手势只管拖动，
                 // 点击不会被 drag/onRelease 的状态机吞掉。
+                .tvFocusBorder(if (pillMode) RoundedCornerShape(50) else RoundedCornerShape(16.dp))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null

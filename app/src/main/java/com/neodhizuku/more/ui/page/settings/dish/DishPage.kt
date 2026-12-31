@@ -47,6 +47,7 @@ import com.neodhizuku.more.ui.theme.exclude
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.neodhizuku.more.ui.widget.tvTextFieldNavigation
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -102,7 +103,7 @@ fun DishPage(
                         value = dirText,
                         onValueChange = { dirText = it },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().tvTextFieldNavigation()
                     )
                 }
             },

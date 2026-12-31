@@ -85,6 +85,8 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sign
 import kotlin.math.sin
+import com.neodhizuku.more.ui.widget.tvFocusBorder
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 val LocalFloatingBottomBarTabScale = staticCompositionLocalOf { { 1f } }
 
@@ -160,12 +162,14 @@ private fun rememberGravityRotatedHighlight(
 fun RowScope.FloatingBottomBarItem(
     selected: Boolean,
     onClick: () -> Unit,
+    tvAssist: Boolean = false,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val scale = LocalFloatingBottomBarTabScale.current
     Column(
         modifier
+            .then(if (tvAssist) Modifier.tvFocusBorder(RoundedCornerShape(16.dp)) else Modifier)
             .semantics(mergeDescendants = true) {
                 this.selected = selected
                 role = Role.Tab
@@ -174,15 +178,19 @@ fun RowScope.FloatingBottomBarItem(
                     true
                 }
             }
-            .onKeyEvent { event ->
-                val activationKey = event.key == Key.Enter ||
-                        event.key == Key.NumPadEnter || event.key == Key.Spacebar
-                if (activationKey) {
-                    if (event.type == KeyEventType.KeyUp) onClick()
-                    true
-                } else false
-            }
-            .focusable()
+            .then(
+                if (tvAssist) Modifier
+                    .onKeyEvent { event ->
+                        val activationKey = event.key == Key.Enter ||
+                            event.key == Key.NumPadEnter || event.key == Key.Spacebar
+                        if (activationKey) {
+                            if (event.type == KeyEventType.KeyUp) onClick()
+                            true
+                        } else false
+                    }
+                    .focusable()
+                else Modifier
+            )
             .fillMaxHeight()
             .weight(1f)
             .graphicsLayer {

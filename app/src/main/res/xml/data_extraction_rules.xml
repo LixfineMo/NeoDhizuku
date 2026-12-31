@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  C-04：显式声明备份/设备迁移规则。授权记录位于 DE，不随备份迁移；dhizuku_settings 位于 CE，默认随云备份迁移，故关闭。
--->
+<!-- 授权记录位于 DE，不随备份迁移；dhizuku_settings 位于 CE，关闭云备份迁移。 -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude

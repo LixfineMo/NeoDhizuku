@@ -6,13 +6,6 @@ import com.neodhizuku.more.NeoDhizuku
 import com.neodhizuku.more.data.common.util.digest
 import java.security.MessageDigest
 
-/**
- * 启动时的自身完整性校验。
- * Dhizuku 以 DeviceOwner / ProfileOwner 身份运行，被二次打包重签名后同样能拿到设备所有者权限。
- * 这里在启动时比对自身签名 SHA-256 是否落在构建期注入的白名单内，
- * 不在白名单时通过 [IntegrityListener] 通知宿主（用于提示用户或记录日志），
- * 默认不阻断启动，避免影响自行编译的 debug 版本。
- */
 object ManagerIntegrity {
 
     private const val DEFAULT_ALLOWLIST = BuildConfig.SIGNATURE_SHA256_ALLOWLIST

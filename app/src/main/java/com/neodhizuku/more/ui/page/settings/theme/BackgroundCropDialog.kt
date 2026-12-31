@@ -73,9 +73,6 @@ fun BackgroundCropDialog(
     var offsetX by remember { mutableFloatStateOf(initialOffsetX.coerceIn(-1f, 1f)) }
     var offsetY by remember { mutableFloatStateOf(initialOffsetY.coerceIn(-1f, 1f)) }
 
-    // 预览必须和真实全屏背景同宽高比：ContentScale.Crop 按容器比例裁图，
-    // 用「对话框剩余空间」的比例会在 scale=1 时就把图裁掉一大块，
-    // 看着像图片不全，保存后的平移/缩放也和实际落地对不上。
     val configuration = LocalConfiguration.current
     val screenRatio = remember(configuration) {
         val w = configuration.screenWidthDp.toFloat()

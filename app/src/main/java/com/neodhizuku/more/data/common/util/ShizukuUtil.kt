@@ -30,7 +30,7 @@ private suspend fun blockingRequestShizukuPermission() = callbackFlow {
 }.first()
 
 suspend fun <T> requireShizukuPermissionGranted(action: suspend () -> T): T {
-    // 包名为 com.neodhizuku.more，这里传自身包名，
+    // 这里传自身 applicationId，
     // 与 App.onCreate() 中的 Sui.init(packageName) 保持一致。
     Sui.init(BuildConfig.APPLICATION_ID)
     val binder = Shizuku.getBinder()

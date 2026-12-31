@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.neodhizuku.more.ui.component.NeoButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -58,6 +57,7 @@ import com.neodhizuku.more.data.common.util.getPackageInfoForUid
 import com.neodhizuku.more.data.common.util.signature
 import com.neodhizuku.more.server.AlertNotifier
 import com.neodhizuku.more.server.ClientApiVersion
+import com.neodhizuku.more.server.SingleExecutionGrant
 import com.neodhizuku.more.server.SingleExecutionStore
 import com.neodhizuku.more.ui.component.ClientApiBadge
 import com.neodhizuku.more.ui.theme.DhizukuTheme
@@ -74,10 +74,17 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import com.neodhizuku.more.ui.widget.rememberIsTv
 
 /**
  * 未授权应用「单次执行」的确认页。
- * 验证通过才回写放行结果，本次调用随即继续执行。
+ * 验证通过后先写入临时授权，再回写放行结果，本次调用随即继续执行。
  */
 class SingleExecutionConfirmActivity : FragmentActivity(), KoinComponent {
     private val settingsRepo by inject<SettingsRepo>()
@@ -244,6 +251,14 @@ class SingleExecutionConfirmActivity : FragmentActivity(), KoinComponent {
         }
 
         val sheetColors = permissionSheetColors(transparentSheet)
+        val isTv = rememberIsTv()
+        val safeFocus = remember { FocusRequester() }
+        LaunchedEffect(isTv) {
+            if (isTv) {
+                delay(300)
+                runCatching { safeFocus.requestFocus() }
+            }
+        }
         val gray = sheetColors.muted
         val handleColor = sheetColors.handle
 
@@ -273,7 +288,18 @@ class SingleExecutionConfirmActivity : FragmentActivity(), KoinComponent {
             finishWithResult(false)
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .onPreviewKeyEvent { event ->
+                    if (event.type == KeyEventType.KeyDown &&
+                        (event.key == Key.Back || event.key == Key.Escape)
+                    ) {
+                        deny()
+                        true
+                    } else false
+                }
+        ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -433,15 +459,15 @@ class SingleExecutionConfirmActivity : FragmentActivity(), KoinComponent {
                     Spacer(modifier = Modifier.height(8.dp))
                 }
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = BOTTOM_BUTTON_MARGIN_DP.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    NeoButton(
-                        onClick = {
-                            if (!processing.compareAndSet(false, true)) return@NeoButton
+                PermissionButtons(
+                    vertical = isTv,
+                    sheetColors = sheetColors,
+                    safeFocus = safeFocus,
+                    agreeText = stringResource(R.string.single_exec_confirm),
+                    refuseText = stringResource(R.string.single_exec_deny),
+                    bottomMarginDp = BOTTOM_BUTTON_MARGIN_DP,
+                    onAgree = {
+                        if (processing.compareAndSet(false, true)) {
                             coroutineScope.launch {
                                 val allowed = when {
                                     !needVerify -> true
@@ -449,30 +475,19 @@ class SingleExecutionConfirmActivity : FragmentActivity(), KoinComponent {
                                     else -> awaitAuthentication()
                                 }
                                 Log.i(TAG, "confirm result=$allowed uid=$uid")
+                                if (allowed) {
+                                    SingleExecutionGrant.grant(
+                                        uid,
+                                        packageManager.getPackageInfoForUid(uid)?.signature
+                                    )
+                                }
                                 shouldShowDialog = false
                                 finishWithResult(allowed)
                             }
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        cornerRadius = 14.dp,
-                        containerColor = sheetColors.lightButton, contentColor = sheetColors.onLightButton
-                    ) {
-                        Text(text = stringResource(R.string.single_exec_confirm))
-                    }
-
-                    NeoButton(
-                        onClick = { deny() },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        cornerRadius = 14.dp,
-                        containerColor = sheetColors.deepButton, contentColor = sheetColors.onDeepButton
-                    ) {
-                        Text(text = stringResource(R.string.single_exec_deny))
-                    }
-                }
+                        }
+                    },
+                    onRefuse = { deny() }
+                )
             }
         }
         return true

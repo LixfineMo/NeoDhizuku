@@ -46,6 +46,7 @@ import com.neodhizuku.more.ui.page.settings.SettingsRoute
 import com.neodhizuku.more.ui.theme.exclude
 
 import org.koin.androidx.compose.koinViewModel
+import com.neodhizuku.more.ui.widget.tvFocusBorder
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -201,6 +202,7 @@ private fun SourceDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .tvFocusBorder()
                             .selectable(
                                 selected = source == current,
                                 onClick = { onPick(source) }

@@ -155,7 +155,6 @@ class WhitelistRepoImpl : WhitelistRepo, KoinComponent {
             val tmp = File(parent, "$FILE_NAME.tmp")
             tmp.writeText(array.toString())
             if (!tmp.renameTo(file)) {
-                // 某些文件系统跨目录 rename 会失败，退化为直接覆盖
                 file.writeText(array.toString())
                 tmp.delete()
             }

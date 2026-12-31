@@ -38,7 +38,6 @@ class App : Application(), KoinComponent {
         NeoLog.startFlushLoop()
         // 免删模式标记先落内存，供内部状态判断使用
         com.neodhizuku.more.data.common.util.DpDirectActivation.refreshTemporary(this)
-        // 上游 Dhizuku 的启动自愈：遗留的向导状态在后台线程写回，Shizuku 未就绪时静默跳过。
         Thread {
             runCatching {
                 kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) {
@@ -49,6 +48,14 @@ class App : Application(), KoinComponent {
         }.apply { isDaemon = true }.start()
         SystemBridge.init(this)
         DhizukuState.sync(this)
+        // 设备所有者会长期留在后台，界面退出后由它负责释放内存日志缓存。
+        com.neodhizuku.more.server.BackgroundLogCleaner.install(this)
+        runCatching {
+            val compact = get<SettingsRepo>().isExperimentalMemoryOptimize
+            com.neodhizuku.more.ui.theme.AppIconCache.setMemoryOptimize(compact)
+            NeoLog.setCompact(compact)
+            com.neodhizuku.more.server.AuditLogStore.setCompact(compact)
+        }
         if (BuildConfig.TEST_ONLY) {
             NeoLog.i(NeoLog.BOOT) {
                 "testOnly 包：覆盖安装请用 adb install -r -t <apk>，应用内点 APK 无法安装"

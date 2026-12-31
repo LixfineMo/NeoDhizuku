@@ -48,6 +48,7 @@ import com.neodhizuku.more.ui.component.NeoCard
 import com.neodhizuku.more.ui.theme.exclude
 
 import org.koin.androidx.compose.koinViewModel
+import com.neodhizuku.more.ui.widget.tvTextFieldNavigation
 
 /**
  * 全局模板管理，由共享服务页进入。内置模板只读，自定义模板可新建与删除；
@@ -85,7 +86,8 @@ fun TemplateManagePage(
                     value = newName,
                     onValueChange = { newName = it },
                     label = { Text(stringResource(R.string.app_detail_template_name)) },
-                    singleLine = true
+                    singleLine = true,
+                    modifier = Modifier.tvTextFieldNavigation()
                 )
             },
             confirmButton = {

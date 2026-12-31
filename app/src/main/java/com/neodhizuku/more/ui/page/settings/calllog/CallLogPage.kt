@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import com.neodhizuku.more.ui.theme.combine
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,6 +31,7 @@ import androidx.compose.material.icons.automirrored.twotone.Send
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.twotone.Delete
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -57,16 +59,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-
 
 import com.neodhizuku.more.R
 import com.neodhizuku.more.data.settings.model.room.entity.AuditEntity
+import com.neodhizuku.more.data.settings.model.room.entity.AuditIndex
 import com.neodhizuku.more.data.settings.model.room.entity.RuntimeLogEntity
 import com.neodhizuku.more.server.AuditLogStore
 
@@ -82,16 +84,15 @@ import java.util.Date
 import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import com.neodhizuku.more.ui.widget.tvFocusBorder
 
 /** 两个标签页 */
 private enum class LogTab { Audit, Runtime }
 
 /**
  * 调用记录页。
- * 两个 Tab：调用记录（第三方应用调用过哪些能力）、运行日志（服务端自身日志）。
- * 分组层级：
- * 最新的日期在最上面；长按卡片可复制该卡片的全部文本。
- * 未激活时也能查看运行日志。
+ * 只常驻轻量索引（时间与包名）；展开某一天时才异步读取那一天的完整记录，
+ * 读取期间在卡片顶部显示加载指示。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -140,8 +141,9 @@ fun CallLogPage(
                     if (detailPackage == null) {
                         NeoIconButton(onClick = {
                             scope.launch {
+                                val (audit, runtime) = viewModel.fullLogs()
                                 val uri = withContext(Dispatchers.IO) {
-                                    buildLogZip(context, state.audit, state.runtime)
+                                    buildLogZip(context, audit, runtime)
                                 }
                                 if (uri == null) {
                                     Toast.makeText(
@@ -191,18 +193,28 @@ fun CallLogPage(
 
             when {
                 detailPackage != null -> AuditDetail(
-                    entries = state.audit.filter { it.packageName == detailPackage },
+                    pkg = detailPackage!!,
+                    days = remember(state.auditIndex, detailPackage) {
+                        viewModel.auditDays(detailPackage!!)
+                    },
+                    state = state,
+                    viewModel = viewModel,
                     contentPadding = contentPadding,
                     loggingDisabled = state.appDailyLogLimit == 0
                 )
                 tab == LogTab.Audit -> AuditAppList(
-                    entries = state.audit,
+                    index = state.auditIndex,
                     contentPadding = contentPadding,
                     loggingDisabled = state.appDailyLogLimit == 0,
                     onOpenApp = { detailPackage = it }
                 )
                 // 运行日志不受「关闭调用记录日志」影响，但单日上限同样生效
-                else -> RuntimeList(state.runtime, contentPadding)
+                else -> RuntimeList(
+                    days = remember(state.runtimeTimestamps) { viewModel.runtimeDays() },
+                    state = state,
+                    viewModel = viewModel,
+                    contentPadding = contentPadding
+                )
             }
         }
     }
@@ -315,8 +327,7 @@ private fun ZipOutputStream.writeTextEntry(name: String, content: String) {
 
 /**
  * 两份全量日志打进一个 zip，返回可通过 FileProvider 分享的 Uri。
- * 包内固定两个文件：call_log.txt（调用记录）、runtime_log.txt（运行日志）。
- * 直接复用页面复制用的文本格式，导出的内容与长按复制一致。
+ * 全表只在用户点导出时读一次，读完即可回收，不常驻界面状态。
  */
 private fun buildLogZip(
     context: Context,
@@ -390,26 +401,27 @@ private fun auditText(list: List<AuditEntity>): String =
     list.joinToString("\n") { auditLine(it) }
 
 /**
- * 调用记录顶级页：每个授权应用一张卡片，点击进入该应用的日志详情二级页。
- * 卡片列表下方汇总「共查找到 X 条日志」。
+ * 调用记录顶级页：每个应用一张卡片，只依赖轻量索引，点击进入该应用的日志详情。
  */
 @Composable
 private fun AuditAppList(
-    entries: List<AuditEntity>,
+    index: List<AuditIndex>,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     loggingDisabled: Boolean = false,
     onOpenApp: (String) -> Unit
 ) {
     val disabledText = stringResource(R.string.call_log_disabled)
-    if (entries.isEmpty()) {
+    if (index.isEmpty()) {
         EmptyHint(if (loggingDisabled) disabledText else stringResource(R.string.call_log_empty))
         return
     }
     val context = LocalContext.current
-    // entries 已按时间倒序，groupBy 是 LinkedHashMap，首次出现顺序即最近调用顺序
-    val apps = remember(entries) {
-        LinkedHashMap<String, MutableList<AuditEntity>>().also { map ->
-            entries.forEach { map.getOrPut(it.packageName) { mutableListOf() }.add(it) }
+    // 索引已按时间倒序，LinkedHashMap 保留首次出现顺序即最近调用顺序
+    val apps = remember(index) {
+        LinkedHashMap<String, MutableList<Long>>().also { map ->
+            index.forEach { item ->
+                map.getOrPut(item.packageName) { mutableListOf() }.add(item.timestamp)
+            }
         }.toList()
     }
 
@@ -421,7 +433,7 @@ private fun AuditAppList(
         if (loggingDisabled) {
             item(key = "logging_disabled") { DisabledHint(disabledText) }
         }
-        apps.forEach { (pkg, list) ->
+        apps.forEach { (pkg, stamps) ->
             item(key = "app_$pkg") {
                 NeoCard(
                     modifier = Modifier.fillMaxWidth(),
@@ -449,12 +461,12 @@ private fun AuditAppList(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    text = stringResource(R.string.call_log_times, list.size),
+                                    text = stringResource(R.string.call_log_times, stamps.size),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = formatClock(list.first().timestamp),
+                                    text = formatClock(stamps.first()),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -467,34 +479,33 @@ private fun AuditAppList(
         }
         item(key = "total") {
             Text(
-                text = stringResource(R.string.call_log_total, entries.size),
+                text = stringResource(R.string.call_log_total, index.size),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 8.dp),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                textAlign = TextAlign.Center
             )
         }
     }
 }
 
-/** 某个应用的日志详情：按自然日分组，天内是折叠后的调用条目。 */
+/** 某个应用的日志详情：按自然日分组，展开某天才读该天的完整记录。 */
 @Composable
 private fun AuditDetail(
-    entries: List<AuditEntity>,
+    pkg: String,
+    days: List<DayMeta>,
+    state: CallLogState,
+    viewModel: CallLogViewModel,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     loggingDisabled: Boolean = false
 ) {
-    if (entries.isEmpty()) {
+    if (days.isEmpty()) {
         EmptyHint(stringResource(R.string.call_log_empty))
         return
     }
     val disabledText = stringResource(R.string.call_log_disabled)
-    val folded = remember(entries) { foldAudit(entries) }
-    val grouped = remember(folded) {
-        groupByDayThenBy(folded, { it.entity.timestamp }) { it.entity.uid.toLong() }
-    }
     val today = dayStart(System.currentTimeMillis())
 
     LazyColumn(
@@ -505,19 +516,23 @@ private fun AuditDetail(
         if (loggingDisabled) {
             item(key = "logging_disabled") { DisabledHint(disabledText) }
         }
-        grouped.forEach { dayGroup ->
-            val dayStartMs = dayGroup.day
-            val dayCount = dayGroup.subGroups.sumOf { sub -> sub.items.sumOf { it.count } }
-            item(key = "dday_$dayStartMs") {
+        days.forEach { meta ->
+            val key = viewModel.auditDayKey(pkg, meta.day)
+            val loading = state.loadingDays.contains(key)
+            val entries = state.loadedAuditDays[key].orEmpty()
+            item(key = "dday_${meta.day}") {
+                val folded = remember(entries) { foldAudit(entries) }
                 DayCard(
-                    label = dayLabel(dayStartMs),
-                    count = dayCount,
-                    defaultExpanded = dayStartMs == today,
-                    copyText = auditText(entries.filter { dayStart(it.timestamp) == dayStartMs })
+                    label = dayLabel(meta.day),
+                    count = meta.count,
+                    defaultExpanded = meta.day == today,
+                    loading = loading,
+                    onExpand = { viewModel.loadAuditDay(pkg, meta.day) },
+                    copyText = auditText(entries)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        dayGroup.subGroups.flatMap { it.items }.forEachIndexed { index, item ->
-                            if (index > 0) {
+                        folded.forEachIndexed { i, item ->
+                            if (i > 0) {
                                 HorizontalDivider(
                                     modifier = Modifier.padding(vertical = 8.dp),
                                     color = MaterialTheme.colorScheme.outlineVariant
@@ -596,8 +611,7 @@ private fun runtimeText(list: List<RuntimeLogEntity>): String =
 /**
  * 去重后的一行运行日志。
  * 同一秒内完全相同的日志（同级别、同分类、同内容）只保留一条，
- * 全部展开既没法看也把真正有用的信息淹没了。
- */
+  */
 private data class RuntimeLineItem(
     val entity: RuntimeLogEntity,
     val count: Int
@@ -621,16 +635,14 @@ private fun dedupe(list: List<RuntimeLogEntity>): List<RuntimeLineItem> {
 
 @Composable
 private fun RuntimeList(
-    entries: List<RuntimeLogEntity>,
+    days: List<DayMeta>,
+    state: CallLogState,
+    viewModel: CallLogViewModel,
     contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
-    if (entries.isEmpty()) {
+    if (days.isEmpty()) {
         EmptyHint(stringResource(R.string.call_log_empty_runtime))
         return
-    }
-
-    val grouped = remember(entries) {
-        groupByDayThenBy(entries, { it.timestamp }) { secondStart(it.timestamp) }
     }
     val today = dayStart(System.currentTimeMillis())
 
@@ -639,27 +651,35 @@ private fun RuntimeList(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        grouped.forEach { dayGroup ->
-            val dayStartMs = dayGroup.day
-            val dayCount = dayGroup.subGroups.sumOf { it.items.size }
-            item(key = "rday_$dayStartMs") {
+        days.forEach { meta ->
+            val key = viewModel.runtimeDayKey(meta.day)
+            val loading = state.loadingDays.contains(key)
+            val rows = state.loadedRuntimeDays[meta.day].orEmpty()
+            item(key = "rday_${meta.day}") {
+                val grouped = remember(rows) {
+                    groupByDayThenBy(rows, { it.timestamp }) { secondStart(it.timestamp) }
+                }
                 DayCard(
-                    label = dayLabel(dayStartMs),
-                    count = dayCount,
-                    defaultExpanded = dayStartMs == today,
-                    copyText = runtimeText(dayGroup.subGroups.flatMap { it.items })
+                    label = dayLabel(meta.day),
+                    count = meta.count,
+                    defaultExpanded = meta.day == today,
+                    loading = loading,
+                    onExpand = { viewModel.loadRuntimeDay(meta.day) },
+                    copyText = runtimeText(rows)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        dayGroup.subGroups.forEach { secondGroup ->
-                            val list = secondGroup.items
-                            SecondCard(
-                                label = formatClock(secondGroup.key),
-                                count = list.size,
-                                copyText = runtimeText(list)
-                            ) {
-                                Column {
-                                    dedupe(list).forEach { item ->
-                                        RuntimeRow(item.entity, item.count)
+                        grouped.forEach { dayGroup ->
+                            dayGroup.subGroups.forEach { secondGroup ->
+                                val list = secondGroup.items
+                                SecondCard(
+                                    label = formatClock(secondGroup.key),
+                                    count = list.size,
+                                    copyText = runtimeText(list)
+                                ) {
+                                    Column {
+                                        dedupe(list).forEach { item ->
+                                            RuntimeRow(item.entity, item.count)
+                                        }
                                     }
                                 }
                             }
@@ -716,26 +736,34 @@ private fun RuntimeRow(entity: RuntimeLogEntity, count: Int = 1) {
 
 /**
  * 可展开、可长按复制的分组卡片。
- * 点击切换展开；长按把 `copyText` 整段复制到剪贴板。
- * 用系统 ClipboardManager 而非 Compose 剪贴板，避免版本差异。
+ * 展开瞬间回调 [onExpand] 触发按需读取；[loading] 时在标题与内容处都显示转圈。
  */
 @Composable
 private fun ExpandableCard(
     modifier: Modifier = Modifier,
     defaultExpanded: Boolean = false,
     copyText: String,
+    loading: Boolean = false,
+    onExpand: (() -> Unit)? = null,
     header: @Composable (expanded: Boolean) -> Unit,
     content: @Composable () -> Unit
 ) {
     var expanded by remember { mutableStateOf(defaultExpanded) }
     val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        if (expanded) onExpand?.invoke()
+    }
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .tvFocusBorder(RoundedCornerShape(12.dp))
             .combinedClickable(
-                onClick = { expanded = !expanded },
+                onClick = {
+                    expanded = !expanded
+                    if (expanded) onExpand?.invoke()
+                },
                 onLongClick = { copyText(context, copyText) }
             )
             .padding(12.dp)
@@ -743,7 +771,21 @@ private fun ExpandableCard(
         header(expanded)
         if (expanded) {
             Column(modifier = Modifier.padding(top = 8.dp)) {
-                content()
+                if (loading) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 12.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(24.dp),
+                            strokeWidth = 2.dp
+                        )
+                    }
+                } else {
+                    content()
+                }
             }
         }
     }
@@ -754,23 +796,38 @@ private fun DayCard(
     label: String,
     count: Int,
     defaultExpanded: Boolean,
+    loading: Boolean,
+    onExpand: () -> Unit,
     copyText: String,
     content: @Composable () -> Unit
 ) {
     ExpandableCard(
         defaultExpanded = defaultExpanded,
         copyText = copyText,
+        loading = loading,
+        onExpand = onExpand,
         header = { expanded ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Medium
+                    )
+                    if (loading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp
+                        )
+                    }
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = count.toString(),
@@ -782,67 +839,6 @@ private fun DayCard(
                         else Icons.Filled.KeyboardArrowDown,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        },
-        content = content
-    )
-}
-
-@Composable
-private fun AppCard(
-    title: String,
-    subtitle: String,
-    count: Int,
-    latest: String,
-    copyText: String,
-    content: @Composable () -> Unit
-) {
-    ExpandableCard(
-        defaultExpanded = false,
-        copyText = copyText,
-        header = { expanded ->
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = stringResource(R.string.call_log_times, count),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Icon(
-                            imageVector = if (expanded) Icons.Filled.KeyboardArrowUp
-                            else Icons.Filled.KeyboardArrowDown,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Text(
-                        text = latest,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

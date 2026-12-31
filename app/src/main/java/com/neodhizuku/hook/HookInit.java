@@ -33,7 +33,7 @@ public class HookInit implements IXposedHookLoadPackage {
         if (!lpparam.isFirstApplication) return;
         // 排除自身与真 DO，防递归 / 防把管理器自己也代理掉
         if (pkg == null || pkg.equals("com.android.systemui")
-                || pkg.equals("com.neodhizuku.more")
+                || pkg.equals(com.neodhizuku.more.BuildConfig.APPLICATION_ID)
                 || pkg.equals("com.neodhizuku.hook")) return;
         try {
             XposedHelpers.findAndHookMethod(Application.class, "attach", Context.class,

@@ -103,6 +103,14 @@ import kotlinx.coroutines.launch
 
 // 容器页本身也叫 SettingsPage，与子页同名；用别名避免解析歧义
 import com.neodhizuku.more.ui.page.settings.settings.SettingsPage as SettingsScreen
+import androidx.compose.material3.Text
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.neodhizuku.more.R
+import com.neodhizuku.more.ui.component.NeoAlertDialog
+import com.neodhizuku.more.ui.component.NeoTextButton
+import com.neodhizuku.more.ui.widget.rememberIsTv
+import androidx.compose.ui.res.stringResource
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -113,6 +121,15 @@ fun SettingsPage(windowInsets: WindowInsets) {
 
     val themeSettings by remember(context) { ThemeConfig.getThemeFlow(context) }
         .collectAsState(initial = ThemeSettings())
+    val isTv = rememberIsTv()
+    var showTvAssistPrompt by remember { mutableStateOf(false) }
+    LaunchedEffect(isTv, themeSettings.tvAssist) {
+        if (isTv && !themeSettings.tvAssist &&
+            !ThemeConfig.isTvAssistPromptShown(context)
+        ) {
+            showTvAssistPrompt = true
+        }
+    }
     val floatingBarEnabled = NeoDhizuku.on(NeoDhizuku.UseFloatingNavBar)
     val useNavBar = floatingBarEnabled && themeSettings.floatingNavBar
     // 设备管理员也算已激活，底栏与管理入口同样可用
@@ -161,6 +178,36 @@ fun SettingsPage(windowInsets: WindowInsets) {
         NeoLog.d(NeoLog.NAV) { "route -> $currentRoute, showNavBar=$showNavBar" }
     }
 
+    if (showTvAssistPrompt) {
+        NeoAlertDialog(
+            onDismissRequest = {
+                ThemeConfig.setTvAssistPromptShown(context)
+                showTvAssistPrompt = false
+            },
+            title = { Text(stringResource(R.string.tv_assist_prompt_title)) },
+            text = { Text(stringResource(R.string.tv_assist_prompt_desc)) },
+            confirmButton = {
+                NeoTextButton(
+                    onClick = {
+                        ThemeConfig.setTvAssistPromptShown(context)
+                        ThemeConfig.setTvAssist(context, true)
+                        showTvAssistPrompt = false
+                    },
+                    text = stringResource(R.string.confirm)
+                )
+            },
+            dismissButton = {
+                NeoTextButton(
+                    onClick = {
+                        ThemeConfig.setTvAssistPromptShown(context)
+                        showTvAssistPrompt = false
+                    },
+                    text = stringResource(R.string.cancel)
+                )
+            }
+        )
+    }
+
     // 直接监听 NavController 的实际跳转结果：
     // 若日志里只有 navigate 而没有 destination changed，说明导航被吞掉了
     DisposableEffect(navController) {
@@ -171,10 +218,6 @@ fun SettingsPage(windowInsets: WindowInsets) {
         onDispose { navController.removeOnDestinationChangedListener(listener) }
     }
 
-    // 底栏四页之间走 Pager 翻页，其余路由照旧用 NavController。
-    // 用受控 tween 做整段滑动：默认弹簧跨多页会拖很久，而早先直接
-    // scrollToPage 瞬时对齐又完全丢了「页面滑动」的观感。tween 的固定时长
-    // 与跨了几页无关，配合 beyondViewportPageCount 不会叠出中间重页面。
     val settleJobBox = remember { arrayOfNulls<Job>(1) }
     val settleTab: (Int) -> Unit = { index ->
         settleJobBox[0]?.cancel()
@@ -215,11 +258,6 @@ fun SettingsPage(windowInsets: WindowInsets) {
         }
     }
 
-    // 底栏再按同一个 backdrop 取背景做折射 / 模糊。
-    // lambda 是绘制作用域、不是组合作用域，里面读不到 MaterialTheme，
-    // 所以兜底底色要在外面先取好。
-    // 采样源要铺不透明底：主题层把 surface 做成半透明了，直接用会把透明区一起采进去。
-    // 兜底一律用中性黑，浅色主题下不会把卡片 / 底栏洗成一片白。
     val backdropBase = Color.Black
     // 宽屏不渲染底栏，也就没有折射的消费者；保留 backdrop 只会让侧栏把自己
     // 录进采样源，每帧多一层绘制。关掉它是宽屏流畅度的一半。
@@ -232,10 +270,6 @@ fun SettingsPage(windowInsets: WindowInsets) {
         null
     }
 
-    // 卡片玻璃：只把「背景图层」登记成采样源，避免把卡片自己的文字也录进 backdrop。
-    // Android 13 以下 miuix 的 RuntimeShader 不可用，退回接近实色的卡片兜底。
-    // 先铺一层不透明底色再记录背景图：模糊在圆角外沿取样时不会采到透明区，
-    // 否则卡片四周会出现一圈发黑的边，中间又显得格外白。
     val cardBackdrop = rememberLayerBackdrop {
         drawRect(backdropBase)
         drawContent()
@@ -267,6 +301,7 @@ fun SettingsPage(windowInsets: WindowInsets) {
                             selectedIndex = { pagerState.currentPage },
                             onNavigate = onSelectTab,
                             backdrop = glassBackdrop,
+                            tvAssist = themeSettings.tvAssist,
                         )
                     } else {
                         FloatingNavBar(
@@ -279,6 +314,7 @@ fun SettingsPage(windowInsets: WindowInsets) {
                             },
                             onNavigate = onSelectTab,
                             onSettleTab = settleTab,
+                            tvAssist = themeSettings.tvAssist,
                             liquidGlass = themeSettings.useLiquidGlass &&
                                 themeSettings.floatingNavBar && uiEngine == UiEngine.MIUIX
                         )
@@ -328,8 +364,6 @@ fun SettingsPage(windowInsets: WindowInsets) {
                 modifier = Modifier
                     .fillMaxSize()
                     .then(if (showNavBar) Modifier else Modifier.padding(bottom = bottomSpace)),
-                // 四段都显式给出：缺一段 navigation-compose 会退回默认瞬切，
-                // 进出场与返回观感不一致。
                 enterTransition = { motion.enter() },
                 exitTransition = { motion.exit() },
                 popEnterTransition = { motion.popEnter() },
@@ -346,6 +380,9 @@ fun SettingsPage(windowInsets: WindowInsets) {
                                 end = if (isLtr) 0.dp else RailTotalWidth
                             ) else Modifier
                         ),
+                    // 宽屏走侧栏导航，鼠标拖拽 / 触控板横向滚动不该顺手翻页；
+                    // 程序化的 animateScrollToPage 不受此开关影响，侧栏点击照常切页
+                    userScrollEnabled = !expanded,
                     // 相邻页保持已组合状态：翻页时不用现做一次整页组合，
                     // 否则每次切页都要在滚动的第一帧里把新页拼出来，必然掉帧
                     beyondViewportPageCount = 1

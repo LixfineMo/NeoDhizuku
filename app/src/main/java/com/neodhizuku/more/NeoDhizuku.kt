@@ -184,12 +184,6 @@ object NeoDhizuku {
      */
     const val HardenWipeGuard: Boolean = true
 
-    /**
-     * 调试日志总开关。
-     * 建议排查问题时打开：
-     *   adb logcat -s NeoDhizuku:V
-     * 发布版本可置为 false。
-     */
     const val DebugLog: Boolean = true
 
     @JvmStatic

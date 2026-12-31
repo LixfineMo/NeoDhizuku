@@ -37,10 +37,13 @@ import androidx.navigation.NavController
 
 import com.neodhizuku.more.R
 import com.neodhizuku.more.server.DpmPolicyCatalog
+import com.neodhizuku.more.ui.component.TransactionRuleSection
+import com.neodhizuku.more.ui.component.transactionCodeLine
 import com.neodhizuku.more.ui.component.NeoCard
 import com.neodhizuku.more.ui.theme.exclude
 
 import org.koin.androidx.compose.koinViewModel
+import com.neodhizuku.more.ui.widget.tvTextFieldNavigation
 
 /**
  * 自定义 APP 配置模板编辑：名称、三项总开关与逐项接口规则。
@@ -114,7 +117,7 @@ fun TemplateEditPage(
             }
 
             item("template_switches") {
-                NeoCard(modifier = Modifier.fillMaxWidth()) {
+                NeoCard(modifier = Modifier.fillMaxWidth().tvTextFieldNavigation()) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -172,12 +175,20 @@ fun TemplateEditPage(
                             }
                             RuleRow(
                                 title = DpmPolicyCatalog.label(context, def.id),
+                                codeLine = transactionCodeLine(def.id),
                                 checked = state.rules[def.id] ?: def.defaultAllowed,
                                 onChange = { viewModel.setRule(def.id, it) }
                             )
                         }
                     }
                 }
+            }
+
+            item("txn_rules") {
+                TransactionRuleSection(
+                    rules = state.rules,
+                    onSet = { id, allowed -> viewModel.setRule(id, allowed) }
+                )
             }
         }
     }
@@ -208,6 +219,7 @@ private fun SwitchRow(
 @Composable
 private fun RuleRow(
     title: String,
+    codeLine: String?,
     checked: Boolean,
     onChange: (Boolean) -> Unit
 ) {
@@ -218,11 +230,16 @@ private fun RuleRow(
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            title,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyMedium
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyMedium)
+            if (codeLine != null) {
+                Text(
+                    codeLine,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
         Checkbox(checked = checked, onCheckedChange = onChange)
     }
 }

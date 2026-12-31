@@ -3,16 +3,6 @@ package com.neodhizuku.more.server
 import android.content.Context
 import com.neodhizuku.more.R
 
-/**
- * 系统接口名称的编译期资源映射。
- * 原先 [DpmPolicyCatalog] 用 `resources.getIdentifier("dpm_$id", ...)`
- * 动态查名，而 release 构建开启了 `isShrinkResources = true`：
- * 这 179 个字符串没有任何静态引用，会被资源压缩器当成"未使用"全部删掉，
- * 界面回退显示 `lockNow` / `dpm_group_lock` 这类原始键。
- * R.string 直引保证编译期可达，压缩器会保留，
- * 并配合 `res/raw/keep.xml` 双保险。分组 key 本身就是 `dpm_group_*`，
- * 绝不能再拼一次 `dpm_` 前缀。
- */
 object DpmPolicyStrings {
 
     fun nameRes(id: String): Int? = when (id) {
@@ -102,6 +92,106 @@ object DpmPolicyStrings {
         "isAdminActive" -> R.string.dpm_isAdminActive
         "getActiveAdmins" -> R.string.dpm_getActiveAdmins
         "setDeviceOwnerLockScreenInfo" -> R.string.dpm_setDeviceOwnerLockScreenInfo
+        "resetPasswordWithToken" -> R.string.dpm_resetPasswordWithToken
+        "setResetPasswordToken" -> R.string.dpm_setResetPasswordToken
+        "clearResetPasswordToken" -> R.string.dpm_clearResetPasswordToken
+        "isResetPasswordTokenActive" -> R.string.dpm_isResetPasswordTokenActive
+        "getPasswordExpirationTimeout" -> R.string.dpm_getPasswordExpirationTimeout
+        "getPasswordHistoryLength" -> R.string.dpm_getPasswordHistoryLength
+        "setPasswordHistoryLength" -> R.string.dpm_setPasswordHistoryLength
+        "getRequiredStrongAuthTimeout" -> R.string.dpm_getRequiredStrongAuthTimeout
+        "setKeyguardDisabled" -> R.string.dpm_setKeyguardDisabled
+        "isUsingUnifiedPassword" -> R.string.dpm_isUsingUnifiedPassword
+        "setPackagesSuspended" -> R.string.dpm_setPackagesSuspended
+        "isPackageSuspended" -> R.string.dpm_isPackageSuspended
+        "setMeteredDataDisabledPackages" -> R.string.dpm_setMeteredDataDisabledPackages
+        "getMeteredDataDisabledPackages" -> R.string.dpm_getMeteredDataDisabledPackages
+        "setUserControlDisabledPackages" -> R.string.dpm_setUserControlDisabledPackages
+        "getUserControlDisabledPackages" -> R.string.dpm_getUserControlDisabledPackages
+        "addCrossProfileIntentFilter" -> R.string.dpm_addCrossProfileIntentFilter
+        "clearCrossProfileIntentFilters" -> R.string.dpm_clearCrossProfileIntentFilters
+        "addCrossProfileWidgetProvider" -> R.string.dpm_addCrossProfileWidgetProvider
+        "removeCrossProfileWidgetProvider" -> R.string.dpm_removeCrossProfileWidgetProvider
+        "getCrossProfileWidgetProviders" -> R.string.dpm_getCrossProfileWidgetProviders
+        "setCrossProfilePackages" -> R.string.dpm_setCrossProfilePackages
+        "getCrossProfilePackages" -> R.string.dpm_getCrossProfilePackages
+        "setPersonalAppsSuspended" -> R.string.dpm_setPersonalAppsSuspended
+        "getPersonalAppsSuspendedReasons" -> R.string.dpm_getPersonalAppsSuspendedReasons
+        "setDefaultDialerApplication" -> R.string.dpm_setDefaultDialerApplication
+        "setDelegatedScopes" -> R.string.dpm_setDelegatedScopes
+        "getDelegatePackages" -> R.string.dpm_getDelegatePackages
+        "setUserIcon" -> R.string.dpm_setUserIcon
+        "setPermittedAccessibilityServices" -> R.string.dpm_setPermittedAccessibilityServices
+        "getPermittedAccessibilityServices" -> R.string.dpm_getPermittedAccessibilityServices
+        "setLockTaskFeatures" -> R.string.dpm_setLockTaskFeatures
+        "getLockTaskFeatures" -> R.string.dpm_getLockTaskFeatures
+        "setLockTaskPackages" -> R.string.dpm_setLockTaskPackages
+        "getLockTaskPackages" -> R.string.dpm_getLockTaskPackages
+        "isLockTaskPermitted" -> R.string.dpm_isLockTaskPermitted
+        "isNetworkLoggingEnabled" -> R.string.dpm_isNetworkLoggingEnabled
+        "setSecurityLoggingEnabled" -> R.string.dpm_setSecurityLoggingEnabled
+        "isSecurityLoggingEnabled" -> R.string.dpm_isSecurityLoggingEnabled
+        "setAutoTimeEnabled" -> R.string.dpm_setAutoTimeEnabled
+        "getAutoTimeEnabled" -> R.string.dpm_getAutoTimeEnabled
+        "setAutoTimeZoneEnabled" -> R.string.dpm_setAutoTimeZoneEnabled
+        "getAutoTimeZoneEnabled" -> R.string.dpm_getAutoTimeZoneEnabled
+        "setMasterVolumeMuted" -> R.string.dpm_setMasterVolumeMuted
+        "isMasterVolumeMuted" -> R.string.dpm_isMasterVolumeMuted
+        "setBluetoothContactSharingDisabled" -> R.string.dpm_setBluetoothContactSharingDisabled
+        "getBluetoothContactSharingDisabled" -> R.string.dpm_getBluetoothContactSharingDisabled
+        "setCommonCriteriaModeEnabled" -> R.string.dpm_setCommonCriteriaModeEnabled
+        "isCommonCriteriaModeEnabled" -> R.string.dpm_isCommonCriteriaModeEnabled
+        "setContentProtectionPolicy" -> R.string.dpm_setContentProtectionPolicy
+        "getContentProtectionPolicy" -> R.string.dpm_getContentProtectionPolicy
+        "canUsbDataSignalingBeDisabled" -> R.string.dpm_canUsbDataSignalingBeDisabled
+        "uninstallAllUserCaCerts" -> R.string.dpm_uninstallAllUserCaCerts
+        "setFactoryResetProtectionPolicy" -> R.string.dpm_setFactoryResetProtectionPolicy
+        "getFactoryResetProtectionPolicy" -> R.string.dpm_getFactoryResetProtectionPolicy
+        "setAffiliationIds" -> R.string.dpm_setAffiliationIds
+        "getAffiliationIds" -> R.string.dpm_getAffiliationIds
+        "setManagedProfileMaximumTimeOff" -> R.string.dpm_setManagedProfileMaximumTimeOff
+        "getManagedProfileMaximumTimeOff" -> R.string.dpm_getManagedProfileMaximumTimeOff
+        "setEndUserSessionMessage" -> R.string.dpm_setEndUserSessionMessage
+        "getEndUserSessionMessage" -> R.string.dpm_getEndUserSessionMessage
+        "setStartUserSessionMessage" -> R.string.dpm_setStartUserSessionMessage
+        "getStartUserSessionMessage" -> R.string.dpm_getStartUserSessionMessage
+        "setLongSupportMessage" -> R.string.dpm_setLongSupportMessage
+        "getLongSupportMessage" -> R.string.dpm_getLongSupportMessage
+        "setShortSupportMessage" -> R.string.dpm_setShortSupportMessage
+        "getShortSupportMessage" -> R.string.dpm_getShortSupportMessage
+        "setOrganizationId" -> R.string.dpm_setOrganizationId
+        "setTime" -> R.string.dpm_setTime
+        "setTimeZone" -> R.string.dpm_setTimeZone
+        "setGlobalPrivateDns" -> R.string.dpm_setGlobalPrivateDns
+        "getGlobalPrivateDnsMode" -> R.string.dpm_getGlobalPrivateDnsMode
+        "getGlobalPrivateDnsHost" -> R.string.dpm_getGlobalPrivateDnsHost
+        "setRecommendedGlobalProxy" -> R.string.dpm_setRecommendedGlobalProxy
+        "setAlwaysOnVpnPackage" -> R.string.dpm_setAlwaysOnVpnPackage
+        "getAlwaysOnVpnPackage" -> R.string.dpm_getAlwaysOnVpnPackage
+        "isAlwaysOnVpnLockdownEnabled" -> R.string.dpm_isAlwaysOnVpnLockdownEnabled
+        "setConfiguredNetworksLockdownState" -> R.string.dpm_setConfiguredNetworksLockdownState
+        "hasLockdownAdminConfiguredNetworks" -> R.string.dpm_hasLockdownAdminConfiguredNetworks
+        "setOverrideApnsEnabled" -> R.string.dpm_setOverrideApnsEnabled
+        "isOverrideApnEnabled" -> R.string.dpm_isOverrideApnEnabled
+        "addOverrideApn" -> R.string.dpm_addOverrideApn
+        "removeOverrideApn" -> R.string.dpm_removeOverrideApn
+        "updateOverrideApn" -> R.string.dpm_updateOverrideApn
+        "getOverrideApns" -> R.string.dpm_getOverrideApns
+        "startUserInBackground" -> R.string.dpm_startUserInBackground
+        "stopUser" -> R.string.dpm_stopUser
+        "logoutUser" -> R.string.dpm_logoutUser
+        "setLogoutEnabled" -> R.string.dpm_setLogoutEnabled
+        "isEphemeralUser" -> R.string.dpm_isEphemeralUser
+        "isManagedProfile" -> R.string.dpm_isManagedProfile
+        "getSecondaryUsers" -> R.string.dpm_getSecondaryUsers
+        "wipeDevice" -> R.string.dpm_wipeDevice
+        "requestBugreport" -> R.string.dpm_requestBugreport
+        "forceUpdateUserSetupComplete" -> R.string.dpm_forceUpdateUserSetupComplete
+        "getPendingSystemUpdate" -> R.string.dpm_getPendingSystemUpdate
+        "getWifiMacAddress" -> R.string.dpm_getWifiMacAddress
+        "getOrganizationName" -> R.string.dpm_getOrganizationName
+        "isBackupServiceEnabled" -> R.string.dpm_isBackupServiceEnabled
+        "setBackupServiceEnabled" -> R.string.dpm_setBackupServiceEnabled
         else -> null
     }
 
@@ -192,6 +282,106 @@ object DpmPolicyStrings {
         "isAdminActive" -> R.string.dpm_isAdminActive_d
         "getActiveAdmins" -> R.string.dpm_getActiveAdmins_d
         "setDeviceOwnerLockScreenInfo" -> R.string.dpm_setDeviceOwnerLockScreenInfo_d
+        "resetPasswordWithToken" -> R.string.dpm_resetPasswordWithToken_d
+        "setResetPasswordToken" -> R.string.dpm_setResetPasswordToken_d
+        "clearResetPasswordToken" -> R.string.dpm_clearResetPasswordToken_d
+        "isResetPasswordTokenActive" -> R.string.dpm_isResetPasswordTokenActive_d
+        "getPasswordExpirationTimeout" -> R.string.dpm_getPasswordExpirationTimeout_d
+        "getPasswordHistoryLength" -> R.string.dpm_getPasswordHistoryLength_d
+        "setPasswordHistoryLength" -> R.string.dpm_setPasswordHistoryLength_d
+        "getRequiredStrongAuthTimeout" -> R.string.dpm_getRequiredStrongAuthTimeout_d
+        "setKeyguardDisabled" -> R.string.dpm_setKeyguardDisabled_d
+        "isUsingUnifiedPassword" -> R.string.dpm_isUsingUnifiedPassword_d
+        "setPackagesSuspended" -> R.string.dpm_setPackagesSuspended_d
+        "isPackageSuspended" -> R.string.dpm_isPackageSuspended_d
+        "setMeteredDataDisabledPackages" -> R.string.dpm_setMeteredDataDisabledPackages_d
+        "getMeteredDataDisabledPackages" -> R.string.dpm_getMeteredDataDisabledPackages_d
+        "setUserControlDisabledPackages" -> R.string.dpm_setUserControlDisabledPackages_d
+        "getUserControlDisabledPackages" -> R.string.dpm_getUserControlDisabledPackages_d
+        "addCrossProfileIntentFilter" -> R.string.dpm_addCrossProfileIntentFilter_d
+        "clearCrossProfileIntentFilters" -> R.string.dpm_clearCrossProfileIntentFilters_d
+        "addCrossProfileWidgetProvider" -> R.string.dpm_addCrossProfileWidgetProvider_d
+        "removeCrossProfileWidgetProvider" -> R.string.dpm_removeCrossProfileWidgetProvider_d
+        "getCrossProfileWidgetProviders" -> R.string.dpm_getCrossProfileWidgetProviders_d
+        "setCrossProfilePackages" -> R.string.dpm_setCrossProfilePackages_d
+        "getCrossProfilePackages" -> R.string.dpm_getCrossProfilePackages_d
+        "setPersonalAppsSuspended" -> R.string.dpm_setPersonalAppsSuspended_d
+        "getPersonalAppsSuspendedReasons" -> R.string.dpm_getPersonalAppsSuspendedReasons_d
+        "setDefaultDialerApplication" -> R.string.dpm_setDefaultDialerApplication_d
+        "setDelegatedScopes" -> R.string.dpm_setDelegatedScopes_d
+        "getDelegatePackages" -> R.string.dpm_getDelegatePackages_d
+        "setUserIcon" -> R.string.dpm_setUserIcon_d
+        "setPermittedAccessibilityServices" -> R.string.dpm_setPermittedAccessibilityServices_d
+        "getPermittedAccessibilityServices" -> R.string.dpm_getPermittedAccessibilityServices_d
+        "setLockTaskFeatures" -> R.string.dpm_setLockTaskFeatures_d
+        "getLockTaskFeatures" -> R.string.dpm_getLockTaskFeatures_d
+        "setLockTaskPackages" -> R.string.dpm_setLockTaskPackages_d
+        "getLockTaskPackages" -> R.string.dpm_getLockTaskPackages_d
+        "isLockTaskPermitted" -> R.string.dpm_isLockTaskPermitted_d
+        "isNetworkLoggingEnabled" -> R.string.dpm_isNetworkLoggingEnabled_d
+        "setSecurityLoggingEnabled" -> R.string.dpm_setSecurityLoggingEnabled_d
+        "isSecurityLoggingEnabled" -> R.string.dpm_isSecurityLoggingEnabled_d
+        "setAutoTimeEnabled" -> R.string.dpm_setAutoTimeEnabled_d
+        "getAutoTimeEnabled" -> R.string.dpm_getAutoTimeEnabled_d
+        "setAutoTimeZoneEnabled" -> R.string.dpm_setAutoTimeZoneEnabled_d
+        "getAutoTimeZoneEnabled" -> R.string.dpm_getAutoTimeZoneEnabled_d
+        "setMasterVolumeMuted" -> R.string.dpm_setMasterVolumeMuted_d
+        "isMasterVolumeMuted" -> R.string.dpm_isMasterVolumeMuted_d
+        "setBluetoothContactSharingDisabled" -> R.string.dpm_setBluetoothContactSharingDisabled_d
+        "getBluetoothContactSharingDisabled" -> R.string.dpm_getBluetoothContactSharingDisabled_d
+        "setCommonCriteriaModeEnabled" -> R.string.dpm_setCommonCriteriaModeEnabled_d
+        "isCommonCriteriaModeEnabled" -> R.string.dpm_isCommonCriteriaModeEnabled_d
+        "setContentProtectionPolicy" -> R.string.dpm_setContentProtectionPolicy_d
+        "getContentProtectionPolicy" -> R.string.dpm_getContentProtectionPolicy_d
+        "canUsbDataSignalingBeDisabled" -> R.string.dpm_canUsbDataSignalingBeDisabled_d
+        "uninstallAllUserCaCerts" -> R.string.dpm_uninstallAllUserCaCerts_d
+        "setFactoryResetProtectionPolicy" -> R.string.dpm_setFactoryResetProtectionPolicy_d
+        "getFactoryResetProtectionPolicy" -> R.string.dpm_getFactoryResetProtectionPolicy_d
+        "setAffiliationIds" -> R.string.dpm_setAffiliationIds_d
+        "getAffiliationIds" -> R.string.dpm_getAffiliationIds_d
+        "setManagedProfileMaximumTimeOff" -> R.string.dpm_setManagedProfileMaximumTimeOff_d
+        "getManagedProfileMaximumTimeOff" -> R.string.dpm_getManagedProfileMaximumTimeOff_d
+        "setEndUserSessionMessage" -> R.string.dpm_setEndUserSessionMessage_d
+        "getEndUserSessionMessage" -> R.string.dpm_getEndUserSessionMessage_d
+        "setStartUserSessionMessage" -> R.string.dpm_setStartUserSessionMessage_d
+        "getStartUserSessionMessage" -> R.string.dpm_getStartUserSessionMessage_d
+        "setLongSupportMessage" -> R.string.dpm_setLongSupportMessage_d
+        "getLongSupportMessage" -> R.string.dpm_getLongSupportMessage_d
+        "setShortSupportMessage" -> R.string.dpm_setShortSupportMessage_d
+        "getShortSupportMessage" -> R.string.dpm_getShortSupportMessage_d
+        "setOrganizationId" -> R.string.dpm_setOrganizationId_d
+        "setTime" -> R.string.dpm_setTime_d
+        "setTimeZone" -> R.string.dpm_setTimeZone_d
+        "setGlobalPrivateDns" -> R.string.dpm_setGlobalPrivateDns_d
+        "getGlobalPrivateDnsMode" -> R.string.dpm_getGlobalPrivateDnsMode_d
+        "getGlobalPrivateDnsHost" -> R.string.dpm_getGlobalPrivateDnsHost_d
+        "setRecommendedGlobalProxy" -> R.string.dpm_setRecommendedGlobalProxy_d
+        "setAlwaysOnVpnPackage" -> R.string.dpm_setAlwaysOnVpnPackage_d
+        "getAlwaysOnVpnPackage" -> R.string.dpm_getAlwaysOnVpnPackage_d
+        "isAlwaysOnVpnLockdownEnabled" -> R.string.dpm_isAlwaysOnVpnLockdownEnabled_d
+        "setConfiguredNetworksLockdownState" -> R.string.dpm_setConfiguredNetworksLockdownState_d
+        "hasLockdownAdminConfiguredNetworks" -> R.string.dpm_hasLockdownAdminConfiguredNetworks_d
+        "setOverrideApnsEnabled" -> R.string.dpm_setOverrideApnsEnabled_d
+        "isOverrideApnEnabled" -> R.string.dpm_isOverrideApnEnabled_d
+        "addOverrideApn" -> R.string.dpm_addOverrideApn_d
+        "removeOverrideApn" -> R.string.dpm_removeOverrideApn_d
+        "updateOverrideApn" -> R.string.dpm_updateOverrideApn_d
+        "getOverrideApns" -> R.string.dpm_getOverrideApns_d
+        "startUserInBackground" -> R.string.dpm_startUserInBackground_d
+        "stopUser" -> R.string.dpm_stopUser_d
+        "logoutUser" -> R.string.dpm_logoutUser_d
+        "setLogoutEnabled" -> R.string.dpm_setLogoutEnabled_d
+        "isEphemeralUser" -> R.string.dpm_isEphemeralUser_d
+        "isManagedProfile" -> R.string.dpm_isManagedProfile_d
+        "getSecondaryUsers" -> R.string.dpm_getSecondaryUsers_d
+        "wipeDevice" -> R.string.dpm_wipeDevice_d
+        "requestBugreport" -> R.string.dpm_requestBugreport_d
+        "forceUpdateUserSetupComplete" -> R.string.dpm_forceUpdateUserSetupComplete_d
+        "getPendingSystemUpdate" -> R.string.dpm_getPendingSystemUpdate_d
+        "getWifiMacAddress" -> R.string.dpm_getWifiMacAddress_d
+        "getOrganizationName" -> R.string.dpm_getOrganizationName_d
+        "isBackupServiceEnabled" -> R.string.dpm_isBackupServiceEnabled_d
+        "setBackupServiceEnabled" -> R.string.dpm_setBackupServiceEnabled_d
         else -> null
     }
 

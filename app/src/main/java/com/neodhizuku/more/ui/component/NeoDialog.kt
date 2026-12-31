@@ -102,8 +102,6 @@ fun NeoAlertDialog(
                 LocalContainedSurface provides true
             ) {
                 MiuixCard(
-                // 兜底：内容再长也不把底部按钮行挤出屏幕（具体列表页仍应自行
-                // 限高 + 滚动，这里只防止其它弹窗出现同类溢出）。
                 modifier = modifier
                     .widthIn(min = 280.dp)
                     .widthIn(max = 420.dp)

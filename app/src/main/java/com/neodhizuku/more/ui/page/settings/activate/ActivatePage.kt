@@ -80,6 +80,7 @@ import com.neodhizuku.more.ui.theme.exclude
 import com.neodhizuku.more.ui.theme.combine
 
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.material.icons.twotone.Refresh
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -129,6 +130,14 @@ fun ActivatePage(
                 },
                 title = {
                     Text(title)
+                },
+                actions = {
+                    NeoIconButton(onClick = { viewModel.collectData() }) {
+                        Icon(
+                            imageVector = Icons.TwoTone.Refresh,
+                            contentDescription = stringResource(R.string.debug_info_refresh)
+                        )
+                    }
                 }
             )
         },

@@ -183,7 +183,6 @@ object RuntimeParamCatalog : KoinComponent {
                 str("biometricScopes", { settingsRepo.biometricScopes }, { settingsRepo.biometricScopes = it }, "comma separated: open,grant,wipe,modify"),
                 str("biometricOnceMode", { settingsRepo.biometricOnceMode }, { settingsRepo.biometricOnceMode = it }, "disabled / unauthorized / always"),
                 bool("isBiometricOnceWriteOnly", { settingsRepo.isBiometricOnceWriteOnly }, { settingsRepo.isBiometricOnceWriteOnly = it }, "true = verify writes only"),
-                bool("isExperimentalAllowUnauthorizedOnce", { settingsRepo.isExperimentalAllowUnauthorizedOnce }, { settingsRepo.isExperimentalAllowUnauthorizedOnce = it }),
                 bool("isExperimentalTransparentPermissionSheet", { settingsRepo.isExperimentalTransparentPermissionSheet }, { settingsRepo.isExperimentalTransparentPermissionSheet = it }, "true = translucent permission sheet"),
                 int("appDailyLogLimit", { settingsRepo.appDailyLogLimit }, { settingsRepo.appDailyLogLimit = it }, "-1 = unlimited, 0 = disable audit logs"),
                 str("authMode", { settingsRepo.authMode }, { settingsRepo.authMode = it }, "off / confirm / entry / both")

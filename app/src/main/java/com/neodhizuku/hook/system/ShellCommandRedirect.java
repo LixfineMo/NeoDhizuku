@@ -30,7 +30,7 @@ public final class ShellCommandRedirect {
 
     private static final String CMD_CLASS =
         "com.android.server.devicepolicy.DevicePolicyManagerServiceShellCommand";
-    private static final String SELF_PKG = "com.neodhizuku.more";
+    private static final String SELF_PKG = com.neodhizuku.more.BuildConfig.APPLICATION_ID;
     /** 两个子命令归到同一操作名，与 AIDL 路径的 setDeviceOwner 共用授权记录。 */
     private static final String OWNER_OP = "setDeviceOwner";
 

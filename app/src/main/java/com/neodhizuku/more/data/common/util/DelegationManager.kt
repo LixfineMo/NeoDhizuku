@@ -110,11 +110,6 @@ object DelegationManager {
         }
     }
 
-    /**
-     * 把被策略固定的权限改回 DEFAULT。
-     *     返回 DEFAULT，用户自己授予的权限不受影响。
-     *     程序化撤销做不到，这是 Android 的设计。
-     */
     private fun restorePermissionPolicy(
         context: Context,
         dpm: DevicePolicyManager,

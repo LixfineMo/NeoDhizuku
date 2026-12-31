@@ -9,7 +9,7 @@ import com.neodhizuku.hook.HookLog;
 
 /** 只做 call()，不缓存强引用；null 与空 Bundle 语义按 NPatch 约定区分。 */
 public final class ConfigClient {
-    public static final String AUTHORITY = "content://com.neodhizuku.more.hook.config";
+    public static final String AUTHORITY = "content://" + com.neodhizuku.more.BuildConfig.APPLICATION_ID + ".hook.config";
     public static final String M_SCOPE = "scope";
     public static final String M_REGISTER = "register";
     public static final String M_HEARTBEAT = "heartbeat";

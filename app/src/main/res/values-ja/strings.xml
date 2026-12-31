@@ -314,7 +314,6 @@
     <string name="update_download">ダウンロード</string>
     <string name="update_open_repo">リポジトリを開く</string>
     <string name="delegation_search_hint">アプリ名またはパッケージ名で検索</string>
-    <!-- NeoDhizuku: 液态玻璃底栏与内置取色板 -->
     <string name="theme_navbar_section">ボトムバー</string>
     <string name="theme_liquid_glass">Liquid glass</string>
     <string name="theme_liquid_glass_desc">ボトムバーを半透明のガラス風にし、テーマ配色に合わせます</string>
@@ -667,7 +666,7 @@
 
     <!-- Device identity: dynamic package name -->
     <string name="owner_identity_title">デバイス識別情報</string>
-    <string name="owner_identity_desc">パッケージ名が変更された同一プロジェクトのインスタンスに対して、管理者の削除と所有権の移転を行います。候補はシステムが宣言したコンポーネントから取得します。移転にはこのインスタンスがデバイスオーナーである必要があります。</string>
+    <string name="owner_identity_desc">パッケージ名が変更された同一プロジェクトのインスタンスに対して、管理者の削除と所有権の移転を行います。候補はシステムが宣言したコンポーネントから取得します。移転にはこのインスタンスがデバイスオーナーまたはプロファイルオーナーである必要があります。</string>
     <string name="owner_identity_entry">削除 / 所有権の移転（任意パッケージ）</string>
     <string name="owner_identity_same_project">同一プロジェクト</string>
     <string name="owner_identity_self">現在のパッケージ</string>
@@ -736,6 +735,11 @@
     <string name="theme_tablet_pill_desc">オフにするとナビゲーションバーが画面端に密着し、色だけで現在のページを示します</string>
     <string name="owner_identity_transfer_title">デバイス所有者を移管しますか？</string>
     <string name="owner_identity_transfer_warning">デバイス所有者は下のアプリに移管されます。移管後このアプリは直ちにデバイス所有者権限を失い、取り消すことはできません。対象アプリに認可画面がない場合、所有者を取り戻せない可能性があります。アプリ名とパッケージ名をよく確認してください。</string>
+    <string name="owner_identity_kind_do">現在の身分: デバイスオーナー</string>
+    <string name="owner_identity_kind_po">現在の身分: プロファイルオーナー</string>
+    <string name="owner_identity_kind_none">現在の身分: オーナーではない（移転不可）</string>
+    <string name="owner_identity_transfer_title_profile">プロファイルオーナーを移管しますか？</string>
+    <string name="owner_identity_transfer_warning_profile">プロファイルオーナーは下のアプリに移管されます。引き継げるのは同じ管理プロファイル内の新しいプロファイルオーナーだけです。対象は有効な管理者で、support-transfer-ownership を宣言している必要があります。移管後このアプリは直ちにプロファイルオーナー権限を失い、取り消すことはできません。アプリ名とパッケージ名をよく確認してください。</string>
     <string name="owner_identity_transfer_final_warning">もう一度確認してください：移管は NeoDhizuku 内では取り消せません。下のアプリを再度ご確認ください。</string>
     <string name="owner_transfer_pkg_label">パッケージ名：%1$s</string>
     <string name="full_access_badge">Full</string>
@@ -838,17 +842,15 @@
     <string name="app_detail_full_access_help">この機能は危険なサービスです。サービス拒否以外の制約を受けません。Lsposed で引き継ぐとさらに効果的です。</string>
     <string name="biometric_once_always">常に</string>
     <string name="biometric_once_disabled">無効</string>
-    <string name="biometric_once_requires_switch">このモードでは「未承認アプリの識別後に 1 回だけ実行を許可」をオンにする必要があります</string>
     <string name="biometric_once_unauthorized">未承認のアプリ</string>
     <string name="biometric_once_verify_title">1 回だけの実行時の認証</string>
     <string name="biometric_scope_modify">権限の変更</string>
-    <string name="experimental_allow_unauthorized_once">未承認アプリの識別後に 1 回だけ実行を許可</string>
-    <string name="experimental_allow_unauthorized_once_desc">権限のないアプリが識別された後、1 回だけ実行を許可します。実行前に認証が必要かどうかは生体認証保護ページで設定します。</string>
     <string name="single_exec_confirm">実行を確認</string>
     <string name="single_exec_deny">実行を拒否</string>
     <string name="single_exec_notice_title">1 回だけの実行リクエスト</string>
     <string name="single_exec_notice_text">%1$s が 1 回だけの実行を要求しています</string>
     <string name="biometric_once_write_only">書き込み操作のみ認証する</string>
+    <string name="biometric_once_write_only_warning">多くのクライアントは大量の読み取りを行います。オフにすると頻繁に認証が必要になるため、オンのままにすることをお勧めします。</string>
     <string name="settings_security_desc">サービスと権限の制御</string>
     <string name="settings_biometric_desc">機密操作の前に本人確認</string>
     <string name="settings_theme_desc">配色、ダークモードと背景</string>
@@ -1001,4 +1003,15 @@
     <string name="debug_export_diag_empty">No failed exports so far</string>
     <string name="terminal_hint_header">説明</string>
     <string name="terminal_settings_header">設定</string>
+    <string name="api_policy_txn_section">API トランザクションコード</string>
+    <string name="api_policy_txn_count">全 %1$d 件</string>
+    <string name="api_policy_txn_search">コードまたはメソッド名で絞り込み</string>
+    <string name="api_policy_txn_code">トランザクション %1$d</string>
+    <string name="api_policy_txn_empty">一致するトランザクションコードがありません</string>
+    <string name="experimental_memory_optimize">メモリ使用量の最適化</string>
+    <string name="experimental_memory_optimize_desc">ログとアイコンのキャッシュを縮小し、アプリ管理画面を開くか新しい権限付与が一日ない場合にアイコンキャッシュを消去します</string>
+    <string name="tv_assist_title">TV 補助機能</string>
+    <string name="tv_assist_desc">タッチスクリーンのない端末では、バーをドラッグする代わりに方向キーでタブを選択します</string>
+    <string name="tv_assist_prompt_title">TV 端末を検出しました</string>
+    <string name="tv_assist_prompt_desc">この端末はリモコンで操作されているようです。「設定 → 外観」で「TV 補助機能」を有効にすると、方向キーでタブを切り替えられます。</string>
 </resources>

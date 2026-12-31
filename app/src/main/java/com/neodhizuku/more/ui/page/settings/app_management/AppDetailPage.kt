@@ -20,12 +20,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
-import androidx.compose.material.icons.twotone.Check
 import com.neodhizuku.more.ui.component.NeoEntryIndicator
 import com.neodhizuku.more.ui.component.NeoButton
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -52,7 +48,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 
 import com.neodhizuku.more.R
@@ -63,20 +58,21 @@ import com.neodhizuku.more.server.AppTemplate
 import com.neodhizuku.more.server.DhizukuState
 import com.neodhizuku.more.server.DpmPolicyCatalog
 import com.neodhizuku.more.ui.component.FullAccessBadge
+import com.neodhizuku.more.ui.component.TransactionRuleSection
+import com.neodhizuku.more.ui.component.transactionCodeLine
 import com.neodhizuku.more.ui.component.NeoAlertDialog as AlertDialog
 import com.neodhizuku.more.ui.component.NeoCard
-import com.neodhizuku.more.ui.component.rememberBiometricModifyGate
+import com.neodhizuku.more.ui.component.NeoDropdownMenu
 import com.neodhizuku.more.ui.component.NeoDropdownItem
+import com.neodhizuku.more.ui.component.rememberBiometricModifyGate
 import com.neodhizuku.more.ui.page.settings.delegation.DelegationEntry
 import com.neodhizuku.more.ui.page.settings.delegation.DelegationScopeDialog
 import com.neodhizuku.more.ui.theme.AppIconCache
-import com.neodhizuku.more.ui.theme.LocalUiEngine
-import com.neodhizuku.more.ui.theme.UiEngine
 import com.neodhizuku.more.ui.theme.exclude
+import com.neodhizuku.more.ui.widget.tvFocusBorder
 
 import org.koin.androidx.compose.koinViewModel
-import top.yukonga.miuix.kmp.basic.ListPopupColumn
-import top.yukonga.miuix.kmp.window.WindowListPopup
+import androidx.compose.material3.Checkbox
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -325,76 +321,82 @@ fun AppDetailPage(
             item("mode") {
                 NeoCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { modeMenu = true }
-                                .padding(16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                stringResource(R.string.app_detail_mode_section),
-                                style = MaterialTheme.typography.titleSmall
-                            )
-                            Text(
-                                modeLabels[currentModeIndex],
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                        SelectionPopup(
-                            expanded = modeMenu,
-                            onDismiss = { modeMenu = false },
-                            labels = modeLabels,
-                            selected = currentModeIndex,
-                            onSelect = { index ->
-                                val mode = when (index) {
-                                    0 -> AppConfigMode.INDEPENDENT
-                                    1 -> AppConfigMode.FOLLOW_GLOBAL
-                                    else -> AppConfigMode.TEMPLATE
-                                }
-                                modifyGate {
-                                    viewModel.setMode(mode)
-                                    if (mode == AppConfigMode.TEMPLATE) templateMenu = true
-                                }
-                            }
-                        )
-                        if (state.mode == AppConfigMode.TEMPLATE) {
-                            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                            val current = AppConfigStore.template(state.templateId)
+                        Box(modifier = Modifier.fillMaxWidth()) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable { templateMenu = true }
+                                    .tvFocusBorder()
+                                    .clickable { modeMenu = true }
                                     .padding(16.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    stringResource(R.string.app_detail_template_current),
+                                    stringResource(R.string.app_detail_mode_section),
                                     style = MaterialTheme.typography.titleSmall
                                 )
                                 Text(
-                                    current?.let { templateLabel(it) }
-                                        ?: stringResource(R.string.app_detail_mode_template),
+                                    modeLabels[currentModeIndex],
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.primary
                                 )
                             }
                             SelectionPopup(
-                                expanded = templateMenu,
-                                onDismiss = { templateMenu = false },
-                                labels = state.templates.map { templateLabel(it) },
-                                selected = state.templates.indexOfFirst { it.id == state.templateId },
+                                expanded = modeMenu,
+                                onDismiss = { modeMenu = false },
+                                labels = modeLabels,
+                                selected = currentModeIndex,
                                 onSelect = { index ->
-                                    if (index >= 0 && index < state.templates.size) {
-                                        modifyGate {
-                                            viewModel.selectTemplate(state.templates[index].id)
-                                        }
+                                    val mode = when (index) {
+                                        0 -> AppConfigMode.INDEPENDENT
+                                        1 -> AppConfigMode.FOLLOW_GLOBAL
+                                        else -> AppConfigMode.TEMPLATE
+                                    }
+                                    modifyGate {
+                                        viewModel.setMode(mode)
+                                        if (mode == AppConfigMode.TEMPLATE) templateMenu = true
                                     }
                                 }
                             )
+                        }
+                        if (state.mode == AppConfigMode.TEMPLATE) {
+                            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                            val current = AppConfigStore.template(state.templateId)
+                            Box(modifier = Modifier.fillMaxWidth()) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .tvFocusBorder()
+                                        .clickable { templateMenu = true }
+                                        .padding(16.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        stringResource(R.string.app_detail_template_current),
+                                        style = MaterialTheme.typography.titleSmall
+                                    )
+                                    Text(
+                                        current?.let { templateLabel(it) }
+                                            ?: stringResource(R.string.app_detail_mode_template),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                                SelectionPopup(
+                                    expanded = templateMenu,
+                                    onDismiss = { templateMenu = false },
+                                    labels = state.templates.map { templateLabel(it) },
+                                    selected = state.templates.indexOfFirst { it.id == state.templateId },
+                                    onSelect = { index ->
+                                        if (index >= 0 && index < state.templates.size) {
+                                            modifyGate {
+                                                viewModel.selectTemplate(state.templates[index].id)
+                                            }
+                                        }
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -419,6 +421,7 @@ fun AppDetailPage(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .tvFocusBorder(RoundedCornerShape(8.dp))
                                         .clickable {
                                             modifyGate {
                                                 viewModel.setRule(
@@ -430,19 +433,35 @@ fun AppDetailPage(
                                         .padding(horizontal = 8.dp, vertical = 4.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(
-                                        DpmPolicyCatalog.label(context, def.id),
-                                        modifier = Modifier.weight(1f),
-                                        style = MaterialTheme.typography.bodyMedium
-                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            DpmPolicyCatalog.label(context, def.id),
+                                            style = MaterialTheme.typography.bodyMedium
+                                        )
+                                        transactionCodeLine(def.id)?.let {
+                                            Text(
+                                                it,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
                                     Checkbox(
                                         checked = state.rules[def.id] ?: def.defaultAllowed,
-                                        onCheckedChange = { modifyGate { viewModel.setRule(def.id, it) } }
+                                        onCheckedChange = null
                                     )
                                 }
                             }
                         }
                     }
+                }
+                item("txn_rules") {
+                    TransactionRuleSection(
+                        rules = state.rules,
+                        onSet = { id, allowed ->
+                            modifyGate { viewModel.setRule(id, allowed) }
+                        }
+                    )
                 }
             }
 
@@ -496,6 +515,7 @@ private fun SwitchLine(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .tvFocusBorder()
             .clickable { onChange(!checked) }
             .padding(16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -517,6 +537,7 @@ private fun SwitchLine(
                             .background(
                                 MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.18f)
                             )
+                            .tvFocusBorder(RoundedCornerShape(50))
                             .clickable { onHelp() },
                         contentAlignment = Alignment.Center
                     ) {
@@ -534,7 +555,7 @@ private fun SwitchLine(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
@@ -546,36 +567,11 @@ private fun SelectionPopup(
     selected: Int,
     onSelect: (Int) -> Unit
 ) {
-    if (LocalUiEngine.current == UiEngine.MIUIX) {
-        WindowListPopup(show = expanded, onDismissRequest = onDismiss) {
-            ListPopupColumn {
-                labels.forEachIndexed { index, label ->
-                    NeoDropdownItem(
-                        text = label,
-                        selected = index == selected,
-                        onClick = {
-                            onDismiss()
-                            onSelect(index)
-                        }
-                    )
-                }
-            }
-        }
-        return
-    }
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+    NeoDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         labels.forEachIndexed { index, label ->
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        label,
-                        fontSize = 16.sp,
-                        fontWeight = if (index == selected) FontWeight.Bold else FontWeight.Normal
-                    )
-                },
-                leadingIcon = if (index == selected) {
-                    { Icon(Icons.TwoTone.Check, contentDescription = null) }
-                } else null,
+            NeoDropdownItem(
+                text = label,
+                selected = index == selected,
                 onClick = {
                     onDismiss()
                     onSelect(index)

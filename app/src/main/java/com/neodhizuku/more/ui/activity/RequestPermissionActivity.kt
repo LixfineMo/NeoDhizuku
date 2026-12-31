@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.neodhizuku.more.ui.component.NeoAlertDialog as AlertDialog
-import com.neodhizuku.more.ui.component.NeoButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import com.neodhizuku.more.ui.component.NeoTextButton
@@ -94,6 +93,13 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.cos
 import kotlin.math.sin
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import com.neodhizuku.more.ui.widget.rememberIsTv
 
 class RequestPermissionActivity : FragmentActivity(), KoinComponent {
     companion object {
@@ -229,8 +235,6 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
                 return@launch
             }
 
-            // 连击判定：该应用此前已连续 LIMIT 次「弹了但没人管」，
-            // 本次倒计时结束时直接拉黑。
             val pkgName = runCatching {
                 packageManager.getPackageInfoForUid(state.uid)?.packageName
             }.getOrNull()
@@ -300,9 +304,6 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
     }
 
     override fun onDestroy() {
-        // 兜底回收：正常路径下 token 已在 dispatchResult 中移除，
-        // 但进程被杀 / 异常退出等路径走不到那里，残留记录会一直持有跨进程
-        // listener 引用。
         if (isFinishing || !isChangingConfigurations) {
             runCatching { RequestPermissionToken.revoke(state.serverToken) }
         }
@@ -372,6 +373,8 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
         }
 
         super.finish()
+
+        if (state.allowApi) com.neodhizuku.more.ui.theme.AppIconCache.markUsed()
 
         coroutineScope.launch {
             val uid = state.uid
@@ -605,6 +608,14 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
         }
 
         val sheetColors = permissionSheetColors(transparentSheet)
+        val isTv = rememberIsTv()
+        val safeFocus = remember { FocusRequester() }
+        LaunchedEffect(isTv) {
+            if (isTv) {
+                delay(300)
+                runCatching { safeFocus.requestFocus() }
+            }
+        }
         val gray = sheetColors.muted
         val handleColor = sheetColors.handle
 
@@ -637,7 +648,18 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
             finish()
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .onPreviewKeyEvent { event ->
+                    if (event.type == KeyEventType.KeyDown &&
+                        (event.key == Key.Back || event.key == Key.Escape)
+                    ) {
+                        deny()
+                        true
+                    } else false
+                }
+        ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -815,45 +837,27 @@ class RequestPermissionActivity : FragmentActivity(), KoinComponent {
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = BOTTOM_BUTTON_MARGIN_DP.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    NeoButton(
-                        onClick = {
-                            userDecided = true
-                            coroutineScope.launch {
-                                val allowed = requestAuthentication()
-                                state = state.copy(allowApi = allowed, timedOut = true)
-                                finish()
-                            }
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        cornerRadius = 14.dp,
-                        containerColor = sheetColors.lightButton, contentColor = sheetColors.onLightButton
-                    ) {
-                        Text(text = stringResource(R.string.agree))
-                    }
-
-                    NeoButton(
-                        onClick = {
-                            userDecided = true
-                            state = state.copy(allowApi = false, timedOut = true)
+                PermissionButtons(
+                    vertical = isTv,
+                    sheetColors = sheetColors,
+                    safeFocus = safeFocus,
+                    agreeText = stringResource(R.string.agree),
+                    refuseText = stringResource(R.string.refuse),
+                    bottomMarginDp = BOTTOM_BUTTON_MARGIN_DP,
+                    onAgree = {
+                        userDecided = true
+                        coroutineScope.launch {
+                            val allowed = requestAuthentication()
+                            state = state.copy(allowApi = allowed, timedOut = true)
                             finish()
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        cornerRadius = 14.dp,
-                        containerColor = sheetColors.deepButton, contentColor = sheetColors.onDeepButton
-                    ) {
-                        Text(text = stringResource(R.string.refuse))
+                        }
+                    },
+                    onRefuse = {
+                        userDecided = true
+                        state = state.copy(allowApi = false, timedOut = true)
+                        finish()
                     }
-                }
+                )
             }
         }
         return true

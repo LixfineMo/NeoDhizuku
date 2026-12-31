@@ -38,13 +38,6 @@ class MyDhizukuProvider : DhizukuProvider(), KoinComponent {
         return MyDhizukuService(context!!, DhizukuState.admin, client)
     }
 
-    /**
-     * 早先的实现在此处直接返回 null / 空 Bundle（都不含 binder），
-     * 结果客户端的 Dhizuku.init() 一律判为"服务不可用"，两种模式完全等价，
-     * "返回成功"这一次级差异根本传不到第三方手里。
-     * 放行 binder：第三方能正常初始化、能查到"已授权"，
-     * 失败还是成功由 MyDhizukuService 在接口层面决定（见 DenyMode 的说明）。
-     */
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
         context?.let { ClientApiVersion.init(it) }
         // 客户端 API 在 init() 的 extras 里带上版本号，

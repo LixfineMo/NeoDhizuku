@@ -80,6 +80,8 @@ import com.neodhizuku.more.ui.theme.ThemeSettings
 import com.neodhizuku.more.ui.theme.UiEngine
 import com.neodhizuku.more.ui.theme.UiEngineStore
 import com.neodhizuku.more.ui.util.RecentsVisibility
+import com.neodhizuku.more.ui.widget.tvFocusBorder
+import androidx.compose.foundation.clickable
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -579,7 +581,6 @@ private fun ThemePreview(miuix: Boolean) {
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     if (miuix) {
-                        // 授权卡片铺满上方；原本 M3 右侧的两行改为下方两张卡
                         Surface(
                             shape = RoundedCornerShape(16.dp),
                             color = primary.copy(alpha = 0.35f),
@@ -792,6 +793,7 @@ private fun DotOption(
         shape = RoundedCornerShape(16.dp),
         modifier = Modifier
             .fillMaxWidth()
+            .tvFocusBorder(RoundedCornerShape(16.dp))
             .padding(horizontal = 8.dp, vertical = 4.dp)
     ) {
         Row(
@@ -811,7 +813,7 @@ private fun DotOption(
                     )
                 }
             }
-            RadioButton(selected = selected, onClick = onClick)
+            RadioButton(selected = selected, onClick = null)
         }
     }
 }
@@ -827,6 +829,8 @@ private fun ThemeSwitch(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .tvFocusBorder()
+            .clickable(enabled = enabled) { onChange(!checked) }
             .padding(16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -846,7 +850,7 @@ private fun ThemeSwitch(
                 )
             )
         }
-        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 

@@ -49,6 +49,7 @@ import com.neodhizuku.more.ui.page.settings.SettingsRoute
 import com.neodhizuku.more.ui.theme.exclude
 
 import org.koin.androidx.compose.koinViewModel
+import com.neodhizuku.more.ui.widget.tvFocusBorder
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -294,7 +295,9 @@ private fun EntryRow(
     Surface(
         onClick = onClick,
         color = Color.Transparent,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .tvFocusBorder()
     ) {
         Row(
             modifier = Modifier
@@ -351,7 +354,9 @@ private fun DenyModeSelector(
     Surface(
         onClick = onToggle,
         color = Color.Transparent,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .tvFocusBorder()
     ) {
         Row(
             modifier = Modifier
@@ -398,7 +403,9 @@ private fun DenyModeItem(
     Surface(
         onClick = onClick,
         color = Color.Transparent,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .tvFocusBorder()
     ) {
         Row(
             modifier = Modifier
@@ -422,7 +429,7 @@ private fun DenyModeItem(
                     tint = MaterialTheme.colorScheme.primary
                 )
             } else {
-                RadioButton(selected = false, onClick = onClick)
+                RadioButton(selected = false, onClick = null)
             }
         }
     }
@@ -460,7 +467,9 @@ private fun InsufficientSelector(
     Surface(
         onClick = onToggle,
         color = Color.Transparent,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .tvFocusBorder()
     ) {
         Row(
             modifier = Modifier

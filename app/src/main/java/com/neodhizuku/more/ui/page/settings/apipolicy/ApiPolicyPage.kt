@@ -20,6 +20,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.neodhizuku.more.ui.component.NeoIconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import com.neodhizuku.more.ui.component.NeoTextButton
@@ -39,7 +40,10 @@ import androidx.navigation.NavController
 
 import com.neodhizuku.more.R
 import com.neodhizuku.more.server.DpmPolicyCatalog
+import com.neodhizuku.more.ui.component.TransactionRuleSection
+import com.neodhizuku.more.ui.component.transactionCodeLine
 import com.neodhizuku.more.ui.theme.exclude
+import com.neodhizuku.more.ui.widget.tvTextFieldNavigation
 
 import org.koin.androidx.compose.koinViewModel
 
@@ -58,10 +62,19 @@ fun ApiPolicyPage(
     val apis = remember {
         DpmPolicyCatalog.Group.values().flatMap { g -> DpmPolicyCatalog.byGroup(g) }
     }
-    val groupAt = remember(apis) {
+    var query by remember { mutableStateOf("") }
+    val visibleApis = remember(apis, query, context) {
+        val q = query.trim()
+        if (q.isEmpty()) apis else apis.filter { def ->
+            def.id.contains(q, ignoreCase = true) ||
+                DpmPolicyCatalog.label(context, def.id).contains(q, ignoreCase = true) ||
+                DpmPolicyCatalog.desc(context, def.id).contains(q, ignoreCase = true)
+        }
+    }
+    val groupAt = remember(visibleApis) {
         val map = HashMap<Int, DpmPolicyCatalog.Group>()
-        apis.forEachIndexed { i, def ->
-            if (i == 0 || apis[i - 1].group != def.group) map[i] = def.group
+        visibleApis.forEachIndexed { i, def ->
+            if (i == 0 || visibleApis[i - 1].group != def.group) map[i] = def.group
         }
         map
     }
@@ -107,15 +120,34 @@ fun ApiPolicyPage(
                     Column(modifier = Modifier.fillMaxWidth()) {
                         NeoTextButton(onClick = { globalExpanded = !globalExpanded }) {
                             Text(
-                                if (globalExpanded) {
+                                (if (globalExpanded) {
                                     stringResource(R.string.api_policy_collapse)
                                 } else {
                                     stringResource(R.string.api_policy_expand)
-                                }
+                                }) + "  " +
+                                    stringResource(R.string.api_policy_txn_count, visibleApis.size)
                             )
                         }
                         if (globalExpanded) {
-                            apis.forEachIndexed { index, def ->
+                            OutlinedTextField(
+                                value = query,
+                                onValueChange = { query = it },
+                                label = { Text(stringResource(R.string.api_policy_txn_search)) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                                    .tvTextFieldNavigation(),
+                                singleLine = true
+                            )
+                            if (visibleApis.isEmpty()) {
+                                Text(
+                                    stringResource(R.string.api_policy_txn_empty),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(16.dp)
+                                )
+                            }
+                            visibleApis.forEachIndexed { index, def ->
                                 val group = groupAt[index]
                                 if (group != null) {
                                     Text(
@@ -137,6 +169,7 @@ fun ApiPolicyPage(
                                 ApiCheckRow(
                                     label = DpmPolicyCatalog.label(context, def.id),
                                     desc = DpmPolicyCatalog.desc(context, def.id),
+                                    codeLine = transactionCodeLine(def.id),
                                     checked = global[def.id] ?: def.defaultAllowed,
                                     explicit = global.containsKey(def.id),
                                     onCheckedChange = { viewModel.setGlobal(def.id, it) }
@@ -146,6 +179,13 @@ fun ApiPolicyPage(
                     }
                 }
             }
+
+            item("txn_rules") {
+                TransactionRuleSection(
+                    rules = global,
+                    onSet = { id, allowed -> viewModel.setGlobal(id, allowed) }
+                )
+            }
         }
     }
 }
@@ -154,6 +194,7 @@ fun ApiPolicyPage(
 private fun ApiCheckRow(
     label: String,
     desc: String,
+    codeLine: String?,
     checked: Boolean,
     explicit: Boolean,
     onCheckedChange: (Boolean) -> Unit
@@ -170,6 +211,13 @@ private fun ApiCheckRow(
             if (desc.isNotBlank()) {
                 Text(
                     desc,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (codeLine != null) {
+                Text(
+                    codeLine,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

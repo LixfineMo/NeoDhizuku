@@ -58,6 +58,8 @@ import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.neodhizuku.more.ui.widget.tvFocusBorder
+import com.neodhizuku.more.ui.widget.tvTextFieldNavigation
 
 private const val MAX_LOG_LINES = 400
 private val timeFormat = SimpleDateFormat("HH:mm:ss", Locale.ROOT)
@@ -206,7 +208,7 @@ fun TerminalPage(
                         singleLine = true,
                         enabled = !running,
                         label = { Text(stringResource(R.string.terminal_input_label)) },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().tvTextFieldNavigation()
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -297,6 +299,7 @@ private fun ExpandHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .tvFocusBorder()
             .clickable(onClick = onToggle),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically

@@ -5,8 +5,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInfo
-import android.content.pm.PackageManager
 import android.content.pm.PermissionInfo
+import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
 import androidx.compose.runtime.getValue
@@ -29,6 +29,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 data object DhizukuState : KoinComponent {
 
     private val settingsRepo: SettingsRepo by inject()
+    private val context: Context by inject()
     /**
      * 当前身份状态。
      * [isOwner] 的语义保持原样（拥有所有者权限），大量既有逻辑依赖它：
@@ -58,8 +59,26 @@ data object DhizukuState : KoinComponent {
         state = State(deviceOwner, profileOwner, deviceAdmin)
     }
 
-    // 只读，避免被任意改写；admin 名称保持不变以兼容旧写法
-    val admin = ComponentName(BuildConfig.APPLICATION_ID, DhizukuDAReceiver::class.java.name)
+    /**
+     * 设备管理员组件。清单里是相对名，最终类名由构建工具按 namespace 展开，
+     * 与 applicationId 无关；原版包名 flavor 下不能拿类的全限定名直接拼。
+     * 这里从系统已注册的 receiver 读回真实类名，两种 flavor 与任何展开规则下
+     * 都与系统记录一致；查不到时回退到类的全限定名。
+     */
+    val admin: ComponentName by lazy {
+        val pkg = BuildConfig.APPLICATION_ID
+        val cls = runCatching {
+            @Suppress("DEPRECATION")
+            val receivers = context.packageManager
+                .getPackageInfo(pkg, PackageManager.GET_RECEIVERS).receivers
+            receivers?.firstOrNull {
+                it.name.substringAfterLast('.') == "DhizukuDAReceiver"
+            }?.name
+        }.getOrNull() ?: DhizukuDAReceiver::class.java.name
+        val resolved = ComponentName(pkg, cls)
+        NeoLog.i(NeoLog.DAEMON) { "admin 组件: ${resolved.flattenToShortString()}" }
+        resolved
+    }
 
     /**
      * 避免在 Application.onCreate / BroadcastReceiver.onReceive 的主线程上执行。

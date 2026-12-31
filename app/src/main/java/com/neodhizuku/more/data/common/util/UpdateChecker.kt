@@ -626,12 +626,6 @@ object UpdateChecker {
         )
     }
 
-    /**
-     * 解析 Build 信息，三种写法都认：
-     *   1. 顶层 `build` 对象（服务端现在用的写法）
-     *   2. 顶层 `builds` 数组，取 date 最大的那条
-     * 每项至少要有一个大于 0 的 date，否则无法比较先后，直接丢弃。
-     */
     fun parseBuilds(json: JSONObject): List<BuildEntry> {
         val result = ArrayList<BuildEntry>()
 

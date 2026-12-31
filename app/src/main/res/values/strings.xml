@@ -73,11 +73,9 @@
 
     <string name="daemon_service_notification_title">NeoDhizuku Daemon</string>
     <string name="daemon_service_notification_text">This is a NeoDhizuku notification to ensure service availability at any time. You can long press to hide this notification.</string>
-    <!-- NeoDhizuku: A-11 -->
     <string name="home_shizuku_not_installed">Shizuku / Sui is not running</string>
     <string name="activate_shizuku_unavailable">Shizuku / Sui service is not running. Start Shizuku or Sui first, then tap Retry — activation cannot proceed without it.</string>
 
-    <!-- NeoDhizuku: A-10 激活错误诊断 -->
     <string name="activate_err_account_exists">Accounts exist on this device</string>
     <string name="activate_err_account_exists_advice">Android requires all accounts to be removed before setting a device owner. Please remove them in system settings, then try again.</string>
     <string name="activate_err_owner_exists">A device owner or profile owner is already set</string>
@@ -94,22 +92,17 @@
     <string name="activate_err_unknown_advice">An unexpected error occurred. Copy the diagnostic info and try another activation method.</string>
     <string name="activate_err_view_detail">View details</string>
 
-    <!-- NeoDhizuku: A-13 -->
     <string name="provisioning_finalized">Provisioning finished</string>
 
-    <!-- NeoDhizuku: A-19 -->
     <string name="home_deactivate_failed">Failed to remove the owner. You can remove it manually in system settings.</string>
-    <!-- NeoDhizuku: UI-01 底栏 -->
     <string name="nav_home">Home</string>
     <string name="nav_app_management">Apps</string>
     <string name="nav_call_log">Call log</string>
     <string name="nav_settings">Settings</string>
 
-    <!-- NeoDhizuku: UI-02 首页状态卡 -->
     <string name="home_status_owner_granted_short">Activated</string>
     <string name="home_status_tap_to_manage">Tap to open activation and transfer options</string>
 
-    <!-- NeoDhizuku: UI-03 软件管理标签 -->
     <string name="app_tab_authorized">Authorized</string>
     <string name="app_tab_unauthorized">Not authorized</string>
     <string name="app_tab_blocked">Blocklist</string>
@@ -117,25 +110,20 @@
     <string name="app_empty_unauthorized">No pending apps</string>
     <string name="app_empty_blocked">No blocked apps</string>
 
-    <!-- NeoDhizuku: UI-04 授权弹窗 -->
     <string name="add_to_blocklist">Block</string>
     <string name="request_permission_scope_hint">This app will be able to use device owner capabilities</string>
 
-    <!-- NeoDhizuku: UI-05 调用记录 -->
     <string name="call_log_empty">No calls recorded yet</string>
     <string name="call_log_times">%1$d times</string>
     <string name="call_log_footer">In-memory only, cleared after restart</string>
-    <!-- NeoDhizuku: UI-06 首页服务状态 -->
     <string name="home_stat_authorized_apps">Authorized apps</string>
     <string name="home_stat_uptime">Uptime</string>
     <string name="home_device_admin_notice">Device admin only: third-party apps cannot finish Dhizuku initialization, because the client API accepts a device owner or profile owner only. Activate as device owner to share the permission.</string>
     <string name="home_status_version">Version: %1$s</string>
-    <!-- NeoDhizuku: UI-07 设置页管理分区 -->
     <string name="settings_manage_section">Management</string>
     <string name="settings_manage_apps_desc">%1$d authorized apps</string>
     <string name="settings_manage_blocklist_desc">Blocked apps will not receive prompts</string>
     <string name="settings_manage_calllog_desc">Review what apps did through NeoDhizuku</string>
-    <!-- NeoDhizuku: UI-09 主题页 -->
     <string name="theme_title">Theme</string>
     <string name="settings_appearance_section">Appearance</string>
     <string name="theme_mode_section">Dark mode</string>
@@ -388,7 +376,6 @@
     <string name="update_download">Download</string>
     <string name="update_open_repo">Open repository</string>
     <string name="delegation_search_hint">Search by app name or package name</string>
-    <!-- NeoDhizuku: 液态玻璃底栏与内置取色板 -->
     <string name="theme_navbar_section">Bottom bar</string>
     <string name="theme_liquid_glass">Liquid glass</string>
     <string name="theme_liquid_glass_desc">Replace the bottom bar with the glass one: it samples what is behind it and refracts it. Turn off to fall back to the plain bar</string>
@@ -679,6 +666,206 @@
     <string name="dpm_getActiveAdmins_d">List active device administrators.</string>
     <string name="dpm_setDeviceOwnerLockScreenInfo">Set lock screen owner info</string>
     <string name="dpm_setDeviceOwnerLockScreenInfo_d">Set the owner info shown on the lock screen.</string>
+    <string name="dpm_resetPasswordWithToken">Reset password with token</string>
+    <string name="dpm_resetPasswordWithToken_d">Reset the lock-screen password using a pre-set token.</string>
+    <string name="dpm_setResetPasswordToken">Set password reset token</string>
+    <string name="dpm_setResetPasswordToken_d">Install a token for password reset without the old credential.</string>
+    <string name="dpm_clearResetPasswordToken">Clear password reset token</string>
+    <string name="dpm_clearResetPasswordToken_d">Remove the installed password reset token.</string>
+    <string name="dpm_isResetPasswordTokenActive">Query password reset token</string>
+    <string name="dpm_isResetPasswordTokenActive_d">Read whether the password reset token is active.</string>
+    <string name="dpm_getPasswordExpirationTimeout">Read password expiration</string>
+    <string name="dpm_getPasswordExpirationTimeout_d">Read the current password expiration timeout.</string>
+    <string name="dpm_getPasswordHistoryLength">Read password history length</string>
+    <string name="dpm_getPasswordHistoryLength_d">Read how many previous passwords are blocked.</string>
+    <string name="dpm_setPasswordHistoryLength">Set password history length</string>
+    <string name="dpm_setPasswordHistoryLength_d">Set how many previous passwords are blocked.</string>
+    <string name="dpm_getRequiredStrongAuthTimeout">Read strong auth timeout</string>
+    <string name="dpm_getRequiredStrongAuthTimeout_d">Read the required strong authentication timeout.</string>
+    <string name="dpm_setKeyguardDisabled">Disable keyguard</string>
+    <string name="dpm_setKeyguardDisabled_d">Disable or restore the keyguard.</string>
+    <string name="dpm_isUsingUnifiedPassword">Query unified password</string>
+    <string name="dpm_isUsingUnifiedPassword_d">Read whether the profile shares the device lock-screen password.</string>
+    <string name="dpm_setPackagesSuspended">Suspend packages</string>
+    <string name="dpm_setPackagesSuspended_d">Suspend or unsuspend packages in bulk.</string>
+    <string name="dpm_isPackageSuspended">Query package suspension</string>
+    <string name="dpm_isPackageSuspended_d">Read whether a package is suspended.</string>
+    <string name="dpm_setMeteredDataDisabledPackages">Set metered-data restricted apps</string>
+    <string name="dpm_setMeteredDataDisabledPackages_d">Set apps restricted on metered networks.</string>
+    <string name="dpm_getMeteredDataDisabledPackages">Read metered-data restricted apps</string>
+    <string name="dpm_getMeteredDataDisabledPackages_d">Read apps restricted on metered networks.</string>
+    <string name="dpm_setUserControlDisabledPackages">Set user-control disabled apps</string>
+    <string name="dpm_setUserControlDisabledPackages_d">Set apps the user cannot force-stop or clear.</string>
+    <string name="dpm_getUserControlDisabledPackages">Read user-control disabled apps</string>
+    <string name="dpm_getUserControlDisabledPackages_d">Read apps the user cannot force-stop or clear.</string>
+    <string name="dpm_addCrossProfileIntentFilter">Add cross-profile intent filter</string>
+    <string name="dpm_addCrossProfileIntentFilter_d">Allow an intent to cross from personal to work profile.</string>
+    <string name="dpm_clearCrossProfileIntentFilters">Clear cross-profile intent filters</string>
+    <string name="dpm_clearCrossProfileIntentFilters_d">Remove all cross-profile intent forwarding rules.</string>
+    <string name="dpm_addCrossProfileWidgetProvider">Add cross-profile widget provider</string>
+    <string name="dpm_addCrossProfileWidgetProvider_d">Allow a widget provider across profiles.</string>
+    <string name="dpm_removeCrossProfileWidgetProvider">Remove cross-profile widget provider</string>
+    <string name="dpm_removeCrossProfileWidgetProvider_d">Revoke a widget provider across profiles.</string>
+    <string name="dpm_getCrossProfileWidgetProviders">Read cross-profile widget providers</string>
+    <string name="dpm_getCrossProfileWidgetProviders_d">Read widget providers allowed across profiles.</string>
+    <string name="dpm_setCrossProfilePackages">Set cross-profile packages</string>
+    <string name="dpm_setCrossProfilePackages_d">Set packages allowed to respond across profiles.</string>
+    <string name="dpm_getCrossProfilePackages">Read cross-profile packages</string>
+    <string name="dpm_getCrossProfilePackages_d">Read packages allowed to respond across profiles.</string>
+    <string name="dpm_setPersonalAppsSuspended">Suspend personal apps</string>
+    <string name="dpm_setPersonalAppsSuspended_d">Suspend personal apps on the work profile.</string>
+    <string name="dpm_getPersonalAppsSuspendedReasons">Read personal app suspension reasons</string>
+    <string name="dpm_getPersonalAppsSuspendedReasons_d">Read why personal apps were suspended.</string>
+    <string name="dpm_setDefaultDialerApplication">Set default dialer</string>
+    <string name="dpm_setDefaultDialerApplication_d">Set the default dialer application.</string>
+    <string name="dpm_setDelegatedScopes">Set delegated scopes</string>
+    <string name="dpm_setDelegatedScopes_d">Grant or revoke delegated device-management scopes.</string>
+    <string name="dpm_getDelegatePackages">Read delegated apps</string>
+    <string name="dpm_getDelegatePackages_d">Read packages holding delegated scopes.</string>
+    <string name="dpm_setUserIcon">Set user icon</string>
+    <string name="dpm_setUserIcon_d">Set the user icon.</string>
+    <string name="dpm_setPermittedAccessibilityServices">Set permitted accessibility services</string>
+    <string name="dpm_setPermittedAccessibilityServices_d">Set the allowed accessibility services.</string>
+    <string name="dpm_getPermittedAccessibilityServices">Read permitted accessibility services</string>
+    <string name="dpm_getPermittedAccessibilityServices_d">Read the allowed accessibility services.</string>
+    <string name="dpm_setLockTaskFeatures">Set lock task features</string>
+    <string name="dpm_setLockTaskFeatures_d">Set features allowed in lock task mode.</string>
+    <string name="dpm_getLockTaskFeatures">Read lock task features</string>
+    <string name="dpm_getLockTaskFeatures_d">Read features allowed in lock task mode.</string>
+    <string name="dpm_setLockTaskPackages">Set lock task packages</string>
+    <string name="dpm_setLockTaskPackages_d">Set packages allowed in lock task mode.</string>
+    <string name="dpm_getLockTaskPackages">Read lock task packages</string>
+    <string name="dpm_getLockTaskPackages_d">Read packages allowed in lock task mode.</string>
+    <string name="dpm_isLockTaskPermitted">Query lock task permission</string>
+    <string name="dpm_isLockTaskPermitted_d">Read whether a package may enter lock task mode.</string>
+    <string name="dpm_isNetworkLoggingEnabled">Read network logging state</string>
+    <string name="dpm_isNetworkLoggingEnabled_d">Read whether network logging is enabled.</string>
+    <string name="dpm_setSecurityLoggingEnabled">Set security logging</string>
+    <string name="dpm_setSecurityLoggingEnabled_d">Enable or disable security logging.</string>
+    <string name="dpm_isSecurityLoggingEnabled">Read security logging state</string>
+    <string name="dpm_isSecurityLoggingEnabled_d">Read whether security logging is enabled.</string>
+    <string name="dpm_setAutoTimeEnabled">Set auto time</string>
+    <string name="dpm_setAutoTimeEnabled_d">Force auto time on or off.</string>
+    <string name="dpm_getAutoTimeEnabled">Read auto time</string>
+    <string name="dpm_getAutoTimeEnabled_d">Read whether auto time is enabled.</string>
+    <string name="dpm_setAutoTimeZoneEnabled">Set auto time zone</string>
+    <string name="dpm_setAutoTimeZoneEnabled_d">Force auto time zone on or off.</string>
+    <string name="dpm_getAutoTimeZoneEnabled">Read auto time zone</string>
+    <string name="dpm_getAutoTimeZoneEnabled_d">Read whether auto time zone is enabled.</string>
+    <string name="dpm_setMasterVolumeMuted">Mute master volume</string>
+    <string name="dpm_setMasterVolumeMuted_d">Mute or unmute the master volume.</string>
+    <string name="dpm_isMasterVolumeMuted">Read master volume mute</string>
+    <string name="dpm_isMasterVolumeMuted_d">Read whether the master volume is muted.</string>
+    <string name="dpm_setBluetoothContactSharingDisabled">Set Bluetooth contact sharing</string>
+    <string name="dpm_setBluetoothContactSharingDisabled_d">Disable or restore Bluetooth contact sharing.</string>
+    <string name="dpm_getBluetoothContactSharingDisabled">Read Bluetooth contact sharing</string>
+    <string name="dpm_getBluetoothContactSharingDisabled_d">Read whether Bluetooth contact sharing is disabled.</string>
+    <string name="dpm_setCommonCriteriaModeEnabled">Set Common Criteria mode</string>
+    <string name="dpm_setCommonCriteriaModeEnabled_d">Enable or disable Common Criteria mode.</string>
+    <string name="dpm_isCommonCriteriaModeEnabled">Read Common Criteria mode</string>
+    <string name="dpm_isCommonCriteriaModeEnabled_d">Read whether Common Criteria mode is enabled.</string>
+    <string name="dpm_setContentProtectionPolicy">Set content protection policy</string>
+    <string name="dpm_setContentProtectionPolicy_d">Set the screen content protection policy.</string>
+    <string name="dpm_getContentProtectionPolicy">Read content protection policy</string>
+    <string name="dpm_getContentProtectionPolicy_d">Read the content protection policy.</string>
+    <string name="dpm_canUsbDataSignalingBeDisabled">Query USB data signaling</string>
+    <string name="dpm_canUsbDataSignalingBeDisabled_d">Read whether USB data signaling can be disabled.</string>
+    <string name="dpm_uninstallAllUserCaCerts">Remove all user CA certs</string>
+    <string name="dpm_uninstallAllUserCaCerts_d">Remove all user-installed CA certificates.</string>
+    <string name="dpm_setFactoryResetProtectionPolicy">Set factory reset protection policy</string>
+    <string name="dpm_setFactoryResetProtectionPolicy_d">Set the factory reset protection policy.</string>
+    <string name="dpm_getFactoryResetProtectionPolicy">Read factory reset protection policy</string>
+    <string name="dpm_getFactoryResetProtectionPolicy_d">Read the factory reset protection policy.</string>
+    <string name="dpm_setAffiliationIds">Set affiliation ids</string>
+    <string name="dpm_setAffiliationIds_d">Set affiliation ids shared between device and profile owner.</string>
+    <string name="dpm_getAffiliationIds">Read affiliation ids</string>
+    <string name="dpm_getAffiliationIds_d">Read the affiliation id set.</string>
+    <string name="dpm_setManagedProfileMaximumTimeOff">Set profile max time off</string>
+    <string name="dpm_setManagedProfileMaximumTimeOff_d">Set how long a managed profile may stay off.</string>
+    <string name="dpm_getManagedProfileMaximumTimeOff">Read profile max time off</string>
+    <string name="dpm_getManagedProfileMaximumTimeOff_d">Read the managed profile maximum time off.</string>
+    <string name="dpm_setEndUserSessionMessage">Set end session message</string>
+    <string name="dpm_setEndUserSessionMessage_d">Set the message shown when a user session ends.</string>
+    <string name="dpm_getEndUserSessionMessage">Read end session message</string>
+    <string name="dpm_getEndUserSessionMessage_d">Read the end of session message.</string>
+    <string name="dpm_setStartUserSessionMessage">Set start session message</string>
+    <string name="dpm_setStartUserSessionMessage_d">Set the message shown when a user session starts.</string>
+    <string name="dpm_getStartUserSessionMessage">Read start session message</string>
+    <string name="dpm_getStartUserSessionMessage_d">Read the start of session message.</string>
+    <string name="dpm_setLongSupportMessage">Set long support message</string>
+    <string name="dpm_setLongSupportMessage_d">Set the long support message for admins.</string>
+    <string name="dpm_getLongSupportMessage">Read long support message</string>
+    <string name="dpm_getLongSupportMessage_d">Read the long support message.</string>
+    <string name="dpm_setShortSupportMessage">Set short support message</string>
+    <string name="dpm_setShortSupportMessage_d">Set the short support message for admins.</string>
+    <string name="dpm_getShortSupportMessage">Read short support message</string>
+    <string name="dpm_getShortSupportMessage_d">Read the short support message.</string>
+    <string name="dpm_setOrganizationId">Set organization id</string>
+    <string name="dpm_setOrganizationId_d">Set the organization identifier.</string>
+    <string name="dpm_setTime">Set device time</string>
+    <string name="dpm_setTime_d">Set the device time directly.</string>
+    <string name="dpm_setTimeZone">Set device time zone</string>
+    <string name="dpm_setTimeZone_d">Set the device time zone directly.</string>
+    <string name="dpm_setGlobalPrivateDns">Set global private DNS</string>
+    <string name="dpm_setGlobalPrivateDns_d">Set the global private DNS mode and host.</string>
+    <string name="dpm_getGlobalPrivateDnsMode">Read global private DNS mode</string>
+    <string name="dpm_getGlobalPrivateDnsMode_d">Read the global private DNS mode.</string>
+    <string name="dpm_getGlobalPrivateDnsHost">Read global private DNS host</string>
+    <string name="dpm_getGlobalPrivateDnsHost_d">Read the global private DNS host.</string>
+    <string name="dpm_setRecommendedGlobalProxy">Set recommended global proxy</string>
+    <string name="dpm_setRecommendedGlobalProxy_d">Set the recommended global proxy.</string>
+    <string name="dpm_setAlwaysOnVpnPackage">Set always-on VPN</string>
+    <string name="dpm_setAlwaysOnVpnPackage_d">Set the always-on VPN package and lockdown state.</string>
+    <string name="dpm_getAlwaysOnVpnPackage">Read always-on VPN</string>
+    <string name="dpm_getAlwaysOnVpnPackage_d">Read the always-on VPN package.</string>
+    <string name="dpm_isAlwaysOnVpnLockdownEnabled">Read VPN lockdown state</string>
+    <string name="dpm_isAlwaysOnVpnLockdownEnabled_d">Read whether always-on VPN lockdown is enabled.</string>
+    <string name="dpm_setConfiguredNetworksLockdownState">Set networks lockdown state</string>
+    <string name="dpm_setConfiguredNetworksLockdownState_d">Set whether configured networks are locked down.</string>
+    <string name="dpm_hasLockdownAdminConfiguredNetworks">Query locked-down networks</string>
+    <string name="dpm_hasLockdownAdminConfiguredNetworks_d">Read whether admin-configured networks are locked down.</string>
+    <string name="dpm_setOverrideApnsEnabled">Set APN override</string>
+    <string name="dpm_setOverrideApnsEnabled_d">Enable or disable overriding APNs.</string>
+    <string name="dpm_isOverrideApnEnabled">Read APN override state</string>
+    <string name="dpm_isOverrideApnEnabled_d">Read whether APN override is enabled.</string>
+    <string name="dpm_addOverrideApn">Add APN override</string>
+    <string name="dpm_addOverrideApn_d">Add a custom APN configuration.</string>
+    <string name="dpm_removeOverrideApn">Remove APN override</string>
+    <string name="dpm_removeOverrideApn_d">Remove a custom APN configuration.</string>
+    <string name="dpm_updateOverrideApn">Update APN override</string>
+    <string name="dpm_updateOverrideApn_d">Update a custom APN configuration.</string>
+    <string name="dpm_getOverrideApns">Read APN overrides</string>
+    <string name="dpm_getOverrideApns_d">Read all custom APN configurations.</string>
+    <string name="dpm_startUserInBackground">Start user in background</string>
+    <string name="dpm_startUserInBackground_d">Start a user session in the background.</string>
+    <string name="dpm_stopUser">Stop user</string>
+    <string name="dpm_stopUser_d">Stop a user session.</string>
+    <string name="dpm_logoutUser">Log out user</string>
+    <string name="dpm_logoutUser_d">Log out the current user.</string>
+    <string name="dpm_setLogoutEnabled">Set logout enabled</string>
+    <string name="dpm_setLogoutEnabled_d">Enable or disable user logout.</string>
+    <string name="dpm_isEphemeralUser">Query ephemeral user</string>
+    <string name="dpm_isEphemeralUser_d">Read whether a user is ephemeral.</string>
+    <string name="dpm_isManagedProfile">Query managed profile</string>
+    <string name="dpm_isManagedProfile_d">Read whether a user is a managed profile.</string>
+    <string name="dpm_getSecondaryUsers">Read secondary users</string>
+    <string name="dpm_getSecondaryUsers_d">Read the secondary users on the device.</string>
+    <string name="dpm_wipeDevice">Wipe device</string>
+    <string name="dpm_wipeDevice_d">Wipe all device data, irreversible.</string>
+    <string name="dpm_requestBugreport">Request bugreport</string>
+    <string name="dpm_requestBugreport_d">Request the system to generate a bugreport.</string>
+    <string name="dpm_forceUpdateUserSetupComplete">Force user setup complete</string>
+    <string name="dpm_forceUpdateUserSetupComplete_d">Force the user setup to be marked complete.</string>
+    <string name="dpm_getPendingSystemUpdate">Read pending system update</string>
+    <string name="dpm_getPendingSystemUpdate_d">Read the pending system update info.</string>
+    <string name="dpm_getWifiMacAddress">Read Wi-Fi MAC address</string>
+    <string name="dpm_getWifiMacAddress_d">Read the device Wi-Fi MAC address.</string>
+    <string name="dpm_getOrganizationName">Read organization name</string>
+    <string name="dpm_getOrganizationName_d">Read the organization name.</string>
+    <string name="dpm_isBackupServiceEnabled">Read backup service state</string>
+    <string name="dpm_isBackupServiceEnabled_d">Read whether the backup service is enabled.</string>
+    <string name="dpm_setBackupServiceEnabled">Set backup service</string>
+    <string name="dpm_setBackupServiceEnabled_d">Enable or disable the backup service.</string>
     <string name="dpm_group_lock">Screen lock and password</string>
     <string name="dpm_group_app">App management</string>
     <string name="dpm_group_perm">Permissions and accounts</string>
@@ -742,7 +929,7 @@
 
     <!-- Device identity: dynamic package name -->
     <string name="owner_identity_title">Device identity</string>
-    <string name="owner_identity_desc">Remove or transfer a device admin component even when its package name was changed. Candidates come from the system, not from the current applicationId. Transfer requires this instance to be the device owner.</string>
+    <string name="owner_identity_desc">Remove or transfer a device admin component even when its package name was changed. Candidates come from the system, not from the current applicationId. Transfer requires this instance to be the device owner or profile owner.</string>
     <string name="owner_identity_entry">Remove / transfer owner (any package)</string>
     <string name="owner_identity_same_project">same project</string>
     <string name="owner_identity_self">current package</string>
@@ -811,6 +998,11 @@
     <string name="theme_tablet_pill_desc">When off, the navigation bar sits flush against the screen edge and marks the current page with color only</string>
     <string name="owner_identity_transfer_title">Transfer device owner?</string>
     <string name="owner_identity_transfer_warning">Device owner will be transferred to the app below. This app loses device owner rights immediately and the change cannot be undone. If the target app has no authorization entry, ownership may be unrecoverable. Check the app name and package name carefully.</string>
+    <string name="owner_identity_kind_do">Current identity: device owner</string>
+    <string name="owner_identity_kind_po">Current identity: profile owner</string>
+    <string name="owner_identity_kind_none">Current identity: not an owner (transfer unavailable)</string>
+    <string name="owner_identity_transfer_title_profile">Transfer profile owner?</string>
+    <string name="owner_identity_transfer_warning_profile">Profile owner will be transferred to the app below. Only a new profile owner in the same managed profile can take over; the target must be an active admin that declares support-transfer-ownership. This app loses profile owner rights immediately and the change cannot be undone. Check the app name and package name carefully.</string>
     <string name="owner_identity_transfer_final_warning">Confirm again: the transfer cannot be undone inside NeoDhizuku. Check the app below once more.</string>
     <string name="owner_transfer_pkg_label">Package: %1$s</string>
     <string name="theme_background_adjust">Adjust</string>
@@ -922,17 +1114,15 @@
     <string name="app_detail_full_access_help">This is a dangerous service. Its permission level is unrestricted except for service denial. Taking over with Lsposed works even better.</string>
     <string name="biometric_once_always">Always</string>
     <string name="biometric_once_disabled">Disabled</string>
-    <string name="biometric_once_requires_switch">This mode requires the switch “Allow unauthorized apps a single execution after identification” to be enabled</string>
     <string name="biometric_once_unauthorized">Unauthorized apps</string>
     <string name="biometric_once_verify_title">Verification for single execution</string>
     <string name="biometric_scope_modify">Modifying permissions</string>
-    <string name="experimental_allow_unauthorized_once">Allow unauthorized apps a single execution after identification</string>
-    <string name="experimental_allow_unauthorized_once_desc">When an app without permission is identified, allow it to execute once. Whether verification is required first is set on the biometric protection page.</string>
     <string name="single_exec_confirm">Confirm execution</string>
     <string name="single_exec_deny">Deny execution</string>
     <string name="single_exec_notice_title">Single execution request</string>
     <string name="single_exec_notice_text">%1$s requested one-time execution</string>
     <string name="biometric_once_write_only">Verify write operations only</string>
+    <string name="biometric_once_write_only_warning">Most clients perform many read operations. If you turn this off, verification will be requested frequently. Keeping it on is recommended.</string>
     <string name="settings_security_desc">Service and permission controls</string>
     <string name="settings_biometric_desc">Verify identity before sensitive actions</string>
     <string name="settings_theme_desc">Colors, dark mode and background</string>
@@ -1085,4 +1275,15 @@
     <string name="debug_export_diag_empty">No failed exports so far</string>
     <string name="terminal_hint_header">About</string>
     <string name="terminal_settings_header">Settings</string>
+    <string name="api_policy_txn_section">API transaction codes</string>
+    <string name="api_policy_txn_count">%1$d codes</string>
+    <string name="api_policy_txn_search">Filter by code or method name</string>
+    <string name="api_policy_txn_code">transaction %1$d</string>
+    <string name="api_policy_txn_empty">No matching transaction code</string>
+    <string name="experimental_memory_optimize">Memory usage optimization</string>
+    <string name="experimental_memory_optimize_desc">Shrinks log buffers and the icon cache; clears cached icons after a day without opening app management or granting a new authorization</string>
+    <string name="tv_assist_title">TV assist</string>
+    <string name="tv_assist_desc">Use the D-pad to select tabs on devices without a touchscreen instead of dragging the nav bar</string>
+    <string name="tv_assist_prompt_title">TV device detected</string>
+    <string name="tv_assist_prompt_desc">This device appears to be operated with a remote. Enable TV assist in Settings &gt; Appearance to switch tabs with the D-pad.</string>
 </resources>

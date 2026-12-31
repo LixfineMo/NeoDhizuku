@@ -55,6 +55,7 @@ fun OwnerIdentityPage(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var entries by remember { mutableStateOf(emptyList<OwnerIdentityTools.Entry>()) }
+    var kind by remember { mutableStateOf(OwnerIdentityTools.ownerKind(context)) }
     var result by remember { mutableStateOf("") }
     var raw by remember { mutableStateOf("") }
     // 待确认的不可逆动作：(组件, 动作名)
@@ -64,8 +65,12 @@ fun OwnerIdentityPage(
 
     fun reload() {
         scope.launch {
-            val list = withContext(Dispatchers.IO) { OwnerIdentityTools.candidates(context) }
-            entries = list
+            withContext(Dispatchers.IO) {
+                val list = OwnerIdentityTools.candidates(context)
+                val current = OwnerIdentityTools.ownerKind(context)
+                entries = list
+                kind = current
+            }
         }
     }
     LaunchedEffect(Unit) { reload() }
@@ -97,6 +102,21 @@ fun OwnerIdentityPage(
                     stringResource(R.string.owner_identity_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            item("kind") {
+                Text(
+                    stringResource(
+                        when (kind) {
+                            OwnerIdentityTools.OwnerKind.DEVICE_OWNER ->
+                                R.string.owner_identity_kind_do
+                            OwnerIdentityTools.OwnerKind.PROFILE_OWNER ->
+                                R.string.owner_identity_kind_po
+                            else -> R.string.owner_identity_kind_none
+                        }
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
             if (result.isNotBlank()) item("result") {
@@ -161,10 +181,14 @@ fun OwnerIdentityPage(
 
     pending?.let { (e, action) ->
         val isTransfer = action == "transfer"
+        val isProfileOwner = kind == OwnerIdentityTools.OwnerKind.PROFILE_OWNER
         val title = if (pendingStage == 1) {
             stringResource(
-                if (isTransfer) R.string.owner_identity_transfer_title
-                else R.string.owner_identity_confirm_title
+                when {
+                    !isTransfer -> R.string.owner_identity_confirm_title
+                    isProfileOwner -> R.string.owner_identity_transfer_title_profile
+                    else -> R.string.owner_identity_transfer_title
+                }
             )
         } else {
             stringResource(R.string.owner_identity_confirm_again_title)
@@ -190,8 +214,13 @@ fun OwnerIdentityPage(
                         )
                         Text(
                             stringResource(
-                                if (pendingStage == 1) R.string.owner_identity_transfer_warning
-                                else R.string.owner_identity_transfer_final_warning
+                                when {
+                                    pendingStage != 1 ->
+                                        R.string.owner_identity_transfer_final_warning
+                                    isProfileOwner ->
+                                        R.string.owner_identity_transfer_warning_profile
+                                    else -> R.string.owner_identity_transfer_warning
+                                }
                             ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.error

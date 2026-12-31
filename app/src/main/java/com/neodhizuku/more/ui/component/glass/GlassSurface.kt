@@ -14,16 +14,6 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.unit.dp
 
-/**
- * 玻璃面板：底色 + 折射 + 轮廓双峰高光 + 内阴影 + 色散 + 细边。
- * 高光沿整个轮廓画一圈 bloom 描边：主光源在上方强度 1、副光源在下方 0.4、
- * 内侧模糊 2dp，上下双峰。光源位置随重力旋转（[specularShift]）。
- * 叠加顺序：
- *    [glassLens] 的真折射着色器，这里只是低版本的兜底近似。
- *    是色散在几何上的廉价近似；真色散走 [glassLens] 的着色器。
- * 全部走 `drawWithCache`，按压进度与重力偏移在缓存块里读取，
- * 拖动过程中不触发重组。
- */
 internal fun Modifier.glassPanel(
     containerColor: Color,
     containerAlpha: Float,

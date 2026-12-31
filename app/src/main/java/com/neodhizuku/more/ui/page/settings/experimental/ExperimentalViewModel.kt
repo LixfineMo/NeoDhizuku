@@ -15,10 +15,7 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-/**
- * 实验性功能。
- * 出问题时可以一键退回对照。
- */
+/** 实验性功能。 */
 class ExperimentalViewModel : ViewModel(), KoinComponent {
     private val settingsRepo by inject<SettingsRepo>()
 
@@ -54,13 +51,16 @@ class ExperimentalViewModel : ViewModel(), KoinComponent {
             }
         }
         viewModelScope.launch(Dispatchers.IO) {
-            settingsRepo.flowExperimentalAllowUnauthorizedOnce().collect {
-                state = state.copy(allowUnauthorizedOnce = it)
+            settingsRepo.flowExperimentalTransparentPermissionSheet().collect {
+                state = state.copy(transparentPermissionSheet = it)
             }
         }
         viewModelScope.launch(Dispatchers.IO) {
-            settingsRepo.flowExperimentalTransparentPermissionSheet().collect {
-                state = state.copy(transparentPermissionSheet = it)
+            settingsRepo.flowExperimentalMemoryOptimize().collect {
+                state = state.copy(memoryOptimize = it)
+                com.neodhizuku.more.ui.theme.AppIconCache.setMemoryOptimize(it)
+                com.neodhizuku.more.NeoLog.setCompact(it)
+                com.neodhizuku.more.server.AuditLogStore.setCompact(it)
             }
         }
     }
@@ -99,11 +99,11 @@ class ExperimentalViewModel : ViewModel(), KoinComponent {
                 ExperimentalFeature.StrictWhitelist ->
                     settingsRepo.isExperimentalStrictWhitelist = enabled
 
-                ExperimentalFeature.AllowUnauthorizedOnce ->
-                    settingsRepo.isExperimentalAllowUnauthorizedOnce = enabled
-
                 ExperimentalFeature.TransparentPermissionSheet ->
                     settingsRepo.isExperimentalTransparentPermissionSheet = enabled
+
+                ExperimentalFeature.MemoryOptimize ->
+                    settingsRepo.isExperimentalMemoryOptimize = enabled
             }
         }
     }
@@ -123,11 +123,11 @@ enum class ExperimentalFeature {
     /** 使用更严格的白名单校验 */
     StrictWhitelist,
 
-    /** 允许未授权应用识别后单次执行 */
-    AllowUnauthorizedOnce,
-
     /** 授权弹窗底色半透明 */
-    TransparentPermissionSheet
+    TransparentPermissionSheet,
+
+    /** 内存占用优化 */
+    MemoryOptimize
 }
 
 data class ExperimentalViewState(
@@ -139,8 +139,8 @@ data class ExperimentalViewState(
     val verboseLog: Boolean = false,
     /** 使用更严格的白名单校验，默认关闭 */
     val strictWhitelist: Boolean = false,
-    /** 允许未授权应用识别后单次执行，默认关闭 */
-    val allowUnauthorizedOnce: Boolean = false,
     /** 授权弹窗底色半透明，默认关闭 */
-    val transparentPermissionSheet: Boolean = false
+    val transparentPermissionSheet: Boolean = false,
+    /** 内存占用优化，默认关闭 */
+    val memoryOptimize: Boolean = false
 )

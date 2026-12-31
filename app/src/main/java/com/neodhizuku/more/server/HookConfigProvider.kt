@@ -9,8 +9,8 @@ import com.neodhizuku.more.system.OwnerGrantStore
 import com.neodhizuku.more.system.SystemBridge
 
 /**
- * 模块 -> 主进程的唯一 IPC 入口，authority 固定为
- * `com.neodhizuku.more.hook.config`（与 HookConfigClient 里的常量一致）。
+ * 模块 -> 主进程的唯一 IPC 入口，authority 随 applicationId 变化，
+ * 与 HookConfigClient / HookConfigStore 里的派生规则一致。
  * 没有可读的文件或 Cursor，也不对外暴露内部状态。
  * 未放行时 scope 返回 empty=true，模块加载后保持完全 no-op：
  * 未安装框架的设备不会调用该 Provider。

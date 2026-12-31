@@ -176,12 +176,12 @@ fun ExperimentalPage(
                             color = MaterialTheme.colorScheme.outlineVariant
                         )
                         SwitchEntry(
-                            title = stringResource(R.string.experimental_allow_unauthorized_once),
-                            desc = stringResource(R.string.experimental_allow_unauthorized_once_desc),
-                            checked = viewModel.state.allowUnauthorizedOnce,
+                            title = stringResource(R.string.experimental_transparent_permission_sheet),
+                            desc = stringResource(R.string.experimental_transparent_permission_sheet_desc),
+                            checked = viewModel.state.transparentPermissionSheet,
                             onCheckedChange = { enabled ->
                                 viewModel.requestToggle(
-                                    ExperimentalFeature.AllowUnauthorizedOnce, enabled
+                                    ExperimentalFeature.TransparentPermissionSheet, enabled
                                 )
                             }
                         )
@@ -190,12 +190,12 @@ fun ExperimentalPage(
                             color = MaterialTheme.colorScheme.outlineVariant
                         )
                         SwitchEntry(
-                            title = stringResource(R.string.experimental_transparent_permission_sheet),
-                            desc = stringResource(R.string.experimental_transparent_permission_sheet_desc),
-                            checked = viewModel.state.transparentPermissionSheet,
+                            title = stringResource(R.string.experimental_memory_optimize),
+                            desc = stringResource(R.string.experimental_memory_optimize_desc),
+                            checked = viewModel.state.memoryOptimize,
                             onCheckedChange = { enabled ->
                                 viewModel.requestToggle(
-                                    ExperimentalFeature.TransparentPermissionSheet, enabled
+                                    ExperimentalFeature.MemoryOptimize, enabled
                                 )
                             }
                         )
@@ -213,10 +213,9 @@ private fun featureTitle(feature: ExperimentalFeature): String = stringResource(
         ExperimentalFeature.DelegationCleanup -> R.string.experimental_delegation_cleanup
         ExperimentalFeature.VerboseLog -> R.string.experimental_verbose_log
         ExperimentalFeature.StrictWhitelist -> R.string.experimental_strict_whitelist
-        ExperimentalFeature.AllowUnauthorizedOnce ->
-            R.string.experimental_allow_unauthorized_once
         ExperimentalFeature.TransparentPermissionSheet ->
             R.string.experimental_transparent_permission_sheet
+        ExperimentalFeature.MemoryOptimize -> R.string.experimental_memory_optimize
     }
 )
 

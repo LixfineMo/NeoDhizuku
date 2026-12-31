@@ -1,6 +1,6 @@
 package com.neodhizuku.more.server
 
-import android.content.ComponentName
+import com.neodhizuku.more.BuildConfig
 import android.content.Context
 import android.os.Bundle
 import java.util.concurrent.ConcurrentHashMap
@@ -10,7 +10,7 @@ object HookConfigStore {
 
     private const val PREF = "hook_config"
 
-    const val AUTHORITY = "com.neodhizuku.more.hook.config"
+    val AUTHORITY = BuildConfig.APPLICATION_ID + ".hook.config"
     const val M_SCOPE = "scope"
     const val M_REGISTER = "register"
     const val M_HEARTBEAT = "heartbeat"
@@ -95,10 +95,7 @@ object HookConfigStore {
         b.putBoolean("appendActiveAdmins", flag("appendActiveAdmins", true))
         b.putInt("heartbeatMs", 5000)
         b.putString("ownerPackage", app.packageName)
-        b.putString(
-            "ownerComponent",
-            ComponentName(app, DhizukuDAReceiver::class.java).flattenToString()
-        )
+        b.putString("ownerComponent", DhizukuState.admin.flattenToString())
         return b
     }
 

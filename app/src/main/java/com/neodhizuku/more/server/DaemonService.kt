@@ -93,9 +93,6 @@ class DaemonService : Service(), KoinComponent {
         // 若据此不调用 startForeground()，服务会被系统判定为违规并杀进程。
         foreground(DhizukuState.state.isActive)
 
-        // DaemonService 是 START_STICKY，stopService() 后系统会立刻重建。
-        // 用户主动停止时记一个标记，重建后在此再停一次，否则"关闭"永远无效。
-        // 直接启动（LOCKED_BOOT_COMPLETED）下存储可能尚不可用，故做兜底。
         val stoppedByUser = runCatching { settingsRepo.isServiceStoppedByUser }
             .getOrDefault(false)
         if (stoppedByUser) {

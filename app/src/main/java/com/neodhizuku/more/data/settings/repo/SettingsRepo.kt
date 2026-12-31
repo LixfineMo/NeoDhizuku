@@ -37,9 +37,9 @@ interface SettingsRepo {
 
     fun flowBiometricOnceWriteOnly(): Flow<Boolean>
 
-    fun flowExperimentalAllowUnauthorizedOnce(): Flow<Boolean>
-
     fun flowExperimentalTransparentPermissionSheet(): Flow<Boolean>
+
+    fun flowExperimentalMemoryOptimize(): Flow<Boolean>
 
     fun flowUpdateAllowPreRelease(): Flow<Boolean>
 
@@ -74,7 +74,6 @@ interface SettingsRepo {
     /** 用户主动停止了守护服务；为 true 时服务被系统重建会立即再次停止 */
     var isServiceStoppedByUser: Boolean
 
-    /** 向客户端返回上游 Dhizuku 的版本号，默认开启 */
     var isUseLegacyVersion: Boolean
 
     /** 实验性：免删账号激活缺陷修复。默认关闭，关闭时走原逻辑 */
@@ -144,9 +143,9 @@ interface SettingsRepo {
     /** 单次执行时仅对写入操作验证，默认开启 */
     var isBiometricOnceWriteOnly: Boolean
 
-    /** 实验性：允许未授权应用识别后单次执行，默认关闭 */
-    var isExperimentalAllowUnauthorizedOnce: Boolean
-
     /** 实验性：授权弹窗底色半透明，默认关闭 */
     var isExperimentalTransparentPermissionSheet: Boolean
+
+    /** 实验性：内存占用优化（图标缓存回收与精简内存缓冲），默认关闭 */
+    var isExperimentalMemoryOptimize: Boolean
 }

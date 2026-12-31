@@ -314,7 +314,6 @@
     <string name="update_download">Скачать</string>
     <string name="update_open_repo">Открыть репозиторий</string>
     <string name="delegation_search_hint">Поиск по имени приложения или пакета</string>
-    <!-- NeoDhizuku: 液态玻璃底栏与内置取色板 -->
     <string name="theme_navbar_section">Нижняя панель</string>
     <string name="theme_liquid_glass">Liquid glass</string>
     <string name="theme_liquid_glass_desc">Полупрозрачный стеклянный вид нижней панели в цветах темы</string>
@@ -667,7 +666,7 @@
 
     <!-- Device identity: dynamic package name -->
     <string name="owner_identity_title">Device identity</string>
-    <string name="owner_identity_desc">Remove or transfer a device admin component even when its package name was changed. Candidates come from the system, not from the current applicationId. Transfer requires this instance to be the device owner.</string>
+    <string name="owner_identity_desc">Remove or transfer a device admin component even when its package name was changed. Candidates come from the system, not from the current applicationId. Transfer requires this instance to be the device owner or profile owner.</string>
     <string name="owner_identity_entry">Remove / transfer owner (any package)</string>
     <string name="owner_identity_same_project">same project</string>
     <string name="owner_identity_self">current package</string>
@@ -736,6 +735,11 @@
     <string name="theme_tablet_pill_desc">When off, the navigation bar sits flush against the screen edge and marks the current page with color only</string>
     <string name="owner_identity_transfer_title">Transfer device owner?</string>
     <string name="owner_identity_transfer_warning">Device owner will be transferred to the app below. This app loses device owner rights immediately and the change cannot be undone. If the target app has no authorization entry, ownership may be unrecoverable. Check the app name and package name carefully.</string>
+    <string name="owner_identity_kind_do">Current identity: device owner</string>
+    <string name="owner_identity_kind_po">Current identity: profile owner</string>
+    <string name="owner_identity_kind_none">Current identity: not an owner (transfer unavailable)</string>
+    <string name="owner_identity_transfer_title_profile">Transfer profile owner?</string>
+    <string name="owner_identity_transfer_warning_profile">Profile owner will be transferred to the app below. Only a new profile owner in the same managed profile can take over; the target must be an active admin that declares support-transfer-ownership. This app loses profile owner rights immediately and the change cannot be undone. Check the app name and package name carefully.</string>
     <string name="owner_identity_transfer_final_warning">Confirm again: the transfer cannot be undone inside NeoDhizuku. Check the app below once more.</string>
     <string name="owner_transfer_pkg_label">Package: %1$s</string>
     <string name="full_access_badge">Full</string>
@@ -838,17 +842,15 @@
     <string name="app_detail_full_access_help">Это опасная служба. Уровень прав не ограничен ничем, кроме отказа в обслуживании. Перехват через Lsposed даёт лучший результат.</string>
     <string name="biometric_once_always">Всегда</string>
     <string name="biometric_once_disabled">Отключено</string>
-    <string name="biometric_once_requires_switch">Для этого режима нужно включить переключатель «Разрешить неавторизованным приложениям однократное выполнение после обнаружения»</string>
     <string name="biometric_once_unauthorized">Неавторизованные приложения</string>
     <string name="biometric_once_verify_title">Проверка при однократном выполнении</string>
     <string name="biometric_scope_modify">Изменение разрешений</string>
-    <string name="experimental_allow_unauthorized_once">Разрешить неавторизованным приложениям однократное выполнение после обнаружения</string>
-    <string name="experimental_allow_unauthorized_once_desc">После обнаружения приложения без разрешения разрешить ему однократное выполнение. Необходимость проверки задаётся на странице биометрической защиты.</string>
     <string name="single_exec_confirm">Подтвердить выполнение</string>
     <string name="single_exec_deny">Отклонить выполнение</string>
     <string name="single_exec_notice_title">Запрос на однократное выполнение</string>
     <string name="single_exec_notice_text">%1$s запрашивает однократное выполнение</string>
     <string name="biometric_once_write_only">Проверять только операции записи</string>
+    <string name="biometric_once_write_only_warning">Большинство клиентов выполняет множество операций чтения. Если выключить, проверка будет запрашиваться часто. Рекомендуется оставить включённым.</string>
     <string name="settings_security_desc">Служба и управление разрешениями</string>
     <string name="settings_biometric_desc">Подтверждение личности перед важными действиями</string>
     <string name="settings_theme_desc">Цвета, тёмная тема и фон</string>
@@ -1001,4 +1003,15 @@
     <string name="debug_export_diag_empty">No failed exports so far</string>
     <string name="terminal_hint_header">Описание</string>
     <string name="terminal_settings_header">Настройки</string>
+    <string name="api_policy_txn_section">API transaction codes</string>
+    <string name="api_policy_txn_count">%1$d codes</string>
+    <string name="api_policy_txn_search">Filter by code or method name</string>
+    <string name="api_policy_txn_code">transaction %1$d</string>
+    <string name="api_policy_txn_empty">No matching transaction code</string>
+    <string name="experimental_memory_optimize">Оптимизация памяти</string>
+    <string name="experimental_memory_optimize_desc">Уменьшает буферы журналов и кэш иконок; очищает кэш иконок, если сутки не открывалось управление приложениями и не было новых разрешений</string>
+    <string name="tv_assist_title">Помощь для ТВ</string>
+    <string name="tv_assist_desc">На устройствах без сенсорного экрана выбирайте вкладки кнопками вместо перетаскивания панели</string>
+    <string name="tv_assist_prompt_title">Обнаружено ТВ-устройство</string>
+    <string name="tv_assist_prompt_desc">Похоже, устройство управляется пультом. Включите «Помощь для ТВ» в «Настройки → Внешний вид», чтобы переключать вкладки кнопками.</string>
 </resources>

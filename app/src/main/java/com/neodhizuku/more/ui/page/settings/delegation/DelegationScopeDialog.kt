@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -25,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.neodhizuku.more.ui.widget.tvFocusBorder
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 import com.neodhizuku.more.R
 import com.neodhizuku.more.data.common.util.DelegationManager
@@ -148,14 +151,16 @@ fun DelegationScopeDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .tvFocusBorder(RoundedCornerShape(8.dp))
+                            .clickable {
+                                selected = if (scope in selected) selected - scope else selected + scope
+                            }
                             .padding(vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Checkbox(
                             checked = scope in selected,
-                            onCheckedChange = { checked ->
-                                selected = if (checked) selected + scope else selected - scope
-                            }
+                            onCheckedChange = null
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(

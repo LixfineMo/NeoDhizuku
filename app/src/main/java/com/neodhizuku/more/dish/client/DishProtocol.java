@@ -5,6 +5,8 @@ package com.neodhizuku.more.dish.client;
  */
 final class DishProtocol {
     static final String DEFAULT_PACKAGE = "com.neodhizuku.more";
+    /** Receiver 类名由 namespace 决定，不随 applicationId 改变。 */
+    static final String RECEIVER_CLASS = "com.neodhizuku.more.dish.DishReceiver";
     /** Client protocol label (independent of app version). */
     static final String CLIENT_VERSION = "1.1";
 

@@ -43,9 +43,21 @@ object OwnerIdentityTools {
     private fun dpm(context: Context): DevicePolicyManager =
         context.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
 
+    enum class OwnerKind { NONE, PROFILE_OWNER, DEVICE_OWNER }
+
     fun isSelfDeviceOwner(context: Context): Boolean = runCatching {
         dpm(context).isDeviceOwnerApp(context.packageName)
     }.getOrDefault(false)
+
+    fun isSelfProfileOwner(context: Context): Boolean = runCatching {
+        dpm(context).isProfileOwnerApp(context.packageName)
+    }.getOrDefault(false)
+
+    fun ownerKind(context: Context): OwnerKind = when {
+        isSelfDeviceOwner(context) -> OwnerKind.DEVICE_OWNER
+        isSelfProfileOwner(context) -> OwnerKind.PROFILE_OWNER
+        else -> OwnerKind.NONE
+    }
 
     fun candidates(context: Context): List<Entry> {
         val pm = context.packageManager
@@ -140,9 +152,10 @@ object OwnerIdentityTools {
     }
 
     /**
-     * 把设备所有者转移给目标组件。
-     * 设备管理员执行 `transferOwnership` 时会收到 `requires DEVICE_OWNER` 错误，
-     * 说的正是这件事，与目标组件是否声明了管理员无关。
+     * 把当前所有者身份转移给目标组件。
+     * AOSP 的 transferOwnership 按调用方身份分流：设备所有者只能转移到新的
+     * 设备所有者，资料所有者只能转移到新的资料所有者；目标须在同一用户内
+     * 已激活为设备管理员，且声明了 `<support-transfer-ownership />`。
      * 若所有者是被改包名的那个实例，请在那一个实例（同一份代码）里执行本操作。
      */
     fun transfer(context: Context, target: ComponentName): ActionResult {
@@ -150,35 +163,52 @@ object OwnerIdentityTools {
             return ActionResult(false, "transferOwnership 需要 Android 9 (API 28) 及以上")
         }
         val manager = dpm(context)
-        if (!isSelfDeviceOwner(context)) {
+        val kind = ownerKind(context)
+        if (kind == OwnerKind.NONE) {
             return ActionResult(
                 false,
-                "当前实例不是设备所有者，无法转移；请到持有所有者的那个实例里操作"
+                "当前实例既不是设备所有者也不是资料所有者，无法转移；请到持有所有者的那个实例里操作"
+            )
+        }
+        val admin = DhizukuState.admin
+        if (target == admin || target.packageName == admin.packageName) {
+            return ActionResult(
+                false,
+                "AOSP 要求目标与当前管理员不同包名，无法转移到本应用自身的组件"
             )
         }
         if (!runCatching { manager.isAdminActive(target) }.getOrDefault(false)) {
             return ActionResult(
                 false,
-                "目标组件未激活为设备管理员，请先在系统设置里激活它"
+                if (kind == OwnerKind.PROFILE_OWNER)
+                    "目标组件未在同一资料用户内激活为设备管理员，无法转移资料所有者"
+                else "目标组件未激活为设备管理员，请先在系统设置里激活它"
             )
         }
 
         return runCatching {
             @Suppress("DEPRECATION")
             manager.transferOwnership(
-                DhizukuState.admin,
+                admin,
                 target,
                 PersistableBundle()
             )
+            val label = if (kind == OwnerKind.PROFILE_OWNER) "资料所有者" else "设备所有者"
             NeoLog.i(NeoLog.DAEMON) {
-                "[Owner] 已转移所有者到 ${target.flattenToShortString()}"
+                "[Owner] 已转移${label}到 ${target.flattenToShortString()}"
             }
-            ActionResult(true, "已转移所有者到 ${target.flattenToShortString()}")
+            ActionResult(true, "已转移${label}到 ${target.flattenToShortString()}")
         }.getOrElse { e ->
             val msg = e.message.orEmpty()
             val hint = when {
+                msg.contains("support-transfer-ownership", ignoreCase = true) ->
+                    "目标组件未声明 <support-transfer-ownership />，AOSP 不允许转移"
+                msg.contains("same package", ignoreCase = true) ->
+                    "AOSP 要求目标与当前管理员不同包名，无法转移"
                 msg.contains("DEVICE_OWNER", ignoreCase = true) ->
                     "调用方不是设备所有者（requires DEVICE_OWNER）"
+                msg.contains("PROFILE_OWNER", ignoreCase = true) ->
+                    "调用方不是资料所有者（requires PROFILE_OWNER）"
                 msg.contains("admin", ignoreCase = true) && msg.contains("active", ignoreCase = true) ->
                     "目标组件不是有效的已激活设备管理员"
                 else -> msg.ifBlank { e.javaClass.simpleName }
