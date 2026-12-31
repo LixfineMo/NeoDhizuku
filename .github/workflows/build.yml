@@ -2,6 +2,10 @@ name: Build
 
 on:
   push:
+    branches:
+      - '**'
+    tags-ignore:
+      - 'v*'
     paths-ignore:
       - docs/**
       - fastlane/**
@@ -16,34 +20,47 @@ jobs:
     steps:
 
       - name: Checkout
-        uses: actions/checkout@v6
-        with:
-          submodules: recursive
+        uses: actions/checkout@v7
 
       - name: Setup Java
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
-          java-version: 21
+          java-version: 25
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
       - name: Set environments
         run: |
+          repo="$(echo ${GITHUB_REPOSITORY#$GITHUB_REPOSITORY_OWNER/})"
+          version="v$(grep versionName version.properties | awk -F\= '{print $2}')"
+          commit="$(echo ${{ github.sha }} | cut -c-7)"
           {
-            echo "repo=$(echo ${GITHUB_REPOSITORY#$GITHUB_REPOSITORY_OWNER/})"
-            echo "version=v$(grep versionName version.properties | awk -F\= '{print $2}')"
-            echo "commit=$(echo ${{ github.sha }} | cut -c-7)"
+            echo "repo=$repo"
+            echo "version=$version"
+            echo "commit=$commit"
+            echo "artifact=$repo_$version@$commit"
           } >> $GITHUB_ENV
 
       - name: Build
         run: |
-          ./gradlew --no-daemon --warning-mode=all --scan assembleDebug
-          cp -f app/build/outputs/apk/debug/app-debug.apk ${{ env.repo }}-${{ env.version }}@${{ env.commit }}.apk
+          ./gradlew --warning-mode=all assembleDebug
+          cp -f app/build/outputs/apk/modern/debug/app-modern-debug.apk "${{ env.artifact }}-modern.apk"
+          cp -f app/build/outputs/apk/original/debug/app-original-debug.apk "${{ env.artifact }}-original.apk"
 
-      - name: Upload
+      - name: Upload modern
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ env.repo }}-${{ env.version }}@${{ env.commit }}
-          path: ${{ env.repo }}-${{ env.version }}@${{ env.commit }}.apk
+          name: ${{ env.artifact }}-modern
+          archive: false
+          if-no-files-found: error
+          path: ${{ env.artifact }}-modern.apk
+
+      - name: Upload original
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.artifact }}-original
+          archive: false
+          if-no-files-found: error
+          path: ${{ env.artifact }}-original.apk
