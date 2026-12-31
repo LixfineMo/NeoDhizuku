@@ -21,6 +21,22 @@ jobs:
 
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Verify submodules
+        run: |
+          if [ ! -d Dhizuku-API/dhizuku-api ] || [ ! -d Dhizuku-API/dhizuku-server_api ]; then
+            echo "::warning::Submodule content is missing, retrying git submodule update"
+            git submodule update --init --recursive
+          fi
+          for d in Dhizuku-API/dhizuku-api Dhizuku-API/dhizuku-server_api; do
+            if [ ! -d "$d" ]; then
+              echo "::error::$d is missing. Commit .gitmodules and the submodule gitlink, or check the submodule URL and credentials."
+              exit 1
+            fi
+          done
+          git submodule status
 
       - name: Setup Java
         uses: actions/setup-java@v6
